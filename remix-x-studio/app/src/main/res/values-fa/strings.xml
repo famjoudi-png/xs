@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">ایکس استودیو</string>
+    <string name="app_description">سیستم عامل جامع محتوا و موتور مدیریت هوشمند CMS ایکس استودیو</string>
+    
+    <!-- Navigation & Common -->
+    <string name="nav_dashboard">داشبورد اصلی</string>
+    <string name="nav_cms_portal">پورتال CMS</string>
+    <string name="nav_remixer">میکس هوشمند</string>
+    <string name="nav_profile">پروفایل کاربری</string>
+
+    <!-- CMS Decoupled Portal -->
+    <string name="cms_portal_title">پورتال مستقل مدیریت CMS ایکس استودیو</string>
+    <string name="cms_portal_desc">مسیر ایزوله امنیتی جهت مدیریت محتوا و دریافت داده‌ها برای توسعه با IDE کرسر.</string>
+    <string name="cms_unlock_button">تایید و ورود به سیستم مدیریت</string>
+    <string name="cms_security_key_label">کلید توکن امنیتی</string>
+    <string name="cursor_export_button">دانلود دیتا برای Cursor</string>
+    <string name="cursor_copy_link">کپی لینک API</string>
+    <string name="cursor_copy_json">کپی کامل داده‌ها (Cursor)</string>
+
+    <!-- Statuses -->
+    <string name="status_granted">دسترسی تایید شده</string>
+    <string name="status_locked">قفل امنیتی پورتال</string>
+</resources>

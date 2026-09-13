@@ -1,0 +1,2 @@
+performance.mark("js-parse-end:code-menu-9a2652461b3c24ea.js");
+export const __rspack_esm_id=57045;export const __rspack_esm_ids=[57045];export const __webpack_modules__={460156(){}};import{__webpack_require__ as s}from"./wp-runtime-5f547c702e948b7e.js";import*as _ from"./code-menu-9a2652461b3c24ea.js";s.C(_),s(s.s=460156);

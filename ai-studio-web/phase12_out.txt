@@ -1,0 +1,20 @@
+
+=== Phase 12 ΓÇö Conversation & History Foundation Tests ===
+
+  [PASS] 1. Create Conversation
+  [PASS] 2. List Conversations
+  [PASS] 3. Get Conversation
+  [PASS] 4. Rename Conversation
+AUTO TITLE: ╪¿╪▒╪º█î ╪¿╪▒┘å╪» ╪º█î┌⌐╪│ ╪º╪│╪¬┘ê╪»█î┘ê █î┌⌐ ┌⌐┘à┘╛█î┘å ┘å┘ê╪▒┘ê╪▓█î ╪╖╪▒╪º╪¡█î ┌⌐┘å ┌⌐┘ç ╪¼╪░╪º╪¿...
+  [PASS] 5 & 16. Auto Title Generation
+  [PASS] 7 & 18. Assistant Message & Metadata
+  [PASS] 8 & 11. Refresh Recovery & Ordering
+  [PASS] 12. A/B Isolation
+  [PASS] 5 & 13. Delete Isolation
+  [PASS] 17. Search Conversations
+  [PASS] 19 & 20. Malformed Data Recovery
+  [PASS] 21. Empty State & Clear
+
+--- Test Summary ---
+Passed: 12 / Failed: 0
+Γ£à All Phase 12 tests passed.

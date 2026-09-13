@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-lang="fa">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>X Studio — ایکس استودیو | نخستین Media Operating System فارسی‌زبان</title>
+  <meta name="description" content="ایکس استودیو — اکوسیستم یکپارچه معماری برند، رسانه و هوش مصنوعی. از ایده تا اجرا." />
+  <meta name="theme-color" content="#0A0D14" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Vazirmatn:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body class="lang-fa">
+
+  <!-- ===== TOP NAVBAR ===== -->
+  <header class="top-header" id="top-header">
+    <div class="header-inner">
+      <!-- Hamburger -->
+      <button class="hamburger-btn" id="hamburger-btn" aria-label="منو">
+        <span></span><span></span><span></span>
+      </button>
+
+      <!-- Brand -->
+      <a href="/" class="nav-brand">
+        <div class="x-logo-badge">X</div>
+        <div class="brand-text">
+          <div class="brand-name">X <span>STUDIO</span></div>
+          <div class="brand-sub" id="brand-subtitle">استودیو ایکس / تولید &amp; اکوسیستم</div>
+        </div>
+      </a>
+
+      <!-- Nav Actions -->
+      <div class="header-actions">
+        <button class="icon-btn" id="theme-icon" aria-label="تنظیمات">☀</button>
+        <button class="lang-toggle" id="lang-toggle" aria-label="تغییر زبان">EN</button>
+        <a href="#intake-section" class="btn-cta" id="cta-btn">
+          <span id="cta-text">ورود به اکوسیستم</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Secondary Tab Bar -->
+    <nav class="tab-nav" id="tab-nav">
+      <button class="tab-item active" data-tab="home" onclick="switchTab('home')">
+        <span id="tab-home">صفحه تخصصی</span>
+      </button>
+      <button class="tab-item" data-tab="hubs" onclick="switchTab('hubs')">
+        <span id="tab-hubs-nav">هاب‌ها</span>
+      </button>
+      <button class="tab-item" data-tab="portfolio" onclick="switchTab('portfolio')">
+        <span id="tab-portfolio">نمونه کارها</span>
+      </button>
+      <button class="tab-item" data-tab="advisors" onclick="switchTab('advisors')">
+        <span id="tab-advisors">مشاوران</span>
+      </button>
+      <button class="tab-item" data-tab="more" onclick="switchTab('more')">
+        <span id="tab-more">بیشتر ›</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Sidebar Drawer -->
+  <aside class="sidebar-drawer" id="sidebar-drawer">
+    <div class="sidebar-header">
+      <div class="x-logo-badge">X</div>
+      <div class="brand-text">
+        <div class="brand-name">X <span>STUDIO</span></div>
+      </div>
+      <button class="sidebar-close" id="sidebar-close">✕</button>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="/" class="sidebar-link active">🏠 <span id="sl-home">صفحه اصلی</span></a>
+      <a href="/os" class="sidebar-link">⚡ <span id="sl-os">X OS — سیستم‌عامل</span></a>
+      <a href="/cms" class="sidebar-link">📝 <span id="sl-cms">CMS — مدیریت محتوا</span></a>
+      <a href="/erp" class="sidebar-link">📊 <span id="sl-erp">ERP — مدیریت سازمانی</span></a>
+      <div class="sidebar-divider"></div>
+      <a href="#hubs-section" class="sidebar-link">🔷 <span id="sl-hubs">هاب‌های تخصصی</span></a>
+      <a href="#ecosystem-section" class="sidebar-link">🌐 <span id="sl-ecosystem">اکوسیستم ایکس</span></a>
+      <a href="#portfolio-section" class="sidebar-link">🎬 <span id="sl-portfolio">نمونه کارها</span></a>
+      <a href="#clients-section" class="sidebar-link">🤝 <span id="sl-clients">کلاینت‌ها و شرکا</span></a>
+      <a href="#network-section" class="sidebar-link">👥 <span id="sl-network">X Network</span></a>
+      <a href="#pricing-section" class="sidebar-link">💰 <span id="sl-pricing">بسته‌های خدماتی</span></a>
+      <a href="#blog-section" class="sidebar-link">📰 <span id="sl-blog">AI Blog &amp; محتوا</span></a>
+      <a href="#store-section" class="sidebar-link">🛒 <span id="sl-store">X Store</span></a>
+      <a href="#contact-section" class="sidebar-link">📡 <span id="sl-contact">تماس با ما</span></a>
+    </nav>
+  </aside>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main-content" id="main-content">
+
+    <!-- ====== SECTION: HERO ====== -->
+    <section class="hero-section" id="hero-section">
+      <div class="hero-bg-glow"></div>
+      
+      <!-- Version Badge -->
+      <div class="version-badges">
+        <div class="badge-pill badge-orange">
+          <span class="pulse-dot"></span>
+          <span id="badge-os">✦ X STUDIO OS v5.1</span>
+        </div>
+        <div class="badge-pill badge-cyan">
+          <span id="badge-gen">⚡ Gemini 2.5 – Live</span>
+        </div>
+      </div>
+
+      <!-- Hero Image -->
+      <div class="hero-media-frame" id="hero-media-frame">
+        <div class="hero-media-inner">
+          <img src="assets/images/hero_banner.jpg" alt="X Studio Media Operating System" class="hero-img" id="hero-img" />
+          <div class="hero-media-overlay"></div>
+        </div>
+      </div>
+
+      <!-- Hero Text -->
+      <div class="hero-text-block">
+        <h1 class="hero-headline" id="hero-headline">
+          ایکس استودیو <span class="text-orange">×</span> زیست‌بوم جامع خلاق
+        </h1>
+        <p class="hero-tagline" id="hero-tagline">
+          پلتفرم فرماندهی تولید محتوا &amp; معماری هوشمند برند
+        </p>
+        <div class="hero-meta-row">
+          <div class="hero-meta-item">
+            <span class="hero-meta-icon">🔷</span>
+            <span class="text-muted" id="meta-model">مدل فرماندهی: Higgsfield AI</span>
+          </div>
+          <div class="hero-meta-item">
+            <span id="meta-version" class="text-cyan">v2.5 • Active</span>
+          </div>
+        </div>
+
+        <!-- Hero Stats -->
+        <div class="hero-stats-row">
+          <div class="stat-pill">
+            <div class="stat-number" id="stat-docs">۸۶</div>
+            <div class="stat-label" id="stat-docs-lbl">سند</div>
+          </div>
+          <div class="stat-pill">
+            <div class="stat-number" id="stat-hubs">۱۰۰+</div>
+            <div class="stat-label" id="stat-hubs-lbl">طراب</div>
+          </div>
+          <div class="stat-pill">
+            <div class="stat-number" id="stat-projects">۱۶۷ Bit</div>
+            <div class="stat-label" id="stat-proj-lbl">ساختار</div>
+          </div>
+        </div>
+
+        <!-- Hero Actions -->
+        <div class="hero-actions">
+          <a href="/os" class="btn-action btn-orange" id="btn-os">
+            <span>📋</span>
+            <span id="btn-os-text">ورود به مرکز فرماندهی</span>
+          </a>
+          <a href="#intake-section" class="btn-action btn-outline" id="btn-brief">
+            <span>🗂</span>
+            <span id="btn-brief-text">ثبت مستقیم در استودیو</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Floating Assistant -->
+      <div class="floating-assistant" id="floating-assistant">
+        <button class="assistant-btn" onclick="scrollToSection('intake-section')">
+          <span class="assistant-icon">🤖</span>
+          <span id="assistant-text">تماس با ما & راهنمای AI</span>
+          <span class="assistant-arrow">›</span>
+        </button>
+      </div>
+
+      <!-- Scrolling Announcement -->
+      <div class="announce-bar">
+        <span id="announce-text">هشت‌گانه تخصصی X Studio — اکوسیستم رسانه، خلاقیت، برندینگ و محتوا</span>
+      </div>
+    </section>
+
+    <!-- ====== SECTION: HUBS (8 تخصصی) ====== -->
+    <section class="page-section" id="hubs-section">
+      <div class="section-title-block">
+        <h2 class="section-title" id="title-hubs">هاب‌های تخصصی ایکس استودیو</h2>
+        <p class="section-sub" id="sub-hubs">X Studio هشت‌گانه تخصصی — رسانه، برند، خلاقیت و هوش مصنوعی</p>
+      </div>
+
+      <div class="hubs-grid" id="hubs-grid">
+        <!-- Populated by app.js -->
+      </div>
+    </section>
+
+    <!-- ====== SECTION: HUB DETAIL (Tabs) ====== -->
+    <section class="page-section" id="hub-detail-section">
+      <div class="section-title-block">
+        <h2 class="section-title" id="title-hub-detail">انتخاب هاب‌های تخصصی ایکس (X Hubs):</h2>
+      </div>
+
+      <!-- Hub Selector Tabs -->
+      <div class="hub-tab-scroller" id="hub-tab-scroller">
+        <!-- populated by app.js -->
+      </div>
+
+      <!-- Active Hub Detail Card -->
+      <div class="hub-detail-card" id="hub-detail-card">
+        <!-- populated by app.js -->
+      </div>
+
+      <!-- More Services Link -->
+      <a href="#" class="hub-more-link" id="hub-more-link">
+        <span id="hub-more-text">ثبت سفارش خدمات از این هاب در X Nexus</span>
+        <span>←</span>
+      </a>
+    </section>
+
+    <!-- ====== SECTION: ECOSYSTEM ====== -->
+    <section class="page-section bg-surface" id="ecosystem-section">
+      <div class="section-title-block">
+        <h2 class="section-title" id="title-ecosystem">اکوسیستم موازی اکوسیستم X Studio</h2>
+        <p class="section-sub" id="sub-ecosystem">لایه‌های موازی اکوسیستم X Studio — فراتر از تولید</p>
+      </div>
+
+      <div class="ecosystem-grid" id="ecosystem-grid">
+        <!-- Populated by app.js -->
+      </div>
+
+      <!-- Featured Ecosystem Card -->
+      <div class="ecosystem-featured" id="ecosystem-featured">
+        <div class="eco-feat-icon">🌐</div>
+        <div class="eco-feat-body">
+          <div class="eco-feat-title" id="eco-feat-title">۱ ساعته با X Nexus (پشتیبانی آنلاین و محاسبه هزینه)</div>
+          <div class="eco-feat-sub" id="eco-feat-sub">مشاوره مستقیم، برآورد هزینه پروژه و اتصال به متخصصان</div>
+          <button class="btn-eco-feat" id="btn-eco-feat">مشاوره رایگان</button>
+        </div>
+      </div>
+
+      <!-- Pricing Plans -->
+      <div class="pricing-plans-mini" id="pricing-plans-mini">
+        <button class="plan-btn" id="plan-nexus" onclick="selectPlan('nexus')">محاسبه‌گر خدمات استودیو ایکس</button>
+        <button class="plan-btn active" id="plan-brand">Grand Plan</button>
+        <button class="plan-btn" id="plan-growth">Growth Plan</button>
+      </div>
+    </section>
+
+    <!-- ====== SECTION: PORTFOLIO ====== -->
+    <section class="page-section" id="portfolio-section">
+      <div class="section-title-block">
+        <div class="section-tag-row">
+          <div class="section-tag-chip">
+            <span class="tag-dot"></span>
+            <span id="portfolio-tag">PORTFOLIO &amp; SHOWCASE</span>
+          </div>
+        </div>
+        <h2 class="section-title" id="title-portfolio">نمونه کارها و پروژه‌ها</h2>
+        <div class="portfolio-filter-bar" id="portfolio-filter-bar">
+          <!-- Filter tabs populated by app.js -->
+        </div>
+      </div>
+
+      <div class="portfolio-grid" id="portfolio-grid">
+        <!-- Populated by app.js -->
+      </div>
+    </section>
+
+    <!-- ====== SECTION: CLIENTS ====== -->
+    <section class="page-section bg-surface" id="clients-section">
+      <div class="section-title-block">
+        <div class="section-tag-chip">
+          <span class="tag-dot tag-gold"></span>
+          <span id="clients-tag">CLIENTS &amp; PARTNER WALL</span>
+        </div>
+        <h2 class="section-title" id="title-clients">کلاینت‌ها و سرمایه‌گذاران</h2>
+        <p class="section-sub" id="sub-clients">برندها و سازمان‌هایی که به X Studio اعتماد کرده‌اند</p>
+      </div>
+
+      <!-- Stats Row -->
+      <div class="clients-stats-row">
+        <div class="client-stat">
+          <div class="cstat-num" id="cstat-brands">+۱۲۰</div>
+          <div class="cstat-lbl" id="cstat-brands-lbl">پروژه سازمانی تکمیل</div>
+        </div>
+        <div class="client-stat">
+          <div class="cstat-num" id="cstat-countries">۱۴</div>
+          <div class="cstat-lbl" id="cstat-countries-lbl">کلاینت فعال</div>
+        </div>
+        <div class="client-stat">
+          <div class="cstat-num" id="cstat-satisfaction">۹۸٪</div>
+          <div class="cstat-lbl" id="cstat-satisfaction-lbl">رضایت مشتری</div>
+        </div>
+        <div class="client-stat">
+          <div class="cstat-num" id="cstat-rating">★۴.۹</div>
+          <div class="cstat-lbl" id="cstat-rating-lbl">امتیاز کاربران</div>
+        </div>
+      </div>
+
+      <!-- Client Brand Wall -->
+      <div class="client-brand-wall" id="client-brand-wall">
+        <h3 class="wall-title" id="wall-title-brands">برندها و همکاران تجاری:</h3>
+        <div class="brand-wall-grid" id="brand-wall-grid">
+          <!-- Populated by app.js -->
+        </div>
+      </div>
+
+      <!-- Testimonials -->
+      <div class="testimonials-block" id="testimonials-block">
+        <h3 class="wall-title" id="wall-title-testimonials">نظرات مدیران و سازمان‌گذاران:</h3>
+        <div class="testimonials-list" id="testimonials-list">
+          <!-- Populated by app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== SECTION: X NETWORK ====== -->
+    <section class="page-section" id="network-section">
+      <div class="network-header-card">
+        <div class="net-icon">👥</div>
+        <div class="net-body">
+          <div class="net-tag" id="net-tag">X NETWORK</div>
+          <div class="net-sub" id="net-sub">شبکه متخصصان، همکاران، هنرمندان و پارتنرها</div>
+        </div>
+      </div>
+
+      <div class="section-title-block">
+        <h2 class="section-title" id="title-network">تخصص‌های شبکه X Network</h2>
+      </div>
+
+      <div class="network-roles-list" id="network-roles-list">
+        <!-- Populated by app.js -->
+      </div>
+
+      <!-- Join Network Form -->
+      <div class="network-join-card" id="network-join-card">
+        <div class="join-icon">👤</div>
+        <div class="join-body">
+          <div class="join-title" id="join-title">عضویت در شبکه متخصصان X Network</div>
+          <input type="text" class="join-input" id="join-name" placeholder="نام / تخصص شما (مثال: فیلمساز، موشن‌دیزاینر...)" />
+          <button class="btn-join" id="btn-join" onclick="submitNetworkJoin()">
+            <span id="btn-join-text">ثبت‌نام در شبکه متخصصان</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== SECTION: PRICING / X CALCULATOR ====== -->
+    <section class="page-section bg-surface" id="pricing-section">
+      <div class="section-title-block">
+        <h2 class="section-title" id="title-pricing">محاسبه‌گر خدمات استودیو ایکس</h2>
+        <p class="section-sub" id="sub-pricing">برآورد هزینه هوشمند بر اساس نیاز واقعی پروژه شما</p>
+      </div>
+
+      <!-- Calculator Step 1 -->
+      <div class="calculator-card" id="calculator-card">
+        <div class="calc-step">
+          <div class="calc-step-title" id="calc-step-1">۱. نوع پروژه‌ات چیه؟</div>
+          <div class="calc-service-types" id="calc-service-types">
+            <!-- Populated by app.js -->
+          </div>
+        </div>
+
+        <div class="calc-step">
+          <div class="calc-step-title" id="calc-step-2">مقیاس و حجم پروژه</div>
+          <div class="calc-scale-btns" id="calc-scale-btns">
+            <button class="scale-btn" onclick="selectScale('minimal')">مینیمال</button>
+            <button class="scale-btn active" onclick="selectScale('standard')">استاندارد</button>
+            <button class="scale-btn" onclick="selectScale('premium')">پریمیوم</button>
+            <button class="scale-btn" onclick="selectScale('cinematic')">سینمایی</button>
+          </div>
+        </div>
+
+        <div class="calc-step">
+          <div class="calc-step-title" id="calc-step-3">AI درصد استفاده</div>
+          <div class="calc-ai-slider-row">
+            <input type="range" class="calc-slider" id="ai-slider" min="0" max="100" value="70" oninput="updateAISlider(this.value)" />
+            <span class="slider-val" id="ai-slider-val">۷۰٪</span>
+          </div>
+        </div>
+
+        <!-- Result -->
+        <div class="calc-result" id="calc-result">
+          <div class="calc-result-price" id="calc-price">$5850 USD</div>
+          <div class="calc-result-timeline" id="calc-timeline">زمان تحویل: ۱-۲ هفته</div>
+          <div class="calc-breakdown" id="calc-breakdown">
+            <div class="breakdown-row"><span id="breakdown-script">فیلمنامه &amp; استوری‌بورد</span><span class="breakdown-val">$1170</span></div>
+            <div class="breakdown-row"><span id="breakdown-ai-gen">تولید AI (تصویر و ویدیو)</span><span class="breakdown-val">$2925</span></div>
+            <div class="breakdown-row"><span id="breakdown-edit">تدوین و پس‌تولید</span><span class="breakdown-val">$877</span></div>
+            <div class="breakdown-row"><span id="breakdown-qa">QA &amp; تحویل</span><span class="breakdown-val">$878</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pricing Plans -->
+      <div class="section-title-block" style="margin-top: 40px;">
+        <h2 class="section-title" id="title-plans">بسته‌های خدمات استودیو ایکس</h2>
+      </div>
+
+      <div class="plans-tabs" id="plans-tabs">
+        <button class="plan-tab active" onclick="selectPlanTab('brand')" id="ptab-brand">Brand Plan</button>
+        <button class="plan-tab" onclick="selectPlanTab('grand')" id="ptab-grand">Grand Plan</button>
+        <button class="plan-tab" onclick="selectPlanTab('growth')" id="ptab-growth">Growth Plan</button>
+        <button class="plan-tab" onclick="selectPlanTab('conversion')" id="ptab-conversion">Conversion Plan</button>
+      </div>
+
+      <div class="plans-grid" id="plans-grid">
+        <!-- Populated by app.js -->
+      </div>
+    </section>
+
+    <!-- ====== SECTION: BLOG / AI CONTENT ====== -->
+    <section class="page-section" id="blog-section">
+      <div class="section-title-block">
+        <div class="blog-header-card">
+          <div class="blog-header-icon">📰</div>
+          <div class="blog-header-body">
+            <div class="blog-header-tag" id="blog-tag">AI مجله محتوای هوشمند &amp; اخبار</div>
+            <p class="blog-header-desc" id="blog-desc">دانش، روندها، تحقیقات و اخبار دنیای رسانه هوشمند</p>
+          </div>
+        </div>
+
+        <div class="blog-filter-bar" id="blog-filter-bar">
+          <button class="blog-filter active" onclick="filterBlog('all')" id="bf-all">همه مقالات</button>
+          <button class="blog-filter" onclick="filterBlog('ai')" id="bf-ai">هوش مصنوعی</button>
+          <button class="blog-filter" onclick="filterBlog('brand')" id="bf-brand">برندینگ &amp; خلاقیت</button>
+          <button class="blog-filter" onclick="filterBlog('video')" id="bf-video">ویدیو &amp; رسانه</button>
+        </div>
+      </div>
+
+      <div class="blog-grid" id="blog-grid">
+        <!-- Populated by app.js -->
+      </div>
+    </section>
+
+    <!-- ====== SECTION: X STORE ====== -->
+    <section class="page-section bg-surface" id="store-section">
+      <div class="store-header-card">
+        <div class="store-icon">🛒</div>
+        <div class="store-header-body">
+          <div class="store-tag" id="store-tag">X STORE &amp; ASSET ENGINE</div>
+          <div class="store-sub" id="store-sub">فروش اسکریپت، پریست، تمپلیت و دوره‌های آموزشی</div>
+          <div class="store-actions">
+            <button class="btn-store-primary" id="btn-store-browse">دریافت سرویس</button>
+            <button class="btn-store-secondary" id="btn-store-upload">آپلود اثر ←</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Store Filter -->
+      <div class="store-filter-bar" id="store-filter-bar">
+        <input type="search" class="store-search" placeholder="جستجو در بازار..." id="store-search-input" />
+        <div class="store-cats" id="store-cats">
+          <!-- Populated by app.js -->
+        </div>
+      </div>
+
+      <!-- Store Listings -->
+      <div class="store-list" id="store-list">
+        <!-- Populated by app.js -->
+      </div>
+    </section>
+
+    <!-- ====== SECTION: CONTACT / GATEWAY ====== -->
+    <section class="page-section" id="contact-section">
+      <div class="contact-header-card">
+        <div class="contact-icon">📡</div>
+        <div class="contact-body">
+          <div class="contact-tag" id="contact-tag">X STUDIO CONTACT GATEWAY</div>
+          <div class="contact-sub" id="contact-sub">دروازه ارتباط، مشاوره و همکاری با استودیو</div>
+          <div class="contact-quick-btns">
+            <button class="btn-contact" id="btn-whatsapp">واتس‌اپ</button>
+            <button class="btn-contact btn-contact-outline" id="btn-telegram">تلگرام</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="contact-channels-title" id="contact-channels-title">کانال‌های ارتباطی &amp; شبکه‌های اجتماعی:</div>
+      <div class="channels-grid" id="channels-grid">
+        <!-- Populated by app.js -->
+      </div>
+    </section>
+
+    <!-- ====== SECTION: INTAKE / BRIEF FORM ====== -->
+    <section class="page-section bg-surface" id="intake-section">
+      <div class="section-title-block">
+        <h2 class="section-title" id="title-intake">ثبت مستقیم در استودیو</h2>
+        <p class="section-sub" id="sub-intake">شرح پروژه (Brief) خود را ثبت کنید — کد یکتای پروژه صادر می‌شود</p>
+      </div>
+
+      <div class="intake-steps" id="intake-steps">
+
+        <!-- Step 1: Brief -->
+        <div class="intake-step active" id="intake-step-1">
+          <div class="intake-step-label">۱. ثبت بریف پروژه &amp; راهنداری مستقیم در استودیو</div>
+          <input type="text" class="intake-input" id="intake-title" placeholder="عنوان استارتاپ / نام پروژه *" />
+          <textarea class="intake-textarea" id="intake-desc" rows="3" placeholder="شرح فعالیت، ماموریت و انتظارات تولید"></textarea>
+
+          <div class="intake-audience-label" id="intake-audience-label">مخاطبان هدف (Target Audience):</div>
+          <div class="intake-tags" id="intake-audience-tags">
+            <button class="intake-tag active" onclick="toggleTag(this)">Luxury &amp; Premium</button>
+            <button class="intake-tag" onclick="toggleTag(this)">Cinematic</button>
+            <button class="intake-tag" onclick="toggleTag(this)">Minimal &amp; Clean</button>
+            <button class="intake-tag" onclick="toggleTag(this)">Corporate</button>
+          </div>
+
+          <button class="btn-intake-primary" id="btn-intake-submit" onclick="submitBrief()">
+            <span id="btn-intake-text">ثبت بریف پروژه &amp; ایجاد مسیر مستقیم ←</span>
+          </button>
+        </div>
+
+        <!-- Step 2: Tracker -->
+        <div class="intake-step" id="intake-step-2">
+          <div class="intake-step-label">۲. سامانه پیگیری زنده و وضعیت سفارش‌ (Project Tracker)</div>
+          <div class="tracker-search-row">
+            <input type="text" class="intake-input" id="tracker-id-input" placeholder="X-NEXUS-0092" />
+            <button class="btn-tracker-search" id="btn-tracker-search" onclick="searchTracker()">جستجو</button>
+          </div>
+          <div class="tracker-result" id="tracker-result">
+            <!-- Populated after search -->
+          </div>
+        </div>
+
+        <!-- Step 3: Pricing -->
+        <div class="intake-step" id="intake-step-3">
+          <div class="intake-step-label">۳. محاسبه‌گر بسته‌ها و وضعیت سفارش</div>
+          <div class="price-tiers" id="price-tiers">
+            <!-- Populated by app.js -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== BOTTOM NAV ===== -->
+  <nav class="bottom-nav" id="bottom-nav">
+    <a href="/" class="bottom-nav-item active" id="bnav-home">
+      <span class="bnav-icon">🏠</span>
+      <span class="bnav-label" id="bnav-home-lbl">خانه</span>
+    </a>
+    <a href="#hubs-section" class="bottom-nav-item" id="bnav-studio" onclick="scrollToSection('hubs-section')">
+      <span class="bnav-icon">🎬</span>
+      <span class="bnav-label" id="bnav-studio-lbl">استودیو</span>
+    </a>
+    <a href="#intake-section" class="bottom-nav-item" id="bnav-project" onclick="scrollToSection('intake-section')">
+      <span class="bnav-icon">📋</span>
+      <span class="bnav-label" id="bnav-project-lbl">پروژه</span>
+    </a>
+    <a href="/cms" class="bottom-nav-item" id="bnav-cms">
+      <span class="bnav-icon">📝</span>
+      <span class="bnav-label" id="bnav-cms-lbl">CMS</span>
+    </a>
+    <a href="#store-section" class="bottom-nav-item" id="bnav-market" onclick="scrollToSection('store-section')">
+      <span class="bnav-icon">🛒</span>
+      <span class="bnav-label" id="bnav-market-lbl">بازار</span>
+    </a>
+  </nav>
+
+  <!-- Lead Success Modal -->
+  <div class="modal-overlay" id="brief-modal" style="display:none;">
+    <div class="modal-card">
+      <div class="modal-checkmark">✓</div>
+      <h3 id="modal-title">پروژه با موفقیت ثبت شد</h3>
+      <p id="modal-body">شرح پروژه (Brief) در سیستم یکپارچه ایکس استودیو ثبت گردید.</p>
+      <div class="modal-code-box">
+        <div class="modal-code-label" id="modal-code-label">کد یکتای پیگیری:</div>
+        <div class="modal-code" id="modal-code">X-NEXUS-0000</div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-modal-secondary" onclick="closeBriefModal()" id="btn-modal-close">بستن</button>
+        <a href="/os" class="btn-modal-primary" id="btn-modal-os">ورود به X OS</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

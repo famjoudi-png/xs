@@ -1,0 +1,6 @@
+{
+  "name": "Remix X Studio",
+  "description": "Creative project studio with Firebase Auth, Google Sign-In, and project management",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

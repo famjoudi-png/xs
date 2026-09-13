@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="fa">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ایکس استدیو (X Studio) ERP — سامانه مدیریت یکپارچه منابع سازمان (Enterprise ERP)</title>
+  <meta name="description" content="سامانه مدیریت مالی، منابع انسانی، شبکه فریلنسرها، تأمین‌کنندگان و ماتریس OKR سازمانی ایکس استدیو (X Studio)." />
+  
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/erp.css" />
+  <link rel="stylesheet" href="css/cms.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+
+  <!-- Floating Navigation Bar -->
+  <nav class="navbar">
+    <a href="/" class="nav-brand">
+      <div class="brand-logo-badge">X</div>
+      <div class="brand-info">
+        <div class="brand-title">X <span>STUDIO</span></div>
+        <div class="brand-badge">ENTERPRISE ERP SUITE</div>
+      </div>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="/" class="nav-link">صفحه اصلی</a></li>
+      <li><a href="/os" class="nav-link nav-link-os">⚡ X OS Desktop</a></li>
+      <li><a href="/cms" class="nav-link">📝 CMS Portal</a></li>
+      <li><a href="/erp" class="nav-link active">📊 ERP Suite</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <button class="btn btn-sm btn-primary" id="btn-new-invoice">
+        + صدور فاکتور جدید
+      </button>
+    </div>
+  </nav>
+
+  <div class="container erp-container">
+    <div class="cms-top-toolbar">
+      <div>
+        <h1 style="font-size: 24px; font-weight: 800; color: var(--text-primary); margin-bottom: 4px;">
+          سامانه مدیریت یکپارچه منابع سازمانی (ERP)
+        </h1>
+        <p style="font-size: 13px; color: var(--text-muted);">
+          پایش جریان مالی، ظرفیت‌سنجی نیروی انسانی، بازارگاه نکسوس و پیشرفت استراتژیک OKR.
+        </p>
+      </div>
+
+      <!-- ERP Module Tabs -->
+      <div style="display: flex; gap: 8px;">
+        <button class="service-tab-btn erp-tab-btn active" data-target="erp-pane-finance">💰 امور مالی و فاکتورها</button>
+        <button class="service-tab-btn erp-tab-btn" data-target="erp-pane-contracts">📄 قراردادها و صدور</button>
+        <button class="service-tab-btn erp-tab-btn" data-target="erp-pane-team">👥 تیم و شبکه Nexus</button>
+        <button class="service-tab-btn erp-tab-btn" data-target="erp-pane-okr">🎯 کاک‌پیت استراتژیک OKR</button>
+      </div>
+    </div>
+
+    <!-- 1. Financial Pane -->
+    <div class="erp-section-pane" id="erp-pane-finance">
+      <div class="erp-metrics-row">
+        <div class="erp-metric-box" style="--metric-color: var(--accent-emerald);">
+          <div class="erp-metric-title">درآمد وصول‌شده (Paid Revenue)</div>
+          <div class="erp-metric-value" id="metric-paid-revenue">۲۵۰ م.ت</div>
+          <div class="erp-metric-sub">▲ رشد ۲۴٪ نسبت به فصل گذشته</div>
+        </div>
+
+        <div class="erp-metric-box" style="--metric-color: var(--accent-amber);">
+          <div class="erp-metric-title">مطالبات در جریان (Pending)</div>
+          <div class="erp-metric-value" id="metric-pending-revenue">۷۵ م.ت</div>
+          <div class="erp-metric-sub" style="color: var(--text-muted);">سررسید طی ۱۰ روز آینده</div>
+        </div>
+
+        <div class="erp-metric-box" style="--metric-color: var(--accent-cyan);">
+          <div class="erp-metric-title">تعداد پروژه‌های دارای رتینر</div>
+          <div class="erp-metric-value">6 قرارداد</div>
+          <div class="erp-metric-sub">پوشش کامل هزینه‌های ثابت</div>
+        </div>
+
+        <div class="erp-metric-box" style="--metric-color: var(--accent-purple);">
+          <div class="erp-metric-title">شاخص حاشیه سود ناخالص</div>
+          <div class="erp-metric-value">58.4%</div>
+          <div class="erp-metric-sub">بهینه‌سازی شده با مش AI</div>
+        </div>
+      </div>
+
+      <!-- Revenue Streams Bars -->
+      <div class="revenue-streams-box">
+        <h3 style="font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 16px;">
+          ساختار پنج ستونه جریان‌های درآمدی سالانه Studio X (Investment Memorandum Target)
+        </h3>
+        <div id="revenue-stream-bars">
+          <!-- Rendered dynamically via erp.js -->
+        </div>
+      </div>
+
+      <!-- Invoices Table -->
+      <div class="cms-main-content">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <h3 style="font-size: 16px; font-weight: 700; color: var(--text-primary);">فاکتورها و وضعیت تسویه‌حساب‌ها</h3>
+          <span style="font-size: 12px; color: var(--text-muted);">واحد پول: تومان (IRR) / تسویه ارزی دلاری</span>
+        </div>
+
+        <div class="cms-table-wrapper">
+          <table class="cms-table">
+            <thead>
+              <tr>
+                <th>شماره فاکتور</th>
+                <th>نام کارفرما / برند</th>
+                <th>مبلغ قرارداد</th>
+                <th>وضعیت پرداخت</th>
+                <th>شرح خدمات و فاز</th>
+                <th>تاریخ صدور</th>
+              </tr>
+            </thead>
+            <tbody id="invoices-tbody">
+              <!-- Rendered dynamically via erp.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1b. Contracts & Issuance Pane -->
+    <div class="erp-section-pane" id="erp-pane-contracts" style="display: none;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
+        <h3 style="font-size: 18px; font-weight: 800; color: var(--accent-orange);">
+          قراردادهای چندسطری — نقدی، اقساطی/چکی، سهم درصدی و تهاتر (ریال/دلار)
+        </h3>
+        <button class="btn btn-primary btn-sm" id="btn-new-contract">+ صدور قرارداد جدید</button>
+      </div>
+      <div class="cms-table-wrapper">
+        <table class="cms-table">
+          <thead>
+            <tr>
+              <th>شماره قرارداد</th>
+              <th>کارفرما</th>
+              <th>مبلغ کل</th>
+              <th>وصول‌شده</th>
+              <th>باقی‌مانده</th>
+              <th>نوع تسویه</th>
+              <th>وضعیت</th>
+              <th>عملیات</th>
+            </tr>
+          </thead>
+          <tbody id="contracts-tbody">
+            <!-- Rendered dynamically via erp.js -->
+          </tbody>
+        </table>
+      </div>
+      <div id="contract-detail-box" style="margin-top: 24px;">
+        <!-- Rendered dynamically via erp.js -->
+      </div>
+    </div>
+
+    <!-- 2. Team & Nexus Talent Pane -->
+    <div class="erp-section-pane" id="erp-pane-team" style="display: none;">
+      <h3 style="font-size: 18px; font-weight: 800; color: var(--accent-orange); margin-bottom: 16px;">
+        اعضای هسته اصلی تیم Studio X
+      </h3>
+      <div class="nexus-grid" id="team-members-grid" style="margin-bottom: 40px;">
+        <!-- Rendered dynamically via erp.js -->
+      </div>
+
+      <h3 style="font-size: 18px; font-weight: 800; color: var(--accent-cyan); margin-bottom: 16px;">
+        شبکه همکاران متخصص و فریلنسرهای ارزیابی‌شده (X Nexus Marketplace)
+      </h3>
+      <div class="nexus-grid" id="nexus-partners-grid">
+        <!-- Rendered dynamically via erp.js -->
+      </div>
+    </div>
+
+    <!-- 3. Strategic OKRs Pane -->
+    <div class="erp-section-pane" id="erp-pane-okr" style="display: none;">
+      <div class="section-header" style="text-align: right; margin-bottom: 24px;">
+        <h3 style="font-size: 20px; font-weight: 800; color: var(--text-primary);">
+          ماتریس اهداف و نتایج کلیدی (Objectives & Key Results)
+        </h3>
+        <p style="font-size: 13px; color: var(--text-secondary);">
+          همسویی ۱۰۰٪ تمام تسک‌های روزمره هاب‌ها با چشم‌انداز ۵ ساله تبدیل به Media Operating System.
+        </p>
+      </div>
+
+      <div id="okrs-container">
+        <!-- Rendered dynamically via erp.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- New Invoice Modal -->
+  <div class="modal-backdrop" id="invoice-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="font-size: 16px; font-weight: 700; color: var(--text-primary);">صدور فاکتور سازمانی جدید</h3>
+        <button class="modal-close-btn">&times;</button>
+      </div>
+
+      <form id="invoice-form">
+        <div style="margin-bottom: 16px;">
+          <label class="form-label">نام کارفرما *</label>
+          <input type="text" name="client" class="form-input" placeholder="مثال: شرکت نوآوران هوش" required />
+        </div>
+
+        <div style="margin-bottom: 16px;">
+          <label class="form-label">مبلغ کل فاکتور (تومان) *</label>
+          <input type="number" name="amount" class="form-input" placeholder="مثال: 50000000" required />
+        </div>
+
+        <div style="margin-bottom: 16px;">
+          <label class="form-label">وضعیت فاکتور</label>
+          <select name="status" class="form-select">
+            <option value="Pending">در انتظار پرداخت (Pending)</option>
+            <option value="Paid">تسویه شده (Paid)</option>
+          </select>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <label class="form-label">شرح فاز یا خدمات قرارداد *</label>
+          <textarea name="description" rows="2" class="form-textarea" placeholder="مثال: قسط اول فاز تولید فیلم و کانسپت استراتژی..." required></textarea>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 12px;">
+          <button type="button" class="btn btn-secondary modal-close-btn">انصراف</button>
+          <button type="submit" class="btn btn-primary">ثبت فاکتور</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- New Contract Modal (multi-row / staged settlement issuance) -->
+  <div class="modal-backdrop" id="contract-modal">
+    <div class="modal-box" style="max-width: 760px; max-height: 88vh; overflow-y: auto;">
+      <div class="modal-header">
+        <h3 style="font-size: 16px; font-weight: 700; color: var(--text-primary);">صدور قرارداد چندسطری جدید</h3>
+        <button class="modal-close-btn">&times;</button>
+      </div>
+
+      <form id="contract-form">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+          <div>
+            <label class="form-label">نام کارفرما *</label>
+            <input type="text" name="client" class="form-input" placeholder="مثال: شرکت نوآوران هوش" required />
+          </div>
+          <div>
+            <label class="form-label">عنوان قرارداد</label>
+            <input type="text" name="title" class="form-input" placeholder="مثال: کمپین ۳۶۰ برند" />
+          </div>
+        </div>
+
+        <!-- Line Items (Multi-row Scope of Work) -->
+        <div style="margin-bottom: 16px;">
+          <label class="form-label">ردیف‌های خدمات (چندسطری) *</label>
+          <div id="contract-line-items" style="display: flex; flex-direction: column; gap: 8px;">
+            <!-- Rows rendered dynamically -->
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-add-line-item" style="margin-top: 8px;">+ افزودن ردیف</button>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+          <div>
+            <label class="form-label">نرخ تبدیل دلار (ریال به ازای هر دلار)</label>
+            <input type="number" name="fxRate" id="contract-fx-rate" class="form-input" placeholder="مثال: 1000000" min="0" />
+          </div>
+          <div>
+            <label class="form-label">نوع تسویه *</label>
+            <select name="paymentType" id="contract-payment-type" class="form-select">
+              <option value="cash">نقدی (یک‌جا)</option>
+              <option value="installments">اقساطی / چکی (چند مرحله‌ای)</option>
+              <option value="share">سهم و درصدی (شرکا)</option>
+              <option value="barter">تهاتر کالا/خدمت (معادل ریالی-دلاری)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Installments / Checks -->
+        <div id="ps-installments" style="display: none; margin-bottom: 16px;">
+          <label class="form-label">جدول اقساط و چک‌ها</label>
+          <div id="contract-installments" style="display: flex; flex-direction: column; gap: 8px;"></div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-add-installment" style="margin-top: 8px;">+ افزودن قسط/چک</button>
+        </div>
+
+        <!-- Shares -->
+        <div id="ps-shares" style="display: none; margin-bottom: 16px;">
+          <label class="form-label">سهم شرکا (درصد — مجموع باید ۱۰۰٪ باشد)</label>
+          <div id="contract-shares" style="display: flex; flex-direction: column; gap: 8px;"></div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-add-share" style="margin-top: 8px;">+ افزودن شریک</button>
+        </div>
+
+        <!-- Barter -->
+        <div id="ps-barter" style="display: none; margin-bottom: 16px;">
+          <label class="form-label">تهاتر — کالا/خدمت با ارزش‌گذاری ریالی یا دلاری</label>
+          <div id="contract-barter" style="display: flex; flex-direction: column; gap: 8px;"></div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-add-barter" style="margin-top: 8px;">+ افزودن ردیف تهاتر</button>
+        </div>
+
+        <!-- Live Totals -->
+        <div class="erp-metric-box" style="--metric-color: var(--accent-emerald); margin-bottom: 20px;">
+          <div class="erp-metric-title">جمع کل قرارداد (معادل ریالی)</div>
+          <div class="erp-metric-value" id="contract-total-display">۰ تومان</div>
+          <div class="erp-metric-sub" id="contract-total-usd" style="color: var(--text-muted);"></div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 12px;">
+          <button type="button" class="btn btn-secondary modal-close-btn">انصراف</button>
+          <button type="submit" class="btn btn-primary">📄 صدور قرارداد</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/erp.js"></script>
+</body>
+</html>

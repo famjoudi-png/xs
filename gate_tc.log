@@ -1,0 +1,85 @@
+
+> ai-studio-web@0.1.0 type-check
+> tsc --noEmit
+
+src/app/dashboard/profile/page.tsx(35,49): error TS2554: Expected 1 arguments, but got 2.
+src/components/ai/AiRemixer.tsx(229,17): error TS2322: Type '{ as: string; label: string; placeholder: string; value: string; onChange: (e: ChangeEvent<HTMLInputElement, HTMLInputElement>) => void; rows: number; }' is not assignable to type 'IntrinsicAttributes & InputProps & RefAttributes<HTMLInputElement>'.
+  Property 'as' does not exist on type 'IntrinsicAttributes & InputProps & RefAttributes<HTMLInputElement>'.
+src/components/ai/AiRemixer.tsx(239,19): error TS2322: Type '{ as: string; label: string; placeholder: string; value: string; onChange: (e: ChangeEvent<HTMLInputElement, HTMLInputElement>) => void; rows: number; }' is not assignable to type 'IntrinsicAttributes & InputProps & RefAttributes<HTMLInputElement>'.
+  Property 'as' does not exist on type 'IntrinsicAttributes & InputProps & RefAttributes<HTMLInputElement>'.
+src/components/ai/ChatScreen.tsx(148,31): error TS2345: Argument of type 'Event' is not assignable to parameter of type 'FormEvent<Element>'.
+  Type 'Event' is missing the following properties from type 'FormEvent<Element>': nativeEvent, isDefaultPrevented, isPropagationStopped, persist
+src/components/dashboard/Phase0LeadIntake.tsx(44,11): error TS2339: Property 'createLead' does not exist on type 'ProjectState'.
+src/components/dashboard/Phase0LeadIntake.tsx(44,23): error TS2339: Property 'navigateTo' does not exist on type 'ProjectState'.
+src/components/layout/Sidebar.tsx(243,63): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(props: { className?: string | undefined; }, context?: any): string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | ... 4 more ... | undefined', gave the following error.
+    Type '{ className: string; style: { color: string; }; "aria-hidden": string; }' is not assignable to type 'IntrinsicAttributes & { className?: string | undefined; }'.
+      Property 'style' does not exist on type 'IntrinsicAttributes & { className?: string | undefined; }'.
+  Overload 2 of 2, '(props: { className?: string | undefined; }): string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | ... 4 more ... | undefined', gave the following error.
+    Type '{ className: string; style: { color: string; }; "aria-hidden": string; }' is not assignable to type 'IntrinsicAttributes & { className?: string | undefined; }'.
+      Property 'style' does not exist on type 'IntrinsicAttributes & { className?: string | undefined; }'.
+src/components/layout/Sidebar.tsx(268,68): error TS2322: Type '{ children: Element; variant: "outline"; size: "sm"; className: string; asChild: true; }' is not assignable to type 'IntrinsicAttributes & ButtonProps & RefAttributes<HTMLButtonElement>'.
+  Property 'asChild' does not exist on type 'IntrinsicAttributes & ButtonProps & RefAttributes<HTMLButtonElement>'.
+src/components/ui/Avatar.tsx(5,18): error TS2430: Interface 'AvatarProps' incorrectly extends interface 'HTMLAttributes<HTMLDivElement>'.
+  Types of property 'color' are incompatible.
+    Type 'number | undefined' is not assignable to type 'string | undefined'.
+      Type 'number' is not assignable to type 'string'.
+src/components/website/ContactPage.tsx(164,17): error TS2322: Type '{ as: string; label: string; rows: number; placeholder: string; value: string; onChange: (e: ChangeEvent<HTMLInputElement, HTMLInputElement>) => void; }' is not assignable to type 'IntrinsicAttributes & InputProps & RefAttributes<HTMLInputElement>'.
+  Property 'as' does not exist on type 'IntrinsicAttributes & InputProps & RefAttributes<HTMLInputElement>'.
+src/components/website/ContactTeaser.tsx(134,15): error TS2322: Type '{ label: string; as: string; rows: number; placeholder: string; value: string; onChange: (e: ChangeEvent<HTMLInputElement, HTMLInputElement>) => void; }' is not assignable to type 'IntrinsicAttributes & InputProps & RefAttributes<HTMLInputElement>'.
+  Property 'as' does not exist on type 'IntrinsicAttributes & InputProps & RefAttributes<HTMLInputElement>'.
+src/components/website/HubDetail.tsx(121,45): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(props: { className?: string | undefined; }, context?: any): string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | ... 4 more ... | undefined', gave the following error.
+    Type '{ className: string; style: { color: string; }; }' is not assignable to type 'IntrinsicAttributes & { className?: string | undefined; }'.
+      Property 'style' does not exist on type 'IntrinsicAttributes & { className?: string | undefined; }'.
+  Overload 2 of 2, '(props: { className?: string | undefined; }): string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | ... 4 more ... | undefined', gave the following error.
+    Type '{ className: string; style: { color: string; }; }' is not assignable to type 'IntrinsicAttributes & { className?: string | undefined; }'.
+      Property 'style' does not exist on type 'IntrinsicAttributes & { className?: string | undefined; }'.
+src/components/website/HubDetail.tsx(167,53): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(props: { className?: string | undefined; }, context?: any): string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | ... 4 more ... | undefined', gave the following error.
+    Type '{ className: string; style: { color: string; }; }' is not assignable to type 'IntrinsicAttributes & { className?: string | undefined; }'.
+      Property 'style' does not exist on type 'IntrinsicAttributes & { className?: string | undefined; }'.
+  Overload 2 of 2, '(props: { className?: string | undefined; }): string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | ... 4 more ... | undefined', gave the following error.
+    Type '{ className: string; style: { color: string; }; }' is not assignable to type 'IntrinsicAttributes & { className?: string | undefined; }'.
+      Property 'style' does not exist on type 'IntrinsicAttributes & { className?: string | undefined; }'.
+src/components/website/HubsGrid.tsx(86,45): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(props: { className?: string | undefined; }, context?: any): string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | ... 4 more ... | undefined', gave the following error.
+    Type '{ className: string; style: { color: string; }; }' is not assignable to type 'IntrinsicAttributes & { className?: string | undefined; }'.
+      Property 'style' does not exist on type 'IntrinsicAttributes & { className?: string | undefined; }'.
+  Overload 2 of 2, '(props: { className?: string | undefined; }): string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | ... 4 more ... | undefined', gave the following error.
+    Type '{ className: string; style: { color: string; }; }' is not assignable to type 'IntrinsicAttributes & { className?: string | undefined; }'.
+      Property 'style' does not exist on type 'IntrinsicAttributes & { className?: string | undefined; }'.
+src/components/website/PipelineInfographic.tsx(95,51): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(props: { className?: string | undefined; }, context?: any): string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | ... 4 more ... | undefined', gave the following error.
+    Type '{ className: string; style: { color: string; }; }' is not assignable to type 'IntrinsicAttributes & { className?: string | undefined; }'.
+      Property 'style' does not exist on type 'IntrinsicAttributes & { className?: string | undefined; }'.
+  Overload 2 of 2, '(props: { className?: string | undefined; }): string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | ... 4 more ... | undefined', gave the following error.
+    Type '{ className: string; style: { color: string; }; }' is not assignable to type 'IntrinsicAttributes & { className?: string | undefined; }'.
+      Property 'style' does not exist on type 'IntrinsicAttributes & { className?: string | undefined; }'.
+src/lib/faEn.ts(273,3): error TS1117: An object literal cannot have multiple properties with the same name.
+src/lib/faEn.ts(275,3): error TS1117: An object literal cannot have multiple properties with the same name.
+src/lib/faEn.ts(276,3): error TS1117: An object literal cannot have multiple properties with the same name.
+src/lib/faEn.ts(280,3): error TS1117: An object literal cannot have multiple properties with the same name.
+src/lib/faEn.ts(281,3): error TS1117: An object literal cannot have multiple properties with the same name.
+src/lib/faEn.ts(282,3): error TS1117: An object literal cannot have multiple properties with the same name.
+src/lib/faEn.ts(289,3): error TS1117: An object literal cannot have multiple properties with the same name.
+src/lib/faEn.ts(291,3): error TS1117: An object literal cannot have multiple properties with the same name.
+src/lib/faEn.ts(292,3): error TS1117: An object literal cannot have multiple properties with the same name.
+src/lib/faEn.ts(294,3): error TS1117: An object literal cannot have multiple properties with the same name.
+src/lib/faEn.ts(300,3): error TS1117: An object literal cannot have multiple properties with the same name.
+src/lib/faEn.ts(302,3): error TS1117: An object literal cannot have multiple properties with the same name.
+src/lib/faEn.ts(304,3): error TS1117: An object literal cannot have multiple properties with the same name.
+src/lib/faEn.ts(306,3): error TS1117: An object literal cannot have multiple properties with the same name.
+src/lib/faEn.ts(310,3): error TS1117: An object literal cannot have multiple properties with the same name.
+src/lib/faEn.ts(320,3): error TS1117: An object literal cannot have multiple properties with the same name.
+src/lib/faEn.ts(322,3): error TS1117: An object literal cannot have multiple properties with the same name.
+src/lib/faEn.ts(326,3): error TS1117: An object literal cannot have multiple properties with the same name.
+src/lib/faEn.ts(329,3): error TS1117: An object literal cannot have multiple properties with the same name.
+src/lib/faEn.ts(332,3): error TS1117: An object literal cannot have multiple properties with the same name.
+src/lib/faEn.ts(337,3): error TS1117: An object literal cannot have multiple properties with the same name.
+src/lib/faEn.ts(338,3): error TS1117: An object literal cannot have multiple properties with the same name.
+src/lib/faEn.ts(339,3): error TS1117: An object literal cannot have multiple properties with the same name.
+src/lib/faEn.ts(340,3): error TS1117: An object literal cannot have multiple properties with the same name.
+src/lib/faEn.ts(342,3): error TS1117: An object literal cannot have multiple properties with the same name.
+src/lib/faEn.ts(344,3): error TS1117: An object literal cannot have multiple properties with the same name.
+TC_EXIT=0 

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>X Studio -Localized</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --midnight: #0B0F19;
+            --turquoise: #00E5FF;
+            --copper: #FF6B00;
+            --glass: rgba(11, 15, 25, 0.7);
+            --glass-strong: rgba(11, 15, 25, 0.9);
+        }
+        * {
+            font-family: 'Vazirmatn', sans-serif;
+        }
+        body {
+            background: var(--midnight);
+            color: white;
+            min-height: 100vh;
+        }
+        .glass {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 229, 255, 0.2);
+        }
+        .glass-strong {
+            background: var(--glass-strong);
+        }
+        .btn-primary {
+            background: var(--copper);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 500;
+            transition: transform 0.2s;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, var(--turquoise), var(--copper));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hub-card {
+            background: var(--glass);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s ease;
+        }
+        .hub-card:hover {
+            border-color: var(--turquoise);
+        }
+        .nav-link {
+            color: rgba(255, 255, 255, 0.6);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .nav-link:hover {
+            color: var(--turquoise);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 backdrop-blur-lg bg-opacity-80">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <a href="#" class="text-2xl font-bold gradient-text">X Studio</a>
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="#!" class="nav-link">هوم</a>
+                    <a href="#!" class="nav-link">داشبورد</a>
+                    <a href="#!" class="nav-link">هاب‌ها</a>
+                    <a href="#!" class="nav-link">پورتفولیو</a>
+                </div>
+                <a href="#!" class="nav-link text-copper font-medium">ورود</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <main class="pt-20 pt-safe-area pt-md:pt-32">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <h1 class="text-5xl lg:text-6xl font-bold gradient-text mb-6">
+                       {eyd-i}
+                    </h1>
+                    <p class="text-lg lg:text-xl text-opacity-60 max-w-2xl">
+                        سیستم全部内容 관리 سیستم مجازی استودیو - породи impresivn platform
+                    </p>
+                    <div class="mt-8">
+                        <button class="btn-primary">شروع کنید</button>
+                        <button class="ml-4 glass glass-strong p-4 rounded">بrowse Features</button>
+                    </div>
+                </div>
+                <div class="relative">
+                    <div class="relative h-[400] w-full rounded-2xl overflow-hidden glass-strong" style="background: linear-gradient(135deg, #1e293b, #0b0f19)">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="text-center">
+                                <div class="text-5xl font-bold text-turquoise">🚀</div>
+                                <h3 class="mt-4 text-lg">Featured Hubs</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Features Grid -->
+    <section class="py-24 bg-gray-900/30">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-6">
+                <div class="glass p-6 rounded-xl text-center">
+                    <div class="text-4xl text-turquoise mb-4">🎨</div>
+                    <h3 class="text-xl font-bold">هاب‌های خلاق</h3>
+                    <p class="text-sm text-opacity-60">8 Hub تخصصی</p>
+                </div>
+                <div class="glass p-6 rounded-xl text-center">
+                    <div class="text-4xl text-turquoise mb-4">📊</div>
+                    <h3 class="text-xl font-bold">داشبورد ERP</h3>
+                    <p class="text-sm text-opacity-60">مالی و منابع</p>
+                </div>
+                <div class="glass p-6 rounded-xl text-center">
+                    <div class="text-4xl text-turquoise mb-4">🤖</div>
+                    <h3 class="text-xl font-bold">AI Remixer</h3>
+                    <p class="text-sm text-opacity-60">۴ حالتcreator</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 bg-gray-900/50">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                <div>
+                    <h4 class="font-bold mb-4">X Studio</h4>
+                    <p class="text-opacity-60">سیستم مدیریت محتوا全部内容</p>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">هاب‌ها</h4>
+                    <ul class="space-y-2 text-opacity-60">
+                        <li>خلاق</li>
+                        <li>متعلم</li>
+                        <li> رسانه</li>
+                        <li>تولید</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">کاهش‌ها</h4>
+                    <ul class="space-y-2 text-opacity-60">
+                        <li>projects</li>
+                        <li>erp</li>
+                        <li>phase0</li>
+                        <li>profile</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">تماس</h4>
+                    <ul class="space-y-2 text-opacity-60">
+                        <li>Email: info@xstudio.ir</li>
+                        <li>Domain: .xs</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-8 pt-8 border-t border-white/10">
+                <p class="text-center text-opacity-50 text-sm">
+                    2026 X Studio - Built with Next.js 16 & Tailwind CSS 4
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Theme toggle
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+        if (prefersDark.matches) {
+            document.body.classList.add('dark');
+        }
+    </script>
+</body>
+</html>

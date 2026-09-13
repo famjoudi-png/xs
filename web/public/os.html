@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="fa">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ایکس استدیو (X Studio) OS — سیستم‌عامل سازمانی تحت وب | Desktop Workspace</title>
+  <meta name="description" content="محیط دسکتاپ چندپنجره‌ای و موتورهای هشت‌گانه سیستم‌عامل سازمانی ایکس استدیو (X Studio)." />
+  
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/os.css" />
+  <link rel="stylesheet" href="css/cms.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+
+  <div class="os-desktop" id="os-desktop">
+    <div class="os-desktop-bg"></div>
+
+    <!-- Top Status Bar -->
+    <header class="os-topbar">
+      <div class="os-topbar-left">
+        <div class="os-brand-indicator">
+          <span style="color: var(--accent-orange); font-weight: 900;">X</span> Studio OS
+        </div>
+        <span class="os-engine-active-pill">ایکس استدیو • Media Operating System v2.0</span>
+      </div>
+
+      <div class="os-topbar-right">
+        <span>📶 اتصال زنده به دیتابیس (SSOT)</span>
+        <div class="os-time-clock" id="os-live-clock">12:00:00</div>
+      </div>
+    </header>
+
+    <!-- Main Workspace Area -->
+    <main class="os-workspace" id="os-workspace">
+      <!-- Desktop App Launchers -->
+      <div class="os-desktop-icons">
+        <button class="desktop-icon-btn" data-app-launch="workflow">
+          <div class="desktop-icon-badge" style="background: linear-gradient(135deg, #FF6B00, #C2410C);">⚡</div>
+          <span class="desktop-icon-title">Workflow<br/>Engine</span>
+        </button>
+
+        <button class="desktop-icon-btn" data-app-launch="knowledge">
+          <div class="desktop-icon-badge" style="background: linear-gradient(135deg, #00E5FF, #0284C7); color: #0A0D14;">📚</div>
+          <span class="desktop-icon-title">Knowledge<br/>(86 Docs)</span>
+        </button>
+
+        <button class="desktop-icon-btn" data-app-launch="agents">
+          <div class="desktop-icon-badge" style="background: linear-gradient(135deg, #10B981, #047857);">🤖</div>
+          <span class="desktop-icon-title">30 Agent<br/>Mesh</span>
+        </button>
+
+        <button class="desktop-icon-btn" data-app-launch="intelligence">
+          <div class="desktop-icon-badge" style="background: linear-gradient(135deg, #8B5CF6, #6D28D9);">📊</div>
+          <span class="desktop-icon-title">12 Intel<br/>Dashboards</span>
+        </button>
+
+        <button class="desktop-icon-btn" data-app-launch="automation">
+          <div class="desktop-icon-badge" style="background: linear-gradient(135deg, #F59E0B, #B45309);">⚙️</div>
+          <span class="desktop-icon-title">Automation<br/>Center</span>
+        </button>
+
+        <button class="desktop-icon-btn" data-app-launch="experience">
+          <div class="desktop-icon-badge" style="background: linear-gradient(135deg, #EC4899, #BE185D);">🎯</div>
+          <span class="desktop-icon-title">Experience<br/>Radar</span>
+        </button>
+
+        <button class="desktop-icon-btn" data-app-launch="governance">
+          <div class="desktop-icon-badge" style="background: linear-gradient(135deg, #64748B, #334155);">🛡️</div>
+          <span class="desktop-icon-title">Governance<br/>Audit</span>
+        </button>
+
+        <button class="desktop-icon-btn" data-app-launch="evolution">
+          <div class="desktop-icon-badge" style="background: linear-gradient(135deg, #14B8A6, #0F766E);">🔄</div>
+          <span class="desktop-icon-title">Evolution<br/>Engine</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- Start Menu Overlay -->
+    <div id="os-start-menu" style="position: absolute; bottom: 64px; right: 20px; width: 340px; background: rgba(16, 23, 38, 0.95); border: 1px solid var(--border-glass); border-radius: var(--radius-lg); backdrop-filter: blur(20px); box-shadow: var(--shadow-lg); padding: 18px; z-index: 999; display: none;">
+      <div style="font-size: 14px; font-weight: 800; color: var(--accent-orange); margin-bottom: 12px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 8px;">
+        منوی اصلی Studio X OS
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <button class="btn btn-secondary btn-sm" style="justify-content: flex-start;" data-app-launch="workflow">⚡ Workflow Engine (چرخه ۱۵ فازی)</button>
+        <button class="btn btn-secondary btn-sm" style="justify-content: flex-start;" data-app-launch="knowledge">📚 Knowledge Wiki (۸۶ سند مرجع)</button>
+        <button class="btn btn-secondary btn-sm" style="justify-content: flex-start;" data-app-launch="agents">🤖 Agent Orchestrator (مش ۳۰ ایجنت)</button>
+        <button class="btn btn-secondary btn-sm" style="justify-content: flex-start;" data-app-launch="intelligence">📊 Intelligence Center (داشبوردها)</button>
+        <hr style="border-color: var(--border-subtle); margin: 6px 0;" />
+        <a href="/" class="btn btn-sm btn-secondary" style="justify-content: flex-start; text-decoration: none;">🌐 بازگشت به صفحه اصلی سایت</a>
+        <a href="/cms" class="btn btn-sm btn-secondary" style="justify-content: flex-start; text-decoration: none;">📝 پرتال مدیریت محتوا (CMS)</a>
+        <a href="/erp" class="btn btn-sm btn-secondary" style="justify-content: flex-start; text-decoration: none;">📊 سامانه مدیریت منابع (ERP)</a>
+      </div>
+    </div>
+
+    <!-- Bottom Taskbar -->
+    <footer class="os-taskbar">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <button class="os-start-btn" id="os-start-btn">
+          <span>❖</span>
+          <span>منوی سیستم</span>
+        </button>
+
+        <div class="os-taskbar-apps" id="os-taskbar-apps">
+          <!-- Active window buttons rendered dynamically -->
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <a href="/cms" class="btn btn-sm btn-secondary" style="text-decoration: none;">CMS</a>
+        <a href="/erp" class="btn btn-sm btn-secondary" style="text-decoration: none;">ERP</a>
+        <a href="/" class="btn btn-sm btn-secondary" style="text-decoration: none;">پورتال</a>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/os.js"></script>
+</body>
+</html>

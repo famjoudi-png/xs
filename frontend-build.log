@@ -1,0 +1,57 @@
+=== BUILD START Sat 09/05/2026 20:54:18.72 ===
+
+> ai-studio-web@0.1.0 build
+> next build
+
+▲ Next.js 16.3.3 (Turbopack)
+- Environments: .env.local
+⚠ Warning: Next.js ignored package-lock.json in c:\Users\Mohan because it is outside the current Git repository (C:\Users\Mohan\Documents\XStudio-AntiGravity).
+ To use this directory, set `turbopack.root` in your Next.js config.
+
+✓ Running next.config.ts took 41ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 12.6s
+  Skipping validation of types
+  Finished TypeScript config validation in 42ms ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/30) ...
+  Generating static pages using 7 workers (7/30) 
+  Generating static pages using 7 workers (14/30) 
+  Generating static pages using 7 workers (22/30) 
+✓ Generating static pages using 7 workers (30/30) in 954ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /2fa
+├ ○ /academy
+├ ○ /blog
+├ ○ /chat
+├ ○ /clients
+├ ○ /contact
+├ ○ /dashboard
+├ ○ /dashboard/erp
+├ ○ /dashboard/phase0
+├ ○ /dashboard/profile
+├ ○ /dashboard/projects
+├ ○ /dashboard/settings
+├   /hubs/[hub]
+│ ├ ● /hubs/X_ARCHITECTURY
+│ ├ ● /hubs/X_CREATIVE
+│ ├ ● /hubs/X_MEDIA
+│ └ ● [+5 more paths]
+├ ○ /login
+├ ○ /nexus
+├ ○ /portfolio
+├ ○ /remixer
+├ ○ /store
+└ ○ /venture
+
+
+○  (Static)  prerendered as static content
+●  (SSG)     prerendered as static HTML (uses generateStaticParams)
+
+BUILD_EXIT=0
+=== BUILD DONE Sat 09/05/2026 20:54:39.05 ===

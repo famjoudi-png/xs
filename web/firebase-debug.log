@@ -1,0 +1,28 @@
+[debug] [2026-09-05T02:15:59.959Z] ----------------------------------------------------------------------
+[debug] [2026-09-05T02:15:59.961Z] Command:       C:\Program Files\nodejs\node.exe C:\Users\Mohan\AppData\Roaming\npm\node_modules\firebase-tools\lib\bin\firebase.js init
+[debug] [2026-09-05T02:15:59.961Z] CLI Version:   15.29.0
+[debug] [2026-09-05T02:15:59.961Z] Platform:      win32
+[debug] [2026-09-05T02:15:59.962Z] Node Version:  v24.19.0
+[debug] [2026-09-05T02:15:59.962Z] Detected Agent: unknown
+[debug] [2026-09-05T02:15:59.962Z] Time:          Sat Sep 05 2026 05:45:59 GMT+0330 (Iran Standard Time)
+[debug] [2026-09-05T02:15:59.962Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-09-05T02:15:59.975Z] >>> [apiv2][query] GET https://firebase-public.firebaseio.com/cli.json [none]
+[info] 
+     ######## #### ########  ######## ########     ###     ######  ########
+     ##        ##  ##     ## ##       ##     ##  ##   ##  ##       ##
+     ######    ##  ########  ######   ########  #########  ######  ######
+     ##        ##  ##    ##  ##       ##     ## ##     ##       ## ##
+     ##       #### ##     ## ######## ########  ##     ##  ######  ########
+
+You're about to initialize a Firebase project in this directory:
+
+  C:\Users\Mohan\Documents\XStudio-AntiGravity\web
+
+[debug] [2026-09-05T02:16:18.568Z] *** [apiv2] error from fetch(https://firebase-public.firebaseio.com/cli.json, {"headers":{},"method":"GET"}): Error: Client network socket disconnected before secure TLS connection was established
+[debug] [2026-09-05T02:16:18.570Z] *** [apiv2] retrying https://firebase-public.firebaseio.com/cli.json without keep-alive after a premature close error
+[debug] [2026-09-05T02:16:19.585Z] *** [apiv2] Attempting the request again. Attempt number 2
+[debug] [2026-09-05T02:16:19.585Z] >>> [apiv2][query] GET https://firebase-public.firebaseio.com/cli.json [none]
+[debug] [2026-09-05T02:16:19.932Z] *** [apiv2] error from fetch(https://firebase-public.firebaseio.com/cli.json, {"headers":{},"method":"GET"}): Error: Client network socket disconnected before secure TLS connection was established
+[warn] !  Unable to fetch the CLI MOTD and remote config. This is not a fatal error, but may indicate an issue with your network connection. 
+[debug] [2026-09-05T02:16:19.934Z] Failed to fetch MOTD FirebaseError: Failed to make request to https://firebase-public.firebaseio.com/cli.json

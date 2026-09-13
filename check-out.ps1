@@ -1,0 +1,1 @@
+Get-ChildItem 'c:\Users\Mohan\Documents\XStudio-AntiGravity\ai-studio-web\out' -Recurse | Select-Object -ExpandProperty FullName | ForEach-Object { $_.Replace('c:\Users\Mohan\Documents\XStudio-AntiGravity\ai-studio-web\out\', '') } | Out-File 'c:\Users\Mohan\Documents\XStudio-AntiGravity\out-structure.txt'

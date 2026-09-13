@@ -1,0 +1,30 @@
+
+=== Phase 8 ΓÇö Memory Tests ===
+
+--- Test A: Save ---
+  [PASS] memory saved
+--- Test B: Retrieve ---
+  [PASS] relevant memory returned
+--- Test C: Irrelevant ---
+  [PASS] irrelevant memory not returned
+--- Test D: Scope ---
+  [PASS] USER scope returns only user memories
+  [PASS] PROJECT scope returns only project memories
+  [PASS] SESSION scope returns only session memories
+--- Test E: Delete ---
+  [PASS] memory deleted
+  [PASS] deleted memory not found
+  [PASS] count decreased
+--- Test F: Write Policy ---
+  [PASS] low confidence memory rejected
+--- Test G: Context Block ---
+  [PASS] memory context block generated
+  [PASS] block contains memory marker
+--- Test H: Empty Query ---
+  [PASS] empty query returns empty block
+--- Test I: Failure ---
+  [PASS] memory failure does not propagate to caller (caught internally)
+
+--- Summary ---
+Passed: 14 / Failed: 0
+Γ£à All memory tests passed.

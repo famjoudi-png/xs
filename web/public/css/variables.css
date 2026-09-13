@@ -1,0 +1,72 @@
+:root {
+  /* Colors - Core Graphite & Dark Theme */
+  --bg-canvas: #0A0D14;
+  --bg-surface: #101726;
+  --bg-surface-elevated: #162035;
+  --bg-card: rgba(22, 32, 53, 0.75);
+  --bg-card-hover: rgba(28, 41, 68, 0.9);
+  --bg-glass: rgba(16, 23, 38, 0.7);
+  --bg-glass-heavy: rgba(10, 13, 20, 0.85);
+
+  /* Accents - Official Brand Tokens */
+  --accent-orange: #FF6B00;
+  --accent-orange-light: #FF8A3D;
+  --accent-orange-glow: rgba(255, 107, 0, 0.35);
+  
+  --accent-cyan: #00E5FF;
+  --accent-cyan-glow: rgba(0, 229, 255, 0.3);
+
+  --accent-emerald: #10B981;
+  --accent-emerald-glow: rgba(16, 185, 129, 0.25);
+
+  --accent-purple: #8B5CF6;
+  --accent-amber: #F59E0B;
+  --accent-rose: #EC4899;
+
+  /* Neutrals & Text */
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+  --text-inverse: #0A0D14;
+
+  /* Borders & Dividers */
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-glass: rgba(255, 255, 255, 0.14);
+  --border-accent: rgba(255, 107, 0, 0.4);
+
+  /* Typography */
+  --font-persian: 'IRANSansX', 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-latin: 'Space Grotesk', 'Outfit', 'Inter', -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+
+  /* Spacing */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.6);
+  --shadow-orange-glow: 0 0 25px rgba(255, 107, 0, 0.25);
+  --shadow-cyan-glow: 0 0 25px rgba(0, 229, 255, 0.25);
+
+  /* Transitions */
+  --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-smooth: 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Direction */
+  --direction: rtl;
+  --text-align: right;
+  --text-align-opposite: left;
+}
+
+[data-theme="en"], [dir="ltr"] {
+  --direction: ltr;
+  --text-align: left;
+  --text-align-opposite: right;
+  font-family: var(--font-latin);
+}

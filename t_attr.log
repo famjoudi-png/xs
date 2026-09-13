@@ -1,0 +1,24 @@
+
+=== Phase 5 ΓÇö Source Attribution Tests ===
+
+  [PASS] valid https accepted
+  [PASS] valid http accepted
+  [PASS] ftp rejected
+  [PASS] javascript: rejected
+  [PASS] garbage rejected
+  [PASS] empty rejected
+  [PASS] only valid URLs kept (1 of 3)
+  [PASS] kept web source has type=web
+  [PASS] kept web source has url preserved
+  [PASS] kept web source has title preserved
+[XStudio RAG] Local KB built in 237ms. (133 docs, 3371 chunks, 88 sources, 0 warnings)
+  [PASS] real retrieval produced hits
+  [PASS] attribution count matches hits
+  [PASS] all attributions typed xstudio
+  [PASS] all have real KB source path (Scripts/ΓÇª or store.json)
+  [PASS] section preserved when present
+  [PASS] score preserved (numeric)
+
+--- Summary ---
+Passed: 16 / Failed: 0
+Γ£à All source attribution tests passed.

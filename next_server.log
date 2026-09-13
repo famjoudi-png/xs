@@ -1,0 +1,19 @@
+
+> ai-studio-web@0.1.0 start
+> next start
+
+▲ Next.js 16.3.3
+- Local:         http://localhost:4000
+- Network:       http://172.18.0.1:4000
+✓ Ready in 207ms
+⚠ Warning: Next.js ignored package-lock.json in C:\Users\Mohan because it is outside the current Git repository (C:\Users\Mohan\Documents\XStudio-AntiGravity).
+ To use this directory, set `outputFileTracingRoot` in your Next.js config.
+
+✓ Running next.config.ts took 56ms
+[XStudio Orchestrator] route=NO_SEARCH knowledge=false web=false provider=qwen-local
+[XStudio Router] NO_SEARCH
+[XStudio Orchestrator] route=X_STUDIO_KNOWLEDGE knowledge=true web=false provider=qwen-local
+[XStudio RAG] Local KB built in 254ms. (133 docs, 3371 chunks, 88 sources, 0 warnings)
+[XStudio Router] X_STUDIO_KNOWLEDGE
+[XStudio Orchestrator] route=X_STUDIO_KNOWLEDGE knowledge=true web=false provider=qwen-local
+[XStudio Router] X_STUDIO_KNOWLEDGE

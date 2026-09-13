@@ -1,0 +1,37 @@
+
+=== Web Search Provider Tests ===
+
+  [TEST] BingRssWebSearchProvider real search for "OpenAI latest news"ΓÇª
+    provider = bing-rss
+    available = true
+    results count = 5
+    [1] "OpenAI | Research & Deployment"
+        URL: https://openai.com/
+        snippet: We believe our research will eventually lead to artificial general intelligence, a system that can solve human-level proΓÇª
+    [2] "Introducing ChatGPT - OpenAI"
+        URL: https://openai.com/index/chatgpt/
+        snippet: Iterative deployment TodayΓÇÖs research release of ChatGPT is the latest step in OpenAIΓÇÖs iterative deployment Γüá of increaΓÇª
+    [3] "ChatGPT: Chat, Work, Create & Code with AI"
+        URL: https://chatgpt.com/
+        snippet: Use ChatGPT to answer questions, write, create images, complete work, and codeΓÇöall in one place. Get started for free orΓÇª
+    [4] "Overview | ChatGPT"
+        URL: https://chatgpt.com/overview/
+        snippet: ChatGPT helps you learn, create, and get things done. Ask questions, explore ideas, write content, analyze information, ΓÇª
+    [5] "OpenAI Platform"
+        URL: https://platform.openai.com/
+        snippet: Sign up or login with an OpenAI account to build with the OpenAI API.ΓÇª
+  [PASS] Bing returned 5 real results
+
+  [PASS] Empty query ΓåÆ available=false
+
+  [PASS] setWebSearchProvider ΓåÆ name=unavailable
+  [PASS] setWebSearchProvider ΓåÆ name=bing-rss
+  [PASS] restored original provider
+
+  [PASS] All 1 URLs are valid http/https
+
+  [PASS] All 3 snippets are HTML-free
+
+--- Summary ---
+Passed: 5 / 5
+Γ£à All web search tests passed.

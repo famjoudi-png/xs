@@ -1,0 +1,54 @@
+
+=== Phase 7 ΓÇö AI Orchestrator Tests ===
+
+--- Test A: X Studio ---
+[XStudio Orchestrator] route=X_STUDIO_KNOWLEDGE knowledge=true web=false provider=qwen-local
+[XStudio RAG] Local KB built in 181ms. (133 docs, 3371 chunks, 88 sources, 0 warnings)
+  [PASS] route = X_STUDIO_KNOWLEDGE
+  [PASS] knowledgeUsed = true
+  [PASS] webUsed = false
+  [PASS] provider = qwen-local
+  [PASS] xstudioSourcesCount > 0
+--- Test B: General ---
+[XStudio Orchestrator] route=GENERAL_KNOWLEDGE knowledge=false web=false provider=qwen-local
+  [PASS] route = GENERAL_KNOWLEDGE
+  [PASS] knowledgeUsed = false
+  [PASS] webUsed = false
+  [PASS] provider = qwen-local
+--- Test C: Web ---
+[XStudio Orchestrator] route=WEB_REQUIRED knowledge=false web=true provider=qwen-local
+  [PASS] route = WEB_REQUIRED
+  [PASS] knowledgeUsed = false
+  [PASS] webUsed = true
+  [PASS] provider = qwen-local
+  [PASS] webSourcesCount > 0
+--- Test D: Hybrid ---
+[XStudio Orchestrator] route=HYBRID knowledge=true web=true provider=qwen-local
+  [PASS] route = HYBRID
+  [PASS] knowledgeUsed = true
+  [PASS] webUsed = true
+  [PASS] provider = qwen-local
+  [PASS] xstudioSourcesCount > 0
+--- Test E: No Search ---
+[XStudio Orchestrator] route=NO_SEARCH knowledge=false web=false provider=qwen-local
+  [PASS] route = NO_SEARCH
+  [PASS] knowledgeUsed = false
+  [PASS] webUsed = false
+  [PASS] provider = qwen-local
+--- Test F: Plan Observability ---
+  [PASS] plan.route is set
+  [PASS] plan.provider = qwen-local
+  [PASS] plan.knowledge = true for X Studio
+  [PASS] plan.sources.xstudio = true
+--- Test G: Provider Isolation ---
+[XStudio Orchestrator] route=GENERAL_KNOWLEDGE knowledge=false web=false provider=echo
+  [PASS] orchestrator uses swapped provider
+  [PASS] response routed through mock
+  [PASS] real provider restored
+--- Test H: Web Failure ---
+[XStudio Orchestrator] route=HYBRID knowledge=true web=true provider=qwen-local
+  [PASS] orchestrator survives web check without crash
+
+--- Summary ---
+Passed: 31 / Failed: 0
+Γ£à All orchestrator tests passed.

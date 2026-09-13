@@ -1,0 +1,33 @@
+# Netlify Configuration for Studio X Universal Web Platform
+
+[build]
+  publish = "public"
+  command = "node tests/api.test.js"
+
+[[redirects]]
+  from = "/os"
+  to = "/os.html"
+  status = 200
+
+[[redirects]]
+  from = "/cms"
+  to = "/cms.html"
+  status = 200
+
+[[redirects]]
+  from = "/erp"
+  to = "/erp.html"
+  status = 200
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-XSS-Protection = "1; mode=block"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

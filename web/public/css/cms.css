@@ -1,0 +1,151 @@
+/* Headless CMS Styling */
+.cms-container {
+  padding-top: 100px;
+  min-height: 100vh;
+}
+
+/* Passkey Gate Screen */
+.cms-auth-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(10, 13, 20, 0.96);
+  backdrop-filter: blur(24px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+
+.cms-auth-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-accent);
+  border-radius: var(--radius-xl);
+  padding: 40px;
+  width: 100%;
+  max-width: 440px;
+  text-align: center;
+  box-shadow: var(--shadow-lg), var(--shadow-orange-glow);
+}
+
+.cms-auth-icon {
+  width: 56px;
+  height: 56px;
+  background: rgba(255, 107, 0, 0.15);
+  border: 1px solid var(--accent-orange);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  margin: 0 auto 20px;
+  color: var(--accent-orange);
+}
+
+/* CMS Dashboard Layout */
+.cms-layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.cms-sidebar {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+}
+
+.cms-nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.cms-nav-item:hover, .cms-nav-item.active {
+  background: rgba(255, 107, 0, 0.12);
+  color: var(--accent-orange);
+}
+
+.cms-main-content {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+}
+
+.cms-top-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* Records Data Table */
+.cms-table-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.cms-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.cms-table th {
+  background: rgba(10, 13, 20, 0.8);
+  padding: 12px 16px;
+  color: var(--text-secondary);
+  font-weight: 700;
+  text-align: inherit;
+  border-bottom: 1px solid var(--border-glass);
+}
+
+.cms-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.cms-table tr:hover td {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.status-badge.published { background: rgba(16, 185, 129, 0.15); color: var(--accent-emerald); }
+.status-badge.draft { background: rgba(245, 158, 11, 0.15); color: var(--accent-amber); }
+
+/* Cursor Export Card */
+.cursor-export-banner {
+  background: linear-gradient(135deg, rgba(0, 229, 255, 0.08), rgba(16, 23, 38, 0.9));
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  margin-top: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}

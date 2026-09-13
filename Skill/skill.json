@@ -1,0 +1,35 @@
+{
+  "name": "ui-ux-pro-max-skill",
+  "version": "2.0.0",
+  "description": "AI skill that provides design intelligence for building professional UI/UX across Android platforms. Tailored for X-Studio project.",
+  "type": "skill",
+  "platform": "claude-code",
+  "author": "nextlevelbuilder",
+  "keywords": ["ui", "ux", "android", "design", "compose", "material"],
+  "capabilities": [
+    "design_system_generation",
+    "typography_selection",
+    "color_palette_generation",
+    "component_design",
+    "navigation_design",
+    "responsive_layout",
+    "dark_mode_support",
+    "accessibility_optimization"
+  ],
+  "compatible_agents": ["claude-code", "adaL", "cursor", "wind-surf"],
+  "frameworks": ["jetpack-compose", "material3", "androidx"],
+  "setup_instructions": "Add this skill to Claude Code via: /plugin install ui-ux-pro-max-skill@custom-path or place in .claude/skills directory",
+  "project_context": "X-Studio Android application with Jetpack Compose UI, Firebase integration, Hilt DI, Room database, and Retrofit networking",
+  "design_guidelines": {
+    "theme": "support both light and dark modes with distinctive typography",
+    "color_palette": "professional palette with primary, secondary, and accent colors",
+    "typography": "clean, readable fonts suitable for mobile applications",
+    "components": "consistent Material Design 3 components with custom variations"
+  },
+  "output_formats": ["ui_design_spec", "component_code", "design_system_json", "style_guide"],
+  "example_queries": [
+    "Create a dashboard screen for X-Studio with dark mode",
+    "Design a settings page with distinctive typography for Android",
+    "Generate a contact form with proper validation states"
+  ]
+}

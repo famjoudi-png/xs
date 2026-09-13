@@ -1,0 +1,27 @@
+=== Router + RAG Integration Test ===
+
+--- Test 1: Router classification ---
+  [PASS] "X Studio ┌å┘ç ╪│╪▒┘ê█î╪│ΓÇî┘ç╪º█î█î ╪»╪º╪▒╪»╪ƒ" -> X_STUDIO_KNOWLEDGE (expect X_STUDIO_KNOWLEDGE)
+  [PASS] "Brand Agent ╪»╪▒ X Studio ┌å█î╪│╪¬╪ƒ" -> X_STUDIO_KNOWLEDGE (expect X_STUDIO_KNOWLEDGE)
+  [PASS] "╪¬┘ü╪º┘ê╪¬ RAM ┘ê VRAM ┌å█î╪│╪¬╪ƒ" -> GENERAL_KNOWLEDGE (expect GENERAL_KNOWLEDGE)
+  [PASS] "╪º┘à╪▒┘ê╪▓ ┘é█î┘à╪¬ ╪»┘ä╪º╪▒ ┌å┘é╪»╪▒ ╪º╪│╪¬╪ƒ" -> WEB_REQUIRED (expect WEB_REQUIRED)
+  [PASS] "X Studio ╪»╪▒ ╪│╪º┘ä 2026 ┌å┘ç ╪º╪│╪¬╪▒╪º╪¬┌ÿ█îΓÇî╪º█î ╪»╪º╪▒╪»╪ƒ" -> HYBRID (expect HYBRID)
+  [PASS] "╪│┘ä╪º┘à" -> NO_SEARCH (expect NO_SEARCH)
+
+--- Test 2: RAG retrieval (X Studio query) ---
+[XStudio RAG] Local KB built in 185ms. (133 docs, 3371 chunks, 88 sources, 0 warnings)
+  [PASS] retrieveXStudioKnowledge returned 3 results
+       [score=0.9278] Studio X | ## █▒. ┘å╪º┘à ┘å┘ç╪º█î█î ╪¿╪▒┘å╪»  ┘ü┘é╪╖ **Studio X** ╪º╪│╪¬ █î╪º ┘å╪º┘à ┘ü╪º╪▒╪│█î ┘ç┘à ╪»...
+       [score=0.8542] ╪¼╪»┘ê┘ä ┘å┘ç╪º█î█î ┘╛█î╪┤┘å┘ç╪º╪»█î | ## ╪º┌»╪▒ Studio X █î┌⌐ Media Architect ╪¿╪º╪┤╪»:  ┘à╪┤╪¬╪▒█î ┘à█îΓÇî╪ó█î╪» ┘ê ┘à█îΓÇî...
+       [score=0.8032] ┘à█î╪«┘ê╪º┘à ╪¿╪▒╪º█î ╪º█î┘å ╪º╪│╪¬╪»█î┘ê ╪º█î┌⌐╪│ █î┌⌐ ╪¿╪▒┘å╪» ╪¿┘ê┌⌐┘à ╪º█î╪¼╪º╪» ┌⌐┘å█î┘à | ## █▒. ┘å╪º┘à ┘å┘ç╪º█î█î ╪¿╪▒┘å╪»  ┘ü┘é╪╖ **Studio X** ╪º╪│╪¬ █î╪º ┘å╪º┘à ┘ü╪º╪▒╪│█î ┘ç┘à ╪»...
+
+--- Test 3: buildRagContext formatting ---
+  [PASS] Context block includes numbered entries
+  [PASS] Context block includes source paths
+
+--- Test 4: GENERAL_KNOWLEDGE route (no RAG injection) ---
+  [PASS] "╪¬┘ü╪º┘ê╪¬ CPU ┘ê GPU ┌å█î╪│╪¬╪ƒ" -> GENERAL_KNOWLEDGE (expect GENERAL_KNOWLEDGE)
+
+--- Summary ---
+Passed: 10 / Failed: 0
+All integration tests PASSED.

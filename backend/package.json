@@ -1,0 +1,50 @@
+{
+  "name": "xstudio-backend",
+  "version": "1.0.0",
+  "description": "Studio X Universal Backend — CMS, CRM, ERP & OS API Gateway",
+  "type": "module",
+  "main": "dist/server.js",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "tsc --noEmit",
+    "db:seed": "tsx scripts/seed.ts",
+    "db:migrate": "tsx scripts/migrate-json-to-firestore.ts",
+    "db:backup": "tsx scripts/backup.ts"
+  },
+  "keywords": ["xstudio", "cms", "crm", "erp", "ai-native", "persian-first"],
+  "author": "Peyman Joudi / Studio X",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "express": "^4.21.2",
+    "cors": "^2.8.5",
+    "helmet": "^8.0.0",
+    "compression": "^1.7.5",
+    "morgan": "^1.10.0",
+    "express-rate-limit": "^7.4.1",
+    "firebase-admin": "^14.3.0",
+    "jsonwebtoken": "^9.0.2",
+    "zod": "^3.23.8",
+    "winston": "^3.17.0",
+    "socket.io": "^4.8.1",
+    "multer": "^1.4.5-lts.1",
+    "dotenv": "^16.4.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.3",
+    "@types/cors": "^2.8.17",
+    "@types/compression": "^1.7.5",
+    "@types/morgan": "^1.9.9",
+    "@types/multer": "^1.4.12",
+    "@types/jsonwebtoken": "^9.0.9",
+    "@types/node": "^22.15.0",
+    "tsx": "^4.23.13",
+    "typescript": "^5.8.0",
+    "vitest": "^3.2.0",
+    "supertest": "^7.0.0",
+    "@types/supertest": "^6.0.2"
+  }
+}

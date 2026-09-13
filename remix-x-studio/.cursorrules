@@ -1,0 +1,27 @@
+# X STUDIO UNIVERSAL CONTENT OS - CURSOR IDE DEVELOPMENT RULES
+
+# Project Overview
+X Studio is a Persian-first, AI-native Creative Civilization Operating System and Headless Content Management Architecture built on Jetpack Compose, Kotlin, Coroutines, StateFlow, and Firestore Realtime integration.
+
+## Key Architecture Principles
+1. **Decoupled Headless CMS & Security Gate**:
+   - The CMS admin portal is completely isolated from the primary client UI layer (`Screen.CMS_PORTAL` / `NavRoutes.CMS_PORTAL`).
+   - Endpoint: `https://cms-admin-decoupled.xstudio.io/v1/portal`
+   - Security Token Gate verified via custom passkeys & Firestore custom claims.
+   - Cursor Data Package API: `https://cms-admin-decoupled.xstudio.io/api/v1/cursor-data-export.json`
+
+2. **Visual & Motion System**:
+   - Primary Palette: Midnight Black (`#0A0D14`), Deep Space Navy (`#101726`), Turquoise Primary (`#00E5FF`), Copper Secondary (`#FFB74D`), Success Green (`#10B981`).
+   - Material Design 3 (M3) components with generous negative space, custom card borders, and smooth transitions.
+   - Persian RTL & Bilingual Support: Natural Persian typography, right-to-left layout compliance, and full English/Persian translations.
+
+3. **Data Persistence & Realtime Collaboration**:
+   - Firestore Realtime Sync (`CmsCollaborativeUserPresence`).
+   - Room Database & Local `CmsDataManager` fallback engine.
+   - Complete JSON Backup, Bulk Export, and Cursor IDE Development Bundle generators.
+
+## Code Conventions
+- Use Jetpack Compose declarative UI with `@Composable`.
+- Use ViewModel + `MutableStateFlow` / `StateFlow` for state management.
+- All interactive components must feature `Modifier.testTag("...")` for automated verification.
+- Always preserve Persian RTL layout compatibility and bilingual string fallbacks.

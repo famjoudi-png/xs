@@ -1,0 +1,21 @@
+[XStudio DB] Successfully indexed 83 governance documents into Knowledge Graph.
+=======================================================
+🚀 Studio X Universal Web Platform is running!
+📍 Web Portal (Next.js): http://localhost:3000/
+⚡ Next.js Pages:         http://localhost:3000/hubs, /nexus, /portfolio, /dashboard
+💻 Web OS:               http://localhost:3000/os
+📝 Headless CMS:         http://localhost:3000/cms
+📊 Enterprise ERP:       http://localhost:3000/erp
+🔌 API Gateway:          http://localhost:3000/api/health
+=======================================================
+[XStudio Server Error] SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+    at JSON.parse (<anonymous>)
+    at parse (c:\Users\Mohan\Documents\XStudio-AntiGravity\web\node_modules\body-parser\lib\types\json.js:96:19)
+    at c:\Users\Mohan\Documents\XStudio-AntiGravity\web\node_modules\body-parser\lib\read.js:128:18
+    at AsyncResource.runInAsyncScope (node:async_hooks:227:14)
+    at invokeCallback (c:\Users\Mohan\Documents\XStudio-AntiGravity\web\node_modules\raw-body\index.js:238:16)
+    at done (c:\Users\Mohan\Documents\XStudio-AntiGravity\web\node_modules\raw-body\index.js:227:7)
+    at IncomingMessage.onEnd (c:\Users\Mohan\Documents\XStudio-AntiGravity\web\node_modules\raw-body\index.js:287:7)
+    at IncomingMessage.emit (node:events:509:28)
+    at endReadableNT (node:internal/streams/readable:1736:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)

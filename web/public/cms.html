@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="fa">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ایکس استدیو (X Studio) CMS — سامانه مدیریت محتوای بدون‌سر (Decoupled Headless CMS)</title>
+  <meta name="description" content="پنل مدیریت محتوا، سازنده اسکیماها و موتور اکسپورت داده برای Cursor IDE در ایکس استدیو." />
+  
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/cms.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+
+  <!-- Floating Navigation Bar -->
+  <nav class="navbar">
+    <a href="/" class="nav-brand">
+      <div class="brand-logo-badge">X</div>
+      <div class="brand-info">
+        <div class="brand-title">X <span>STUDIO</span></div>
+        <div class="brand-badge">DECOUPLED HEADLESS CMS</div>
+      </div>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="/" class="nav-link">صفحه اصلی</a></li>
+      <li><a href="/os" class="nav-link nav-link-os">⚡ X OS Desktop</a></li>
+      <li><a href="/cms" class="nav-link active">📝 CMS Portal</a></li>
+      <li><a href="/erp" class="nav-link">📊 ERP Suite</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <a href="/api/export/cursor" class="btn btn-sm btn-cyan" id="btn-download-cursor-export">
+        ⬇ اکسپورت بسته Cursor JSON
+      </a>
+    </div>
+  </nav>
+
+  <!-- Passkey Security Gate Overlay -->
+  <div class="cms-auth-overlay" id="cms-auth-overlay">
+    <div class="cms-auth-box">
+      <div class="cms-auth-icon">🔒</div>
+      <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 8px; color: var(--text-primary);">
+        دروازه امنیتی مدیریت محتوا
+      </h2>
+      <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 24px;">
+        برای ورود به پنل Decoupled CMS، لطفاً رمز عبور یا Passkey امنیتی را وارد نمایید.
+      </p>
+
+      <form id="cms-passkey-form">
+        <div style="margin-bottom: 16px;">
+          <input type="password" id="cms-passkey-input" class="form-input" placeholder="Passkey (پیش‌فرض: xstudio2026)" required style="text-align: center; font-size: 16px; letter-spacing: 2px;" />
+        </div>
+        <button type="submit" class="btn btn-primary full-width" style="width: 100%;">
+          ورود به پنل ادمین
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="container cms-container">
+    <div class="cms-top-toolbar">
+      <div>
+        <h1 style="font-size: 24px; font-weight: 800; color: var(--text-primary); margin-bottom: 4px;">
+          پنل مدیریت محتوای بدون‌سر (Headless CMS)
+        </h1>
+        <p style="font-size: 13px; color: var(--text-muted);">
+          ایجاد، ویرایش، نسخه‌بندی و انتشار محتوا در سراسر کانال‌های اکوسیستم Studio X.
+        </p>
+      </div>
+
+      <div style="display: flex; gap: 12px;">
+        <button class="btn btn-primary" id="btn-new-cms-record">
+          + ایجاد رکورد جدید
+        </button>
+      </div>
+    </div>
+
+    <!-- CMS Workspace Tabs (WordPress-like operational sections) -->
+    <div style="display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap;">
+      <button class="service-tab-btn cms-tab-btn active" data-target="cms-pane-content">📄 محتوا و رکوردها</button>
+      <button class="service-tab-btn cms-tab-btn" data-target="cms-pane-media">🖼 کتابخانه رسانه</button>
+      <button class="service-tab-btn cms-tab-btn" data-target="cms-pane-homepage">🎞 صفحه نخست و اسلایدر</button>
+      <button class="service-tab-btn cms-tab-btn" data-target="cms-pane-settings">⚙️ تنظیمات سایت</button>
+    </div>
+
+    <!-- Main CMS Workspace -->
+    <div class="cms-layout">
+      <!-- Schemas Sidebar -->
+      <aside class="cms-sidebar" id="cms-sidebar">
+        <div style="font-size: 12px; font-weight: 700; color: var(--accent-orange); margin-bottom: 12px; text-transform: uppercase;">
+          مدل‌های داده و اسکیماها
+        </div>
+        <div id="cms-schemas-nav">
+          <!-- Rendered dynamically via cms.js -->
+        </div>
+      </aside>
+
+      <!-- Records Main Content -->
+      <main class="cms-main-content cms-pane" id="cms-pane-content">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <h3 style="font-size: 16px; font-weight: 700; color: var(--text-primary);">
+            لیست رکوردها و اسناد منتشر شده
+          </h3>
+          <span style="font-size: 12px; color: var(--text-muted);">پشتیبانی از فرمت Markdown و متادیتای Universal ID</span>
+        </div>
+
+        <div class="cms-table-wrapper">
+          <table class="cms-table">
+            <thead>
+              <tr>
+                <th>عنوان / نام پروژه</th>
+                <th>اسکیما (Schema)</th>
+                <th>وضعیت انتشار</th>
+                <th>نویسنده / ایجنت</th>
+                <th>عملیات</th>
+              </tr>
+            </thead>
+            <tbody id="cms-records-tbody">
+              <!-- Rendered dynamically via cms.js -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Cursor IDE Integration Box -->
+        <div class="cursor-export-banner">
+          <div>
+            <h4 style="font-size: 15px; font-weight: 700; color: var(--accent-cyan); margin-bottom: 4px;">
+              بسته تبادل داده اختصاصی Cursor IDE & AntiGravity
+            </h4>
+            <p style="font-size: 12px; color: var(--text-secondary);">
+              دانلود پکیج کامل JSON حاوی اسکیماها، پایپ‌لاین‌های اتوماسیون، پرامپت‌ها و گراف دانش جهت ایمپورت مستقیم در IDE.
+            </p>
+          </div>
+          <a href="/api/export/cursor" class="btn btn-cyan btn-sm">
+            دانلود cursor-data-export.json
+          </a>
+        </div>
+      </main>
+
+      <!-- Media Library Pane -->
+      <main class="cms-main-content cms-pane" id="cms-pane-media" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
+          <h3 style="font-size: 16px; font-weight: 700; color: var(--text-primary);">
+            کتابخانه رسانه — بارگذاری عکس، ویدیو و فایل
+          </h3>
+          <label class="btn btn-primary btn-sm" style="cursor: pointer;">
+            ⬆ بارگذاری فایل
+            <input type="file" id="cms-media-file-input" accept=".jpg,.jpeg,.png,.webp,.gif,.svg,.mp4,.webm,.pdf" style="display: none;" />
+          </label>
+        </div>
+        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 16px;">
+          فایل‌های بارگذاری‌شده در <code>/uploads</code> ذخیره می‌شوند و می‌توانید در اسلایدر صفحه نخست و رکوردها استفاده کنید.
+        </p>
+        <div id="cms-media-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px;">
+          <!-- Rendered dynamically via cms.js -->
+        </div>
+      </main>
+
+      <!-- Homepage & Slider Pane -->
+      <main class="cms-main-content cms-pane" id="cms-pane-homepage" style="display: none; width: 100%;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <h3 style="font-size: 16px; font-weight: 700; color: var(--text-primary);">اسلایدر صفحه نخست سایت</h3>
+          <button class="btn btn-primary btn-sm" id="btn-add-slide">+ افزودن اسلاید</button>
+        </div>
+        <div id="cms-sliders-list" style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px;">
+          <!-- Rendered dynamically via cms.js -->
+        </div>
+
+        <h3 style="font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 16px;">ماژول‌های سایت (فعال/غیرفعال)</h3>
+        <div id="cms-modules-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-bottom: 24px;">
+          <!-- Rendered dynamically via cms.js -->
+        </div>
+        <button class="btn btn-primary" id="btn-save-homepage">💾 ذخیره صفحه نخست و ماژول‌ها</button>
+      </main>
+
+      <!-- Site Settings Pane -->
+      <main class="cms-main-content cms-pane" id="cms-pane-settings" style="display: none; width: 100%;">
+        <h3 style="font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 20px;">تنظیمات عمومی سایت</h3>
+        <form id="cms-settings-form" style="max-width: 640px;">
+          <div style="margin-bottom: 16px;">
+            <label class="form-label">نام شرکت / برند</label>
+            <input type="text" name="companyName" class="form-input" />
+          </div>
+          <div style="margin-bottom: 16px;">
+            <label class="form-label">شعار برند (Brand Promise)</label>
+            <input type="text" name="brandPromise" class="form-input" />
+          </div>
+          <div style="margin-bottom: 16px;">
+            <label class="form-label">متن کپی‌رایت صفحات (Footer)</label>
+            <input type="text" name="copyright" class="form-input" placeholder="Copyright © 2026 Studio X. All rights reserved." />
+          </div>
+          <div style="margin-bottom: 20px;">
+            <label class="form-label">تصویر هیرو صفحه نخست (URL از کتابخانه رسانه)</label>
+            <input type="text" name="heroImage" class="form-input" placeholder="/uploads/media-..." />
+          </div>
+          <button type="submit" class="btn btn-primary">💾 ذخیره تنظیمات</button>
+        </form>
+      </main>
+    </div>
+  </div>
+
+  <!-- New Record Modal -->
+  <div class="modal-backdrop" id="cms-new-record-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="font-size: 16px; font-weight: 700; color: var(--text-primary);">ایجاد رکورد جدید در CMS</h3>
+        <button class="modal-close-btn">&times;</button>
+      </div>
+
+      <form id="cms-new-record-form">
+        <div style="margin-bottom: 16px;">
+          <label class="form-label">عنوان محتوا *</label>
+          <input type="text" name="title" class="form-input" placeholder="عنوان مقاله یا پروژه..." required />
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+          <div>
+            <label class="form-label">اسکیما (Schema) *</label>
+            <select name="schemaSlug" class="form-select" required>
+              <option value="articles">مقالات تخصصی (Articles)</option>
+              <option value="case-studies">نمونه پروژه‌ها (Case Studies)</option>
+              <option value="templates">الگوهای پرامپت (Prompts)</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">وضعیت انتشار *</label>
+            <select name="status" class="form-select" required>
+              <option value="published">انتشار عمومی (Published)</option>
+              <option value="draft">پیش‌نویس (Draft)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 16px;">
+          <label class="form-label">نویسنده / ایجنت</label>
+          <input type="text" name="author" class="form-input" placeholder="پیمان جودی / AI Lead Agent" />
+        </div>
+
+        <div style="margin-bottom: 16px;">
+          <label class="form-label">خلاصه مدیریتی (Summary) *</label>
+          <textarea name="summary" rows="2" class="form-textarea" placeholder="چکیده کوتاه محتوا..." required></textarea>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <label class="form-label">متن کامل (Markdown Content) *</label>
+          <textarea name="content" rows="6" class="form-textarea" placeholder="# تیتر اصلی\n\nمتن با ساختار مارک‌داون..." required></textarea>
+        </div>
+
+        <!-- AI Draft Assistant -->
+        <div style="border: 1px dashed var(--border-glass); border-radius: 12px; padding: 16px; margin-bottom: 20px; background: rgba(45, 212, 191, 0.04);">
+          <div style="font-size: 13px; font-weight: 700; color: var(--accent-cyan); margin-bottom: 10px;">✦ دستیار تولید محتوای هوشمند (AI)</div>
+          <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+            <input type="text" name="aiTopic" class="form-input" placeholder="موضوع محتوا..." />
+            <input type="text" name="aiKeywords" class="form-input" placeholder="کلیدواژه‌ها (اختیاری)" />
+            <select name="aiTone" class="form-select">
+              <option value="professional">رسمی و حرفه‌ای</option>
+              <option value="storytelling">روایی و داستانی</option>
+              <option value="bold">جسورانه و تبلیغاتی</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-cyan btn-sm" id="btn-ai-draft">✦ تولید پیش‌نویس با هوش مصنوعی</button>
+          <div id="cms-ai-status" style="font-size: 11px; color: var(--text-muted); margin-top: 6px;"></div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 12px;">
+          <button type="button" class="btn btn-secondary modal-close-btn">انصراف</button>
+          <button type="submit" class="btn btn-primary">ذخیره رکورد</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/cms.js"></script>
+</body>
+</html>

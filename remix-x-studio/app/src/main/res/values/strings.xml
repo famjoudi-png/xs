@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">Remix X Studio</string>
+    <string name="app_description">X Studio Universal Content OS &amp; Decoupled Headless CMS Engine</string>
+    
+    <!-- Navigation & Common -->
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_cms_portal">CMS Portal</string>
+    <string name="nav_remixer">AI Remixer</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- CMS Decoupled Portal -->
+    <string name="cms_portal_title">X Studio Decoupled CMS Admin Portal</string>
+    <string name="cms_portal_desc">Isolated security endpoint for headless content administration and Cursor IDE exports.</string>
+    <string name="cms_unlock_button">Authenticate &amp; Access Portal</string>
+    <string name="cms_security_key_label">Security Token Key</string>
+    <string name="cursor_export_button">Download Cursor Data</string>
+    <string name="cursor_copy_link">Copy Link</string>
+    <string name="cursor_copy_json">Copy Data JSON</string>
+
+    <!-- Statuses -->
+    <string name="status_granted">Security Access Granted</string>
+    <string name="status_locked">Portal Locked</string>
+</resources>
