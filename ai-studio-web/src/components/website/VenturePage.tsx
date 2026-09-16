@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 import { FA_EN } from '@/lib/faEn';
 import { useLang } from '@/lib/i18n';
 
@@ -19,7 +19,7 @@ const programs = [
     investment: 'تا ۵۰ هزار دلار',
     support: ['منتورینگ هفتگی', 'فضای کار', 'شبکه سرمایه‌گذار', 'کارگاه‌های مهارتی', 'خدمات قانونی/مالی'],
     requirements: ['تیم حداقل ۲ نفر', 'MVP یا پروتوتایپ', 'تمکن کامل', 'بازار هدف ایران/خاورمیانه'],
-    outcomes: ['Product-Market Fit', 'رشد ۱۰x', 'سرمایه پیش‌بذری', '졸업 Demo Day'],
+    outcomes: ['Product-Market Fit', 'رشد ۱۰x', 'سرمایه پیش‌بذری', 'روز دمو (Demo Day)'],
   },
   {
     id: 'accelerator',

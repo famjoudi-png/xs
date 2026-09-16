@@ -39,8 +39,9 @@ import { Badge } from '@/components/ui/Badge';
 import { Avatar } from '@/components/ui/Avatar';
 import type { StudioHub, Screen } from '@/types';
 import { STUDIO_HUB_LABELS, HUB_ORDER } from '@/types';
+import type { LucideIcon } from 'lucide-react';
 
-const HUB_ICONS: Record<StudioHub, React.ComponentType<{ className?: string }>> = {
+const HUB_ICONS: Record<StudioHub, LucideIcon> = {
   X_ARCHITECTURY: LayoutDashboard,
   X_CREATIVE: Palette,
   X_MEDIA: Mic,
@@ -164,7 +165,7 @@ export function Sidebar() {
                     <li key={item.screen}>
                       <Link
                         href={item.href || '#'}
-                        onClick={(e) => { e.preventDefault(); handleNavClick(item.screen); }}
+                        onClick={() => handleNavClick(item.screen)}
                         className={clsx(
                           'flex items-center gap-3 px-3 py-2.5 rounded-[var(--radius-md)] transition-all duration-200',
                           'text-text-secondary hover:text-text-primary hover:bg-surface-hover',

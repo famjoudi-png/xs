@@ -17,3 +17,35 @@
 [XStudio Router] X_STUDIO_KNOWLEDGE
 [XStudio Orchestrator] route=X_STUDIO_KNOWLEDGE knowledge=true web=false provider=qwen-local
 [XStudio Router] X_STUDIO_KNOWLEDGE
+Failed to proxy http://127.0.0.1:5000/cms Error: connect ECONNREFUSED 127.0.0.1:5000
+    at <unknown> (Error: connect ECONNREFUSED 127.0.0.1:5000) {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 5000
+}
+Error: connect ECONNREFUSED 127.0.0.1:5000
+    at <unknown> (Error: connect ECONNREFUSED 127.0.0.1:5000) {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 5000
+}
+Failed to proxy http://127.0.0.1:5000/cms Error: connect ECONNREFUSED 127.0.0.1:5000
+    at <unknown> (Error: connect ECONNREFUSED 127.0.0.1:5000) {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 5000
+}
+Error: connect ECONNREFUSED 127.0.0.1:5000
+    at <unknown> (Error: connect ECONNREFUSED 127.0.0.1:5000) {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 5000
+}

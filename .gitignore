@@ -1,0 +1,53 @@
+# کلید و تنظیمات محرمانه
+.env
+.env*.local
+*.key
+*.pem
+
+# لاگ‌ها و فایل‌های موقت
+*.log
+*.bak*
+*.tmp
+p10_eval.txt
+phase12_out.txt
+prov2-out.txt
+t9_out.txt
+health.txt
+typecheck-out.txt
+typecheck-exit.txt
+out-structure.txt
+
+# Node & Next.js
+node_modules/
+.next/
+out/
+.turbo/
+
+# اندروید و محیط لوکال
+remix-x-studio/local.properties
+remix-x-studio/.gradle/
+remix-x-studio/build/
+remix-x-studio/app/build/
+.gradle/
+
+# محیط مجازی پایتون
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.Python
+*.egg-info/
+chroma_db/
+
+# دیتای حجیم شخصی
+scripts/*.docx
+scripts/*.doc
+metadata.xlsx
+metadata.csv
+
+# سیستم و ادیتور
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * X Studio — Persian → English runtime dictionary.
  * Auto-generated via the local Qwen engine (LiteLLM :4001) — reviewed copy.
  * Used by the bilingualize codemod: tr('متن فارسی') returns English in EN mode.
@@ -209,7 +209,7 @@ export const FA_EN: Record<string, string> = {
   'محتوا برای ریمیکس (اختیاری)': 'Revisions (Optional)',
   'مدل': 'model',
   'Gemini 1.5 Flash (سریع، رایگان)': 'Gemini 1.5 Flash (Fast, Free)',
-  'Gemini 1.5 Pro (قدرت‌پذیرتر)': 'Gemini 1.5 Pro (更强)',
+  'Gemini 1.5 Pro (قدرت‌پذیرتر)': 'Gemini 1.5 Pro (More Powerful)',
   'اینجا ۰ = دقیق و تعیین‌گرا، ۱ = خلاقانه و تصادفی': '0 = Precise and Determined, 1 = Creative and Random',
   'خروجی اینجا نمایش داده می‌شود': 'Here\'s is displayed',
   'پرامپت خود را وارد کرده و دکمه تولید را بزنید': 'Enter your prompt and click the Generate button',

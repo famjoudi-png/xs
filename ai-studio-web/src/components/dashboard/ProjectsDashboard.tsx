@@ -6,8 +6,9 @@
  * creates via the dialog (POST), deletes (DELETE), exports JSON.
  * Fully bilingual (FA/EN) via useT().
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import CreateProjectDialog from '@/components/dashboard/CreateProjectDialog';
+import { PhasePipeline } from '@/components/dashboard/PhasePipeline';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Search, Plus, Trash2, Download, RefreshCw, FolderKanban, GitBranch } from 'lucide-react';
@@ -37,6 +38,11 @@ export function ProjectsDashboard() {
   const [showCreate, setShowCreate] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
 
+  // Keep latest `t` in a ref so `load` stays referentially stable.
+  // (An unstable `load` here caused an infinite fetch/render loop = dashboard flicker.)
+  const tRef = useRef(t);
+  tRef.current = t;
+
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -44,11 +50,11 @@ export function ProjectsDashboard() {
       const data = await (await fetch('/api/projects')).json();
       setProjects(Array.isArray(data) ? data : []);
     } catch {
-      setError(t('proj.load_error'));
+      setError(tRef.current('proj.load_error'));
     } finally {
       setLoading(false);
     }
-  }, [t]);
+  }, []);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -165,16 +171,11 @@ export function ProjectsDashboard() {
                   <span className="truncate">{p.currentPhaseName ?? '—'}</span>
                 </div>
                 <div className="mb-4">
-                  <div className="mb-1 flex items-center justify-between text-[10px] text-text-muted">
+                  <div className="mb-2 flex items-center justify-between text-[10px] text-text-muted">
                     <span>{t('proj.gates')}: {passed}/{gates.length}</span>
                     <span>{p.track ?? ''}</span>
                   </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-surface">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-turquoise to-emerald-400 transition-all"
-                      style={{ width: `${Math.min(100, progress)}%` }}
-                    />
-                  </div>
+                  <PhasePipeline progress={progress} />
                 </div>
                 {p.tasks && p.tasks.length > 0 && (
                   <div className="mb-4 text-[11px] text-text-muted">

@@ -5,9 +5,10 @@ import { useLang } from '@/lib/i18n';
 import { useNavigationStore } from '@/stores/navigationStore';
 import { STUDIO_HUB_LABELS, type StudioHub } from '@/types';
 import { clsx } from 'clsx';
-import { ArrowRight, Layout, Palette, Mic, Clapperboard, Monitor, MousePointer, Megaphone, Brain } from 'lucide-react';
+import { ArrowRight, Layout, Palette, Mic, Clapperboard, Monitor, MousePointer, Megaphone, Brain, type LucideIcon } from 'lucide-react';
+import { Reveal } from '@/components/motion/Reveal';
 
-const hubIcons: Record<string, React.ComponentType<{ className?: string }>> = {
+const hubIcons: Record<string, LucideIcon> = {
   Layout: Layout,
   Palette: Palette,
   Mic: Mic,
@@ -65,16 +66,15 @@ export function HubsGrid() {
             const Icon = hubIcons[info.icon];
 
             return (
-              <article
-                key={hub}
-                className={clsx(
-                  'glass-card p-6 relative overflow-hidden group',
-                  'hover:border-turquoise/30 hover:shadow-[var(--shadow-glow-turquoise)] transition-all duration-300',
-                  'hover:scale-[1.01] cursor-pointer'
-                )}
-                style={{ animationDelay: `${index * 100}ms` }}
-                onClick={() => navigateToWebsiteSection('HUBS', hub)}
-              >
+              <Reveal key={hub} delay={index * 100} y={28}>
+                <article
+                  className={clsx(
+                    'glass-card p-6 relative overflow-hidden group h-full',
+                    'hover:border-turquoise/30 hover:shadow-[var(--shadow-glow-turquoise)] transition-all duration-300',
+                    'hover:scale-[1.01] cursor-pointer'
+                  )}
+                  onClick={() => navigateToWebsiteSection('HUBS', hub)}
+                >
                 {/* Color accent bar */}
                 <div
                   className="absolute top-0 right-0 left-0 h-1 bg-gradient-to-l"
@@ -90,14 +90,15 @@ export function HubsGrid() {
                 <h3 className="text-xl font-bold text-text-primary mb-2">{L(info)}</h3>
                 <p className="text-sm text-text-secondary mb-6 line-clamp-2">{L(desc)}</p>
 
-                {/* CTA */}
-                <div className="flex items-center justify-between pt-4 border-t border-border">
-                  <span className="text-sm font-medium text-turquoise flex items-center gap-1 group-hover:gap-2 transition-all">
-                    مشاهده جزئیات
-                    <ArrowRight className="w-4 h-4" />
-                  </span>
-                </div>
-              </article>
+                  {/* CTA */}
+                  <div className="flex items-center justify-between pt-4 border-t border-border">
+                    <span className="text-sm font-medium text-turquoise flex items-center gap-1 group-hover:gap-2 transition-all">
+                      مشاهده جزئیات
+                      <ArrowRight className="w-4 h-4" />
+                    </span>
+                  </div>
+                </article>
+              </Reveal>
             );
           })}
         </div>

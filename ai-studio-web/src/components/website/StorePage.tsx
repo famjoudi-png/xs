@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 import { FA_EN } from '@/lib/faEn';
 import { useLang } from '@/lib/i18n';
 
@@ -42,7 +42,7 @@ const products = [
   {
     id: 'prod-3',
     title: { fa: 'کتابچه معماری برند: از صفر تا صد', en: 'Brand Architecture Guide: Zero to Hero' },
-    description: { fa: 'راهنمای ۸۰ صفحه‌ای: استراتژی، پورتفولیو، زیربرندها، امتدادها، 케이س استدی', en: '80-page guide: strategy, portfolio, sub-brands, extensions, case studies' },
+    description: { fa: 'راهنمای ۸۰ صفحه‌ای: استراتژی، پورتفولیو، زیربرندها، امتدادها، کیس استدی', en: '80-page guide: strategy, portfolio, sub-brands, extensions, case studies' },
     price: 29,
     originalPrice: 49,
     type: 'E-book',

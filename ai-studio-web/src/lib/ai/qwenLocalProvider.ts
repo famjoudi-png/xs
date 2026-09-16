@@ -54,9 +54,9 @@ export class QwenLocalProvider implements AIProvider {
     this.endpoint =
       opts.endpoint ??
       process.env.AI_ENDPOINT ??
-      'http://localhost:4001/v1/chat/completions';
+      'http://localhost:11434/v1/chat/completions';
     this.model =
-      opts.model ?? process.env.AI_MODEL ?? 'qwen3-local';
+      opts.model ?? process.env.AI_MODEL ?? 'qwen2.5:3b-instruct';
     this.timeoutMs = opts.timeoutMs ?? (Number(process.env.AI_TIMEOUT_MS) || 180_000);
   }
 

@@ -36,8 +36,8 @@ const HUB_OPTIONS = [
 const SLA_TIERS = [
   { id: 'essential', name: { fa: 'اسنشیال', en: 'Essential' }, response: '۲۴ ساعت', resolution: '۵ روز', price: 'شامل', features: ['پشتیبانی ایمیل', 'SLA ۵ روزه', 'بازبینی ۲ بار'] },
   { id: 'professional', name: { fa: 'حرفه‌ای', en: 'Professional' }, response: '۸ ساعت', resolution: '۳ روز', price: '+%۱۵', popular: true, features: ['پشتیبانی اولویت‌دار', 'SLA ۳ روزه', 'بازبینی ۵ بار', 'مدیر پروژه'] },
-  { id: 'retainer', name: { fa: 'ریتیینر', en: 'Retainer' }, response: '۴ ساعت', resolution: '۲ روز', price: '+%۳۰', features: ['پشتیبانی ۲۴/۷', 'SLA ۲ روزه', 'بازبینی نامحدود', 'تیم اختصاصی', ' Rapor ماهانه'] },
-  { id: 'enterprise', name: { fa: 'انترپرایز', en: 'Enterprise' }, response: '۲ ساعت', resolution: '۱ روز', price: 'م맞춤', features: ['تیم کامل اختصاصی', 'SLA ۱ روزه', 'استراتژی ۳۶۰', 'API دسترسی', 'محل‌ حضور'] },
+  { id: 'retainer', name: { fa: 'ریتیینر', en: 'Retainer' }, response: '۴ ساعت', resolution: '۲ روز', price: '+%۳۰', features: ['پشتیبانی ۲۴/۷', 'SLA ۲ روزه', 'بازبینی نامحدود', 'تیم اختصاصی', 'گزارش ماهانه'] },
+  { id: 'enterprise', name: { fa: 'انترپرایز', en: 'Enterprise' }, response: '۲ ساعت', resolution: '۱ روز', price: 'توافقی', features: ['تیم کامل اختصاصی', 'SLA ۱ روزه', 'استراتژی ۳۶۰', 'دسترسی API', 'حضور در محل'] },
 ];
 
 export function NexusPage() {
@@ -266,11 +266,14 @@ export function NexusPage() {
               </Button>
             </Card>
 
-            {/* Package Comparator */}
-            <PackageComparator />
           </div>
         </div>
       </section>
+
+      {/* Package Comparator — full-width row below the calculator */}
+      <div className="mt-10">
+        <PackageComparator />
+      </div>
 
       {/* Features */}
       <section className="container-main">

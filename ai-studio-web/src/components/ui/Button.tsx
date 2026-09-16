@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef, type ButtonHTMLAttributes } from 'react';
+import { cloneElement, forwardRef, isValidElement, type ButtonHTMLAttributes, type ReactElement } from 'react';
 import { clsx } from 'clsx';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -10,6 +10,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   leftIcon?: React.ReactNode;
   rightIcon?: React.ReactNode;
   fullWidth?: boolean;
+  /** Render the child element (e.g. <Link>) with button styling instead of a <button>. */
+  asChild?: boolean;
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
@@ -21,6 +23,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       leftIcon,
       rightIcon,
       fullWidth = false,
+      asChild = false,
       className,
       disabled,
       children,
@@ -44,10 +47,21 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       lg: 'px-6 py-3 text-base rounded-[var(--radius-lg)]',
     };
 
+    const classes = clsx(baseStyles, variants[variant], sizes[size], fullWidth && 'w-full', className);
+
+    // asChild: merge button styles onto the child element (e.g. next/link)
+    // instead of rendering a <button>, so no invalid DOM / prop warnings.
+    if (asChild && isValidElement(children)) {
+      const child = children as ReactElement<{ className?: string }>;
+      return cloneElement(child, {
+        className: clsx(classes, child.props.className),
+      });
+    }
+
     return (
       <button
         ref={ref}
-        className={clsx(baseStyles, variants[variant], sizes[size], fullWidth && 'w-full', className)}
+        className={classes}
         disabled={disabled || loading}
         {...props}
       >

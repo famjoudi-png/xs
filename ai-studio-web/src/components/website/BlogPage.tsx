@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 import { FA_EN } from '@/lib/faEn';
 import { useLang } from '@/lib/i18n';
 
@@ -12,7 +12,7 @@ import { Calendar, Clock, ArrowRight, Tag, User, MessageCircle, Share2, BookOpen
 const articles = [
   {
     id: 'art-1',
-    title: { fa: 'مستقبل تولید محتوا: وقتی AI خلاقیت را 재정의 می‌کند', en: 'Future of Content: When AI Redefines Creativity' },
+    title: { fa: 'مستقبل تولید محتوا: وقتی AI خلاقیت را بازتعریف می‌کند', en: 'Future of Content: When AI Redefines Creativity' },
     excerpt: { fa: 'بررسی تأثیر هوش مصنوعی مولد بر صنعت خلاقی و نحوه تطبیق برندها', en: 'Examining generative AI impact on creative industry and brand adaptation' },
     author: 'دکتر علی محمدی',
     role: 'رهبر AI در X Studio',

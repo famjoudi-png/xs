@@ -4,9 +4,25 @@ import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
 import { clsx } from 'clsx';
 import { useNavigationStore } from '@/stores/navigationStore';
+import { useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 
 export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { sidebarCollapsed } = useNavigationStore();
+  const pathname = usePathname();
+  const { setCurrentScreen } = useNavigationStore();
+
+  // Sync navigation store with URL pathname so sidebar tabs highlight correctly
+  useEffect(() => {
+    if (!pathname) return;
+    const p = pathname.toLowerCase();
+    if (p.includes('/dashboard/erp')) setCurrentScreen('ERP');
+    else if (p.includes('/dashboard/crm')) setCurrentScreen('CRM');
+    else if (p.includes('/dashboard/projects')) setCurrentScreen('PROJECTS');
+    else if (p.includes('/dashboard/profile')) setCurrentScreen('PROFILE');
+    else if (p.includes('/dashboard/phase0')) setCurrentScreen('PHASE0');
+    else if (p === '/dashboard' || p === '/dashboard/') setCurrentScreen('HOME');
+  }, [pathname, setCurrentScreen]);
 
   return (
     <div className="min-h-screen bg-midnight">

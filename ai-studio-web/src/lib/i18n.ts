@@ -8,6 +8,7 @@
  *   t('nav.home')              // dictionary hit
  *   t('some.key', 'پیش‌فرض')    // fallback if key missing
  */
+import { useCallback } from 'react';
 import { create } from 'zustand';
 
 export type Lang = 'fa' | 'en';
@@ -45,6 +46,7 @@ export const DICT: Record<string, Entry> = {
   'brand.name': { fa: 'ایکس استودیو', en: 'X Studio' },
   'brand.tagline': { fa: 'اکوسیستم خلاق هوش مصنوعی', en: 'Creative AI Ecosystem' },
   'common.learn_more': { fa: 'بیشتر بدانید', en: 'Learn more' },
+  'common.compare': { fa: 'مقایسه', en: 'Compare' },
   'common.explore': { fa: 'کاوش', en: 'Explore' },
   'common.view_all': { fa: 'مشاهده همه', en: 'View all' },
   'common.close': { fa: 'بستن', en: 'Close' },
@@ -198,9 +200,12 @@ export function translate(key: string, lang: Lang): string | undefined {
   return DICT[key]?.[lang];
 }
 
-/** React hook → returns a `t(key, fallback?)` function bound to the active language. */
+/** React hook → returns a stable `t(key, fallback?)` function bound to the active language. */
 export function useT() {
   const lang = useLang((s) => s.lang);
-  return (key: string, fallback?: string): string =>
-    DICT[key]?.[lang] ?? fallback ?? key;
+  return useCallback(
+    (key: string, fallback?: string): string =>
+      DICT[key]?.[lang] ?? fallback ?? key,
+    [lang]
+  );
 }
