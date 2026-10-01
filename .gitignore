@@ -22,6 +22,7 @@ node_modules/
 .next/
 out/
 .turbo/
+dist/
 
 # اندروید و محیط لوکال
 remix-x-studio/local.properties
@@ -39,6 +40,7 @@ __pycache__/
 .Python
 *.egg-info/
 chroma_db/
+chroma_data/
 
 # دیتای حجیم شخصی
 scripts/*.docx
