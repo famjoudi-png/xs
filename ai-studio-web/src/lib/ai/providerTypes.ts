@@ -45,7 +45,7 @@ export interface AIResponse {
   content: string;
   /** Provider id, e.g. "qwen-local" */
   provider: string;
-  /** Logical model actually used, e.g. "qwen3-local" → qwen2.5:3b-instruct */
+  /** Model actually used, e.g. "qwen3:8b" (Ollama OpenAI-compatible). */
   model: string;
   finishReason?: string;
   usage?: AIUsage;

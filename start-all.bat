@@ -3,7 +3,7 @@ REM ============================================================
 REM  X Studio — Start All Services (verified layout)
 REM    Main site (Next.js)   -> http://localhost:3000
 REM    Backend  (Express)    -> http://localhost:5000
-REM    AI  (Ollama)          -> http://localhost:11434 (qwen2.5:3b-instruct)
+REM    AI  (Ollama)          -> http://localhost:11434 (qwen3:8b)
 REM  Code references kept in sync:
 REM    ai-studio-web/next.config.ts       (EXPRESS_ORIGIN proxy)
 REM    ai-studio-web/src/lib/ai/qwenLocalProvider.ts  (AI endpoint + model)
@@ -23,5 +23,5 @@ start "XStudio-Next-3000" /min cmd /c "cd /d %ROOT%ai-studio-web && set PORT=300
 echo.
 echo  Main site : http://localhost:3000   (all routes: /, /chat, /dashboard, /os, /cms, /erp ...)
 echo  Backend   : http://localhost:5000
-echo  AI model  : Ollama :11434 (qwen2.5:3b-instruct)
+echo  AI model  : Ollama :11434 (qwen3:8b)
 endlocal

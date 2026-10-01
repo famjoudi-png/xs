@@ -2,9 +2,19 @@ const express = require('express');
 const router = express.Router();
 const agentMesh = require('../agentMesh');
 
-// Get All 30 AI Agents
+// Get All 30 AI Agents (extended mesh — backward compatible)
 router.get('/', (req, res) => {
   res.json(agentMesh.getAgents());
+});
+
+// Get X OS Core Agent Mesh (7 cognitive-core agents of the 5-layer architecture)
+router.get('/mesh/core', (req, res) => {
+  res.json(agentMesh.getCoreAgents());
+});
+
+// Get Unified Mesh (7 core + 30 extended = 37, core normalized to legacy shape)
+router.get('/mesh/all', (req, res) => {
+  res.json(agentMesh.getAllAgents());
 });
 
 // Get Single Agent

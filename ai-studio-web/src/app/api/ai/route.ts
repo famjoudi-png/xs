@@ -22,8 +22,9 @@ import {
  * Returns: { "content", "route", "provider", "model", "sources", "orchestration" }
  */
 
-export const runtime = 'nodejs';
-export const dynamic = 'force-dynamic';
+// Temporarily removed for static export compatibility
+// // export const runtime = 'nodejs';
+// // export const dynamic = 'force-dynamic';
 
 interface ChatMessage {
   role: 'system' | 'user' | 'assistant';

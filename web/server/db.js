@@ -1,5 +1,7 @@
+// @ts-nocheck
 const fs = require('fs');
 const path = require('path');
+const { buildXosPackage, generateXosId } = require('./xosArchitecture');
 
 class XStudioDatabase {
   constructor() {
@@ -70,8 +72,20 @@ class XStudioDatabase {
 
   init() {
     this.loadInitialSeeds();
+    this.loadXosArchitecture();
     this.indexMarkdownDocuments();
     this.loadPersistedData();
+  }
+
+  // X OS 5-Layer Enterprise Architecture Package — canonical seed (re-seeded on
+  // every boot; excluded from persistence, see save()).
+  loadXosArchitecture() {
+    this.data.xos = buildXosPackage();
+  }
+
+  // Universal ID generator — SX-[Type]-[Domain]-[Year]-[ID]
+  generateUniversalId(type, domain, seq, options = {}) {
+    return generateXosId(type, domain, seq, options);
   }
 
   loadInitialSeeds() {
@@ -572,9 +586,11 @@ class XStudioDatabase {
 
   save() {
     try {
-      // Don't save full text of all 86 MD docs to keep store.json compact
+      // Don't save full text of all 86 MD docs to keep store.json compact.
+      // The X OS architecture package is canonical seed data — excluded from persistence.
+      const { xos, ...persistedData } = this.data;
       const serializableData = {
-        ...this.data,
+        ...persistedData,
         documents: this.data.documents.map(d => ({
           id: d.id,
           filename: d.filename,
@@ -650,6 +666,7 @@ class XStudioDatabase {
       records: this.data.cms_records,
       sops: this.data.sops,
       prompts: this.data.prompts,
+      xosArchitecture: this.data.xos,
       okrs: this.data.okrs,
       knowledgeGraphSummary: this.data.documents.map(d => ({
         filename: d.filename,

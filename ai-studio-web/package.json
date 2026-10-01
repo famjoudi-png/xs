@@ -8,6 +8,10 @@
     "start": "next start",
     "lint": "eslint",
     "preview": "serve out -p 3000",
+    "test": "node scripts/run-tests.mjs --deterministic",
+    "test:integration": "node scripts/run-tests.mjs --integration",
+    "test:all": "node scripts/run-tests.mjs --all",
+    "test:extras": "node scripts/run-tests.mjs --deterministic --include-extras",
     "type-check": "tsc --noEmit",
     "zip:deploy": "cd out && zip -r ../deploy.zip .",
     "clean": "rm -rf .next out"

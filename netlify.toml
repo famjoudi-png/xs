@@ -1,0 +1,8 @@
+# Netlify — whole-platform static deployment (Next.js export + X OS/CMS/ERP portals + JSON API dumps)
+# Local production of this bundle: node scripts/build-netlify.mjs  → ./deploy
+[build]
+  command = "node scripts/build-netlify.mjs"
+  publish = "deploy"
+
+[build.environment]
+  NODE_VERSION = "20"

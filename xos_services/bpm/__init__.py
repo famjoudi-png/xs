@@ -1,0 +1,1 @@
+"""BPM — Stage Gates module."""

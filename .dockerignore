@@ -1,0 +1,31 @@
+# Build context hygiene — keep the runtime image small and builds fast.
+.git
+.github
+.venv
+venv
+__pycache__
+*.pyc
+*.pyo
+*.log
+
+# Not needed inside the API image
+node_modules
+web
+ai-studio-web
+Skill
+chroma_data
+deploy
+docs
+ScreenShot
+Scripts
+remix-x-studio
+netlify.toml
+netlify-build*
+*.md
+!requirements*.txt
+
+# Local artifacts / secrets
+.env
+.env*.local
+xos_migration.db
+ci.db

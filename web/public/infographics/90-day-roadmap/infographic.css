@@ -1,0 +1,294 @@
+/* ==========================================================================
+   Studio X — «نقشه راه ۹۰ روزه» Infographic
+   Palette : 70% Graphite #212121 · 20% Cool Gray #9E9E9E · 10% Burnt Orange #FF6B00
+   Type    : IRANSansX (Persian) + Space Grotesk (numerals only) — max 2 families
+   Layout  : Bento grid, RTL-native, dark-first, geometric, minimal
+   ========================================================================== */
+
+/* Drop the brand font files at /assets/fonts/ to activate; the stack falls
+   back to Vazirmatn/Tahoma so the layout never depends on a network fetch. */
+@font-face {
+  font-family: 'IRANSansX';
+  src: local('IRANSansX'), url('/assets/fonts/IRANSansX-Regular.woff2') format('woff2');
+  font-weight: 400; font-display: swap;
+}
+@font-face {
+  font-family: 'IRANSansX';
+  src: local('IRANSansX Bold'), url('/assets/fonts/IRANSansX-Bold.woff2') format('woff2');
+  font-weight: 700; font-display: swap;
+}
+
+:root {
+  /* ── 70% graphite ─────────────────────────────────────────── */
+  --graphite: #212121;
+  --graphite-deep: #191919;
+  --graphite-card: #2A2A2A;
+  --graphite-line: #3A3A3A;
+  /* ── 20% cool gray ────────────────────────────────────────── */
+  --gray: #9E9E9E;
+  --gray-dim: #6F6F6F;
+  --gray-soft: #C9C9C9;
+  /* ── 10% accent — official brand token (variables.css) ────── */
+  --accent: #FF6B00;
+  --accent-wash: rgba(255, 107, 0, 0.12);
+  --accent-line: rgba(255, 107, 0, 0.42);
+
+  --font-fa: 'IRANSansX', 'Vazirmatn', Tahoma, sans-serif;
+  --font-num: 'Space Grotesk', 'Outfit', 'IRANSansX', 'Vazirmatn', Tahoma, sans-serif;
+
+  --page-w: 1240px;
+  --pad: 56px;
+  --gap: 18px;
+  --radius: 16px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
+body {
+  background: #0F0F0F;
+  font-family: var(--font-fa);
+  color: var(--gray-soft);
+  font-size: 16px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ── Canvas ──────────────────────────────────────────────────── */
+.canvas {
+  position: relative;
+  width: var(--page-w);
+  margin: 0 auto;
+  padding: var(--pad) var(--pad) 44px;
+  background:
+    radial-gradient(1100px 420px at 82% -8%, rgba(255, 107, 0, 0.07), transparent 62%),
+    linear-gradient(180deg, #232323 0%, var(--graphite) 46%, var(--graphite-deep) 100%);
+  overflow: hidden;
+}
+/* geometric 1px micro-grid at 3% — texture without clutter */
+.canvas::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 62px 62px;
+  pointer-events: none;
+}
+.canvas > * { position: relative; z-index: 1; }
+
+/* ── Header ──────────────────────────────────────────────────── */
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--font-num);
+  font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--gray-dim);
+}
+.eyebrow::before {
+  content: ''; width: 26px; height: 1px; background: var(--accent);
+}
+.head {
+  display: grid; grid-template-columns: 1fr auto; align-items: end;
+  gap: 28px; padding-bottom: 26px; border-bottom: 1px solid var(--graphite-line);
+}
+.brand {
+  font-family: var(--font-num); font-size: 13px; letter-spacing: 0.18em;
+  color: var(--gray);
+}
+h1 {
+  margin: 14px 0 10px;
+  font-size: 54px; font-weight: 700; line-height: 1.25;
+  color: #F5F5F5; letter-spacing: -0.01em;
+}
+h1 .accent { color: var(--accent); }
+.sub {
+  margin: 0; max-width: 640px; font-size: 17px; color: var(--gray);
+  line-height: 1.85;
+}
+.slogan {
+  padding: 14px 20px; border: 1px solid var(--accent-line);
+  border-radius: var(--radius); background: var(--accent-wash);
+  color: #FFD9BE; font-weight: 700; font-size: 15px; white-space: nowrap;
+}
+
+/* ── Meta chip row ───────────────────────────────────────────── */
+.chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 34px; }
+.chip {
+  display: inline-flex; align-items: baseline; gap: 8px;
+  padding: 8px 14px; border: 1px solid var(--graphite-line);
+  border-radius: 999px; background: rgba(42, 42, 42, 0.7);
+  font-size: 13px; color: var(--gray);
+}
+.chip b { font-family: var(--font-num); font-size: 15px; color: #F0F0F0; }
+
+/* ── Section chrome ──────────────────────────────────────────── */
+.section { margin-bottom: 44px; }
+.section-head {
+  display: flex; align-items: baseline; gap: 14px; margin-bottom: 20px;
+}
+.section-num {
+  font-family: var(--font-num); font-size: 12px; letter-spacing: 0.16em;
+  color: var(--accent); border: 1px solid var(--accent-line);
+  border-radius: 6px; padding: 2px 8px;
+}
+h2 {
+  margin: 0; font-size: 24px; font-weight: 700; color: #EDEDED;
+}
+.section-note { margin-right: auto; font-size: 13px; color: var(--gray-dim); }
+
+.card {
+  background: linear-gradient(180deg, rgba(48, 48, 48, 0.9), rgba(38, 38, 38, 0.92));
+  border: 1px solid var(--graphite-line);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+}
+
+/* ── 02 · The 3 critical bottlenecks (funnel metaphor) ───────── */
+.funnel { position: relative; display: grid; gap: 12px; }
+.funnel::before {
+  content: ''; position: absolute; left: 0; top: 6px; bottom: 38px; width: 1px;
+  background: var(--accent-line); opacity: 0.45;
+}
+.funnel-row {
+  display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 14px;
+}
+.funnel-num {
+  font-family: var(--font-num); font-size: 22px; font-weight: 700;
+  color: var(--accent); text-align: center;
+  border: 1px solid var(--accent-line); border-radius: 10px; padding: 8px 0;
+}
+.funnel-bar {
+  width: var(--w, 100%);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015));
+  border: 1px solid var(--graphite-line); border-left: 3px solid var(--accent);
+  border-radius: 12px; padding: 14px 18px;
+}
+.funnel-bar h3 { margin: 0 0 4px; font-size: 17px; }
+.funnel-bar p { margin: 0; font-size: 14.5px; color: var(--gray); }
+.funnel-tip {
+  display: flex; align-items: center; gap: 10px; margin-top: 14px;
+  padding-right: 66px; font-size: 13px; color: var(--gray-dim);
+}
+.funnel-tip span {
+  font-family: var(--font-num); font-size: 11px; letter-spacing: 0.16em;
+  color: var(--accent);
+}
+
+/* ── 03 · 3-phase execution ──────────────────────────────────── */
+.rail { display: flex; align-items: center; gap: 6px; margin-bottom: 20px; }
+.rail-seg { flex: 1; height: 4px; border-radius: 2px; background: var(--graphite-line); }
+.rail-seg.on { background: var(--accent); }
+.rail-cap { font-family: var(--font-num); font-size: 12px; color: var(--gray); }
+
+.phases { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); }
+.phase { display: flex; flex-direction: column; gap: 12px; }
+.phase-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.badge {
+  font-family: var(--font-num); font-size: 12px; letter-spacing: 0.06em;
+  padding: 6px 12px; border-radius: 999px;
+  background: var(--accent-wash); border: 1px solid var(--accent-line); color: #FFC79A;
+}
+.phase-label { font-size: 12.5px; color: var(--gray-dim); }
+h3 { margin: 0; font-size: 19px; font-weight: 700; color: #EFEFEF; }
+ul.list { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+ul.list li {
+  position: relative; padding-right: 18px; font-size: 14.5px;
+  color: var(--gray-soft); line-height: 1.7;
+}
+ul.list li::before {
+  content: ''; position: absolute; right: 0; top: 11px;
+  width: 7px; height: 7px; border: 1px solid var(--gray-dim); border-radius: 2px;
+}
+.phase-win {
+  margin-top: auto; padding-top: 14px;
+  border-top: 1px dashed var(--graphite-line);
+  font-size: 13.5px; color: #FFD2AE;
+}
+
+/* ── 04 · Core value chain (chain-link metaphor) ─────────────── */
+.chain { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.link {
+  flex: 1 1 130px; text-align: center; padding: 16px 10px;
+  border: 2px solid var(--graphite-line); border-radius: 14px;
+  background: rgba(42, 42, 42, 0.85);
+  font-size: 14.5px; font-weight: 700; color: #EAEAEA;
+}
+.link.first {
+  border-color: var(--accent); background: var(--accent-wash); color: #FFD9BE;
+}
+.pin { flex: 0 0 auto; width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--gray-dim); }
+.chain-caption { margin-top: 14px; text-align: center; font-size: 13px; color: var(--gray-dim); }
+
+/* ── 05 · 90-day targets ─────────────────────────────────────── */
+.targets { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap); }
+.target { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.target .big {
+  font-family: var(--font-num); font-size: 40px; font-weight: 700;
+  color: var(--accent); line-height: 1.15;
+}
+.target .lab { font-size: 13.5px; color: var(--gray); }
+.target .sub2 { font-size: 12px; color: var(--gray-dim); }
+
+/* ── 06 · Golden rule / footer ───────────────────────────────── */
+.rule {
+  display: grid; gap: 8px; padding: 22px 24px;
+  border: 1px solid var(--accent-line); border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--accent-wash), rgba(255, 107, 0, 0.03));
+}
+.rule .tag { font-family: var(--font-num); font-size: 11px; letter-spacing: 0.2em; color: var(--accent); }
+.rule p { margin: 0; font-size: 18px; font-weight: 700; color: #FFE7D6; line-height: 1.85; }
+.rule .stop { font-size: 14px; font-weight: 400; color: var(--gray); }
+.foot {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 22px; padding-top: 16px;
+  border-top: 1px solid var(--graphite-line);
+  font-size: 12px; color: var(--gray-dim);
+}
+.foot .num { font-family: var(--font-num); letter-spacing: 0.14em; }
+
+/* ── Print: A3 portrait, colours preserved ───────────────────── */
+@page { size: A3 portrait; margin: 0; }
+@media print {
+  body { background: var(--graphite); }
+  .canvas { width: 100%; }
+  .section, .card, .phase { break-inside: avoid; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* ── Story variant 1080×1920 (Instagram) ───────────────────────
+   Compact scale so the golden rule + footer stay inside 1920px.  */
+body.story { width: 1080px; }
+body.story .canvas { width: 1080px; min-height: 1920px; padding: 40px 44px 30px; display: flex; flex-direction: column; }
+body.story .head { padding-bottom: 18px; }
+body.story h1 { font-size: 40px; margin: 10px 0 8px; }
+body.story .sub { font-size: 15px; line-height: 1.7; }
+body.story .slogan { padding: 10px 16px; font-size: 14px; }
+body.story .section { flex: 1 1 auto; margin-bottom: 0; }
+body.story .section-head { margin-bottom: 14px; }
+body.story h2 { font-size: 20px; }
+body.story .section-num { font-size: 11px; }
+body.story .funnel { gap: 8px; }
+body.story .funnel-row { grid-template-columns: 44px 1fr; gap: 10px; }
+body.story .funnel-num { font-size: 18px; padding: 6px 0; }
+body.story .funnel-bar { padding: 13px 16px; }
+body.story .funnel-bar h3 { font-size: 15.5px; }
+body.story .funnel-bar p { font-size: 13px; }
+body.story .card { padding: 20px 22px; }
+body.story .phases { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+body.story .phase { gap: 8px; }
+body.story .phase-win { padding-top: 10px; font-size: 12.5px; }
+body.story ul.list { gap: 6px; }
+body.story ul.list li { font-size: 13.5px; padding-right: 15px; }
+body.story ul.list li::before { top: 9px; width: 6px; height: 6px; }
+body.story .chain { gap: 5px; }
+body.story .link { flex: 1 1 calc(28% - 8px); padding: 11px 8px; font-size: 13px; }
+body.story .targets { grid-template-columns: 1fr 1fr; gap: 12px; }
+body.story .target .big { font-size: 36px; }
+body.story .target .lab { font-size: 12.5px; }
+body.story .target .sub2 { font-size: 11px; }
+body.story .rule { padding: 20px 20px; }
+body.story .rule p { font-size: 15px; }
+body.story .foot { margin-top: 12px; padding-top: 10px; font-size: 11px; }
+
+

@@ -1,0 +1,106 @@
+# X OS — CI/CD pipeline (X-Execution-Checklist: "CI/CD pipeline configured")
+#
+# Three jobs:
+#   backend-tests  — lean install (requirements-api.txt), pytest + smoke test
+#   db-migration   — creates SQLite tables + seeds 8 hubs, verifies idempotency
+#   docker-build   — builds the runtime image and boots it for a /health check
+#
+# Local parity:
+#   pip install -r requirements-api.txt
+#   python -m pytest tests/ -q && python tests/smoke_test.py
+#   python -m xos_services.migrate --verify
+name: xos-deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: xos-deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-api.txt
+
+      - name: Install lean API dependencies
+        run: pip install -r requirements-api.txt
+
+      - name: Unit + integration tests (pytest)
+        run: python -m pytest tests/ -q
+
+      - name: Smoke test (TestClient)
+        run: python tests/smoke_test.py
+
+      - name: Boot app and run live HTTP suite
+        run: |
+          python -m uvicorn xos_services.main:app --host 127.0.0.1 --port 8010 &
+          echo $! > /tmp/xos.pid
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8010/health && break
+            sleep 1
+          done
+          python tests/live_test.py http://127.0.0.1:8010
+          kill "$(cat /tmp/xos.pid)"
+
+  db-migration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-api.txt
+
+      - name: Install lean API dependencies
+        run: pip install -r requirements-api.txt
+
+      - name: Run migration (create tables + seed 8 hubs)
+        run: python -m xos_services.migrate --url "sqlite:///./ci.db"
+
+      - name: Verify tables (idempotency)
+        run: |
+          python -m xos_services.migrate --verify --url "sqlite:///./ci.db"
+          second=$(python -m xos_services.migrate --url "sqlite:///./ci.db" | grep 'Hubs seeded')
+          echo "$second"
+          test "$second" = "Hubs seeded: 0"
+
+  docker-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t xos-services:ci .
+
+      - name: Boot container and check /health
+        run: |
+          docker run -d --name xos -p 8000:8000 xos-services:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/health; then
+              echo ""
+              docker stop xos
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "health check failed"
+          docker logs xos
+          docker stop xos
+          exit 1

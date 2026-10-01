@@ -23,7 +23,15 @@ router.get('/stats', (req, res) => {
     sops: db.data.sops.length,
     prompts: db.data.prompts.length,
     teamMembers: db.data.team.length,
-    nexusPartners: db.data.nexus_partners.length
+    nexusPartners: db.data.nexus_partners.length,
+    xos: {
+      version: db.data.xos.version,
+      layers: db.data.xos.layers.length,
+      coreAgents: db.data.xos.agents.length,
+      sops: db.data.xos.sops.length,
+      stageGates: db.data.xos.qa.stageGates.length,
+      workflowPhases: db.data.xos.workflow.cycleLength
+    }
   });
 });
 

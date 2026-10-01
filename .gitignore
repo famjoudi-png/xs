@@ -51,3 +51,21 @@ metadata.csv
 Thumbs.db
 .vscode/
 .idea/
+
+# Netlify static deploy output
+deploy/
+server_pid.txt
+
+# AI memory store (Next.js app) — must never be merged with web/data/store.json,
+# which is the Express platform's live JSON database.
+# See PROJECT_DEVELOPMENT_REPORT.md §5 (P0-1).
+ai-studio-web/.ai-memory/
+
+# Local Netlify folder
+.netlify
+
+# X OS local/test databases (xos_services/migrate.py)
+xos_migration.db
+ci.db
+*.db
+

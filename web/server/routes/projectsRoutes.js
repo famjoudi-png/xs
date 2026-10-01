@@ -2,14 +2,16 @@ const express = require('express');
 const router = express.Router();
 const db = require('../db');
 const workflowEngine = require('../workflowEngine');
+const { validate } = require('../middleware/validationMiddleware');
+const { requireAuth, requireRole } = require('../middleware/authMiddleware');
 
 // Get All Projects
 router.get('/', (req, res) => {
   res.json(db.data.projects);
 });
 
-// Create Project (Dashboard "New Project" dialog)
-router.post('/', (req, res) => {
+// Create Project (Dashboard "New Project" dialog) — auth required
+router.post('/', requireAuth, requireRole('PM', 'Admin', 'SuperAdmin'), (req, res) => {
   try {
     const project = workflowEngine.createProject(req.body || {});
     res.status(201).json(project);
@@ -33,10 +35,10 @@ router.get('/:id', (req, res) => {
   res.json(project);
 });
 
-// Advance Project Phase & Pass Stage Gate
-router.post('/:id/advance', (req, res) => {
+// Advance Project Phase & Pass Stage Gate — auth required
+router.post('/:id/advance', requireAuth, requireRole('PM', 'Admin', 'SuperAdmin'), validate('projectAdvance'), (req, res) => {
   try {
-    const approvedBy = req.body.approvedBy || "Lead Architect";
+    const approvedBy = req.validated.approvedBy || "Lead Architect";
     const updatedProject = workflowEngine.advanceProjectPhase(req.params.id, approvedBy);
     res.json({
       success: true,
@@ -48,8 +50,8 @@ router.post('/:id/advance', (req, res) => {
   }
 });
 
-// Delete Project
-router.delete('/:id', (req, res) => {
+// Delete Project — Admin only
+router.delete('/:id', requireAuth, requireRole('Admin', 'SuperAdmin'), (req, res) => {
   const index = db.data.projects.findIndex(p => p.id === req.params.id || p.code === req.params.id);
   if (index === -1) return res.status(404).json({ error: "پروژه یافت نشد." });
   const removed = db.data.projects.splice(index, 1)[0];
@@ -57,16 +59,14 @@ router.delete('/:id', (req, res) => {
   res.json({ success: true, deleted: removed.id, title: removed.title });
 });
 
-// Add Task to Project
-router.post('/:id/tasks', (req, res) => {
+// Add Task to Project — auth required
+router.post('/:id/tasks', requireAuth, requireRole('PM', 'Admin', 'SuperAdmin'), validate('taskCreate'), (req, res) => {
   const project = db.data.projects.find(p => p.id === req.params.id || p.code === req.params.id);
   if (!project) return res.status(404).json({ error: "پروژه یافت نشد." });
 
   const newTask = {
     id: `tsk-${Date.now()}`,
-    title: req.body.title || "تسک جدید",
-    status: req.body.status || "todo",
-    assignee: req.body.assignee || "تیم Studio X"
+    ...req.validated
   };
 
   project.tasks.push(newTask);
@@ -74,18 +74,15 @@ router.post('/:id/tasks', (req, res) => {
   res.status(201).json(newTask);
 });
 
-// Update Task Status
-router.patch('/:id/tasks/:taskId', (req, res) => {
+// Update Task Status — auth required
+router.patch('/:id/tasks/:taskId', requireAuth, requireRole('PM', 'Admin', 'SuperAdmin'), validate('taskUpdate'), (req, res) => {
   const project = db.data.projects.find(p => p.id === req.params.id || p.code === req.params.id);
   if (!project) return res.status(404).json({ error: "پروژه یافت نشد." });
 
   const task = project.tasks.find(t => t.id === req.params.taskId);
   if (!task) return res.status(404).json({ error: "تسک یافت نشد." });
 
-  if (req.body.status) task.status = req.body.status;
-  if (req.body.title) task.title = req.body.title;
-  if (req.body.assignee) task.assignee = req.body.assignee;
-
+  Object.assign(task, req.validated);
   db.save();
   res.json(task);
 });

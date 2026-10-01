@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Unified API Client for Studio X
 const API = {
   baseUrl: '/api',
@@ -101,6 +102,46 @@ const API = {
   getKpis: () => API.request('/kpi'),
   getSatisfaction: () => API.request('/kpi/satisfaction'),
   submitSatisfaction: (surveyData) => API.request('/kpi/satisfaction', { method: 'POST', body: JSON.stringify(surveyData) }),
+
+  // X OS 5-Layer Architecture
+  getOsPackage: () => API.request('/os'),
+  getOsWorkflow: () => API.request('/os/workflow'),
+  getOsPhase: (phase) => API.request(`/os/workflow/${phase}`),
+  getOsSops: (agentCode) => API.request(`/os/sops${agentCode ? '?agent=' + encodeURIComponent(agentCode) : ''}`),
+  getPromptStandard: () => API.request('/os/prompt-standard'),
+  getQaFramework: () => API.request('/os/qa-framework'),
+  computeQaScore: (scores) => API.request('/os/qa-framework/score', { method: 'POST', body: JSON.stringify(scores) }),
+  getStageGates: () => API.request('/os/stage-gates'),
+  getMetadataSchema: () => API.request('/os/metadata-schema'),
+  getIdStandards: () => API.request('/os/id-standards'),
+  getKpiFramework: () => API.request('/os/kpi-framework'),
+  getAgenticAnalysis: () => API.request('/os/agentic-analysis'),
+  getAgentSystemPrompts: () => API.request('/os/agent-system-prompts'),
+  getMediaArchitectureLayers: () => API.request('/os/media-architecture-layers'),
+  getProposalBlueprint: () => API.request('/os/proposal-blueprint'),
+  getProposalPipeline: () => API.request('/os/proposal-pipeline'),
+  getSimulationCases: () => API.request('/os/simulation-cases'),
+  getSimulationCase: (caseId) => API.request(`/os/simulation-cases/${encodeURIComponent(caseId)}`),
+  getIntelligenceEngines: () => API.request('/os/intelligence-engines'),
+  getInteractionArchitecture: () => API.request('/os/interaction-architecture'),
+  getTechStack: () => API.request('/os/tech-stack'),
+  getDashboardModel: () => API.request('/os/dashboard-model'),
+  generateXosId: (payload) => API.request('/os/id/generate', { method: 'POST', body: JSON.stringify(payload) }),
+
+  // Phase 1–5 — Infrastructure Specs (workflow matrix / automation / DB / RAG / FastAPI)
+  getWorkflowMatrix: () => API.request('/os/workflow-matrix'),
+  getAutomationMap: () => API.request('/os/automation-map'),
+  getDbInit: () => API.request('/os/db-init'),
+  getMediaAssetsDdl: () => API.request('/os/media-assets-ddl'),
+  getDbTriggers: () => API.request('/os/db-triggers'),
+  getIdGenerator: () => API.request('/os/id-generator'),
+  getRagPipeline: () => API.request('/os/rag-pipeline'),
+  getFastapiOrchestrator: () => API.request('/os/fastapi-orchestrator'),
+  validateXosId: (id) => API.request('/os/id/validate', { method: 'POST', body: JSON.stringify({ id }) }),
+
+  // Unified Agent Mesh (7 core + 30 extended)
+  getCoreAgents: () => API.request('/agents/mesh/core'),
+  getAllAgentsMesh: () => API.request('/agents/mesh/all'),
 
   // Toast System
   showToast(message, type = 'success') {

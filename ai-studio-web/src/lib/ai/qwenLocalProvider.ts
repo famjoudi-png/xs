@@ -1,17 +1,23 @@
 /**
  * X Studio AI — Local Qwen Provider (Phase 6)
  *
- *   QwenLocalProvider ──► LiteLLM (OpenAI-compatible) ──► Ollama ──► qwen2.5:3b-instruct
+ *   QwenLocalProvider ──► Ollama OpenAI-compatible API (/v1/chat/completions)
  *
- * Wraps the previous hard-coded LiteLLM fetch behaviour (endpoint, model,
- * timeout, error mapping) so the route layer no longer depends on it directly.
+ * Wraps the previous hard-coded fetch behaviour (endpoint, model, timeout,
+ * error mapping) so the route layer no longer depends on it directly.
  * Behaviour is identical to Phases 1–5:
- *   - logical model  : qwen3-local  (mapped by LiteLLM → Ollama qwen2.5:3b-instruct)
- *   - timeout        : 180s (overridable per request)
+ *   - default model : qwen3:8b (overridable via AI_MODEL)
+ *   - timeout       : 180s (overridable per request)
  *   - exact same error statuses: 504 on timeout, provider status on HTTP error
  *
- * No paid API, no API key — only the local LiteLLM endpoint is used.
+ * No paid API, no API key — only a local OpenAI-compatible endpoint is used.
  * Endpoint / model are configurable via env (AI_ENDPOINT, AI_MODEL) or options.
+ *
+ * NOTE: the endpoint/model defaults here MUST stay in sync with the ones the
+ * Express platform uses in `web/server/config.js` (ai.defaultModel) and with
+ * `start-all.bat`. A previous drift (this file said qwen2.5:3b-instruct while
+ * the installed Ollama only had qwen3:8b) made POST /api/ai fail with HTTP 404.
+ * See PROJECT_DEVELOPMENT_REPORT.md §5 (P0-3).
  */
 import {
   AIProvider,
@@ -33,9 +39,9 @@ interface QwenLiteLLMResponse {
 }
 
 export interface QwenLocalProviderOptions {
-  /** OpenAI-compatible endpoint (default = env AI_ENDPOINT or local LiteLLM). */
+  /** OpenAI-compatible endpoint (default = env AI_ENDPOINT or Ollama :11434). */
   endpoint?: string;
-  /** Logical model name sent to LiteLLM (default = env AI_MODEL or "qwen3-local"). */
+  /** Model name sent to the provider (default = env AI_MODEL or "qwen3:8b"). */
   model?: string;
   /** Request timeout in ms (default 180_000). */
   timeoutMs?: number;
@@ -43,7 +49,7 @@ export interface QwenLocalProviderOptions {
 
 export class QwenLocalProvider implements AIProvider {
   readonly id = 'qwen-local';
-  readonly name = 'Local Qwen (LiteLLM → Ollama → qwen2.5:3b-instruct)';
+  readonly name = 'Local Qwen (Ollama, OpenAI-compatible)';
   readonly capabilities: AICapability[] = ['text', 'reasoning'];
 
   private readonly endpoint: string;
@@ -56,7 +62,7 @@ export class QwenLocalProvider implements AIProvider {
       process.env.AI_ENDPOINT ??
       'http://localhost:11434/v1/chat/completions';
     this.model =
-      opts.model ?? process.env.AI_MODEL ?? 'qwen2.5:3b-instruct';
+      opts.model ?? process.env.AI_MODEL ?? 'qwen3:8b';
     this.timeoutMs = opts.timeoutMs ?? (Number(process.env.AI_TIMEOUT_MS) || 180_000);
   }
 
@@ -81,7 +87,7 @@ export class QwenLocalProvider implements AIProvider {
       if (!response.ok) {
         const errText = await response.text().catch(() => '');
         throw new AIProviderError(
-          `LiteLLM error (${response.status}): ${errText || response.statusText}`,
+          `AI provider error (${response.status}): ${errText || response.statusText}`,
           response.status >= 400 && response.status < 600 ? response.status : 502,
         );
       }

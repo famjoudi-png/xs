@@ -2,6 +2,8 @@ const express = require('express');
 const router = express.Router();
 const db = require('../db');
 const workflowEngine = require('../workflowEngine');
+const { validate } = require('../middleware/validationMiddleware');
+const { requireAuth, requireRole } = require('../middleware/authMiddleware');
 
 // Get All Leads
 router.get('/', (req, res) => {
@@ -15,10 +17,10 @@ router.get('/:id', (req, res) => {
   res.json(lead);
 });
 
-// Create Lead (Public Intake Form)
-router.post('/', (req, res) => {
+// Create Lead (Public Intake Form) — validation but no auth (public form)
+router.post('/', validate('leadCreate'), (req, res) => {
   try {
-    const newLead = workflowEngine.createLead(req.body);
+    const newLead = workflowEngine.createLead(req.validated);
     res.status(201).json({
       success: true,
       message: "لید با موفقیت ثبت شد و در صف ارزیابی اولیه قرار گرفت.",
@@ -30,8 +32,8 @@ router.post('/', (req, res) => {
   }
 });
 
-// Convert Lead to 15-Phase Project
-router.post('/:id/convert', (req, res) => {
+// Convert Lead to 15-Phase Project (auth required)
+router.post('/:id/convert', requireAuth, requireRole('PM', 'Admin', 'SuperAdmin'), (req, res) => {
   try {
     const project = workflowEngine.convertLeadToProject(req.params.id, req.body);
     res.json({

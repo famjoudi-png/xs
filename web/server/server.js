@@ -2,13 +2,39 @@ const fs = require('fs');
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+const helmet = require('helmet');
+const compression = require('compression');
+const morgan = require('morgan');
+const rateLimit = require('express-rate-limit');
+const { createServer } = require('http');
+const { Server } = require('socket.io');
 const db = require('./db');
+const config = require('./config');
 
 const app = express();
+const httpServer = createServer(app);
 const PORT = process.env.PORT || 3000;
 
-// Middleware
-app.use(cors());
+// Security Middleware
+app.use(helmet(config.security.helmet));
+app.use(compression());
+app.use(morgan('combined'));
+app.use(cors({ origin: config.security.corsOrigins, credentials: true }));
+
+// Rate limiting
+const limiter = rateLimit({
+  windowMs: config.security.rateLimitWindowMs,
+  max: config.security.rateLimitMaxRequests,
+  message: { error: 'بیشتر از حد مجاز درخواست ارسال کردید. لطفاً بعداً تلاش کنید.' },
+  standardHeaders: true,
+  legacyHeaders: false
+});
+app.use(limiter);
+
+// /api/v1/* → xos_services (FastAPI). MUST mount before express.json() so
+// request bodies stream through to the upstream unparsed.
+app.use('/api/v1', require('./middleware/xosProxy').xosProxy);
+
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
@@ -33,6 +59,7 @@ if (hasFrontendOut) {
 app.use(express.static(publicPath));
 
 // API Routes
+app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api', require('./routes/apiRoutes'));
 app.use('/api/leads', require('./routes/leadsRoutes'));
 app.use('/api/projects', require('./routes/projectsRoutes'));
@@ -43,8 +70,69 @@ app.use('/api/agents', require('./routes/agentRoutes'));
 app.use('/api/erp', require('./routes/erpRoutes'));
 app.use('/api/ai', require('./routes/aiRoutes'));
 app.use('/api/kpi', require('./routes/kpiRoutes'));
+app.use('/api/os', require('./routes/osRoutes'));
 
-// App Views Routes (Native X OS / CMS / ERP) — X OS is the flagship resident desktop
+// Socket.io — Real-time Engine
+const io = new Server(httpServer, {
+  cors: { origin: config.websocket.corsOrigins, methods: ['GET', 'POST'], credentials: true },
+  pingInterval: config.websocket.pingInterval,
+  pingTimeout: config.websocket.pingTimeout,
+  maxHttpBufferSize: config.websocket.maxPayload
+});
+
+// Attach io to app for route access
+app.set('io', io);
+
+io.on('connection', (socket) => {
+  const token = socket.handshake.auth.token || socket.handshake.query.token;
+  if (token) {
+    const jwt = require('jsonwebtoken');
+    try {
+      const decoded = jwt.verify(token, config.security.jwtSecret);
+      socket.user = decoded;
+      socket.join(`user:${decoded.sub}`);
+      socket.join(`role:${decoded.role}`);
+      console.log(`[Socket.io] User connected: ${decoded.username} (${decoded.role})`);
+    } catch (e) {
+      console.warn('[Socket.io] Invalid token, anonymous connection');
+    }
+  }
+
+  // Join project room
+  socket.on('join:project', (projectId) => {
+    socket.join(`project:${projectId}`);
+  });
+
+  // Leave project room
+  socket.on('leave:project', (projectId) => {
+    socket.leave(`project:${projectId}`);
+  });
+
+  // Agent execution streaming
+  socket.on('agent:subscribe', (agentId) => {
+    socket.join(`agent:${agentId}`);
+  });
+
+  socket.on('disconnect', () => {
+    if (socket.user) console.log(`[Socket.io] User disconnected: ${socket.user.username}`);
+  });
+});
+
+// Helper to emit to project room
+function emitToProject(projectId, event, data) {
+  io.to(`project:${projectId}`).emit(event, data);
+}
+function emitToRole(role, event, data) {
+  io.to(`role:${role}`).emit(event, data);
+}
+function emitToAll(event, data) {
+  io.emit(event, data);
+}
+
+// Make emitters available globally
+global.emitToProject = emitToProject;
+global.emitToRole = emitToRole;
+global.emitToAll = emitToAll;
 // Additive portal chrome: a small floating badge (no layout interference)
 // linking back to the main site and the resident AI assistant.
 function portalBadge(title) {
@@ -108,7 +196,7 @@ app.use((err, req, res, next) => {
 });
 
 if (require.main === module) {
-  app.listen(PORT, () => {
+  httpServer.listen(PORT, () => {
     console.log(`=======================================================`);
     console.log(`🚀 Studio X Universal Web Platform is running!`);
     console.log(`📍 Web Portal (Next.js): http://localhost:${PORT}/`);
@@ -117,6 +205,8 @@ if (require.main === module) {
     console.log(`📝 Headless CMS:         http://localhost:${PORT}/cms`);
     console.log(`📊 Enterprise ERP:       http://localhost:${PORT}/erp`);
     console.log(`🔌 API Gateway:          http://localhost:${PORT}/api/health`);
+    console.log(`🔐 Auth:                 http://localhost:${PORT}/api/auth/login`);
+    console.log(`⚡ Socket.io:            ws://localhost:${PORT}`);
     console.log(`=======================================================`);
   });
 }

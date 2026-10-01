@@ -1,3 +1,23 @@
+# X OS FastAPI services (mirrors the Node architecture contracts)
+#
+# Installs here fall into three tiers:
+#   requirements-api.txt         — lean core (what CI + Docker install)
+#   requirements-cognitive.txt   — heavy optional extras for cognitive_router.py
+#   requirements.txt (this file) — everything below: full dev install
+#
+# The two includes below let `pip install -r requirements.txt` pull the lean
+# core and the cognitive extras in one shot; install them individually if you
+# want a smaller environment.
+-r requirements-api.txt
+-r requirements-cognitive.txt
+#
+# --- Below: legacy / full-stack additions (LangChain + Chroma + tooling) ---
+asyncpg>=0.30,<1
+pgvector>=0.3.0,<1
+redis>=5.2,<6
+celery>=5.4,<6
+
+# Existing AI / retrieval stack in this repo
 langgraph>=1.0
 langchain-core>=1.0
 langchain-openai

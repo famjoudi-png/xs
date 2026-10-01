@@ -1,0 +1,18 @@
+# X OS — heavy optional dependencies for the Cognitive Engine (cognitive_router.py).
+#
+#   pip install -r requirements-api.txt -r requirements-cognitive.txt
+#
+# NOT required to boot or test the core API: xos_services/main.py imports
+# cognitive_router inside a try/except ImportError and reports
+# {"cognitive_router": "disabled"} on /health when these are missing.
+# CI and the Docker image intentionally do NOT install this file.
+numpy>=1.26,<3
+chonkie>=0.1
+crawl4ai>=0.5
+qdrant-client>=1.12
+instructor>=1.7
+openai>=1.60
+langfuse>=2.60
+datasets>=3.0
+ragas>=0.2
+dspy>=2.6

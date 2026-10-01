@@ -16,8 +16,23 @@ import type { MemoryStore, MemoryStoreOptions } from './memoryStore';
 import type { Memory, MemorySearchOptions, MemoryType, MemoryScope, MemoryWritePolicy } from './types';
 import { DEFAULT_MEMORY_POLICY } from './types';
 
+/**
+ * Dedicated on-disk location for AI memory.
+ *
+ * IMPORTANT — must NOT point at `web/data/store.json`. That file is the Express
+ * platform's LIVE JSON database (users/password hashes, leads, projects,
+ * invoices, settings). Sharing it caused two real defects:
+ *   1. every test run appended AI memories into the production platform DB
+ *      (which made phase14 T1 / phase16 assertions fail: count() !== 1);
+ *   2. saveToDisk() rewrote the entire platform DB, risking data loss.
+ * Override with AI_MEMORY_STORE_PATH when a custom location is needed.
+ * See PROJECT_DEVELOPMENT_REPORT.md §5 (P0-1).
+ */
 function getStoreFilePath(): string {
-  return path.resolve(process.cwd(), '../web/data/store.json');
+  return (
+    process.env.AI_MEMORY_STORE_PATH ??
+    path.resolve(process.cwd(), '.ai-memory/memories.json')
+  );
 }
 
 export interface PersistentMemory extends Memory {
@@ -132,6 +147,7 @@ export class InMemoryMemoryStore implements MemoryStore {
         } catch {}
       }
       store.memories = [...this.memories.values()];
+      fs.mkdirSync(path.dirname(filePath), { recursive: true });
       fs.writeFileSync(filePath, JSON.stringify(store, null, 2), 'utf8');
     } catch (err) {
       console.warn('[PersistentMemoryStore] Save warning:', err);

@@ -1,0 +1,90 @@
+# X Studio — Node CI (the gap identified in PROJECT_DEVELOPMENT_REPORT.md §3-3 / P1-5)
+#
+# Before this file the repository only had CI for the Python service
+# (.github/workflows/xos-deploy.yml) and the Android app. None of the three
+# Node projects were ever built or tested automatically.
+#
+# Jobs
+#   web-tests        — Express platform suite (web/tests/api.test.js)
+#   backend-tests    — Firestore backend suite (vitest)
+#   ai-studio-web    — deterministic test gate + production build
+#
+# Local parity
+#   (cd web           && npm ci && node tests/api.test.js)
+#   (cd backend       && npm ci && npx vitest run)
+#   (cd ai-studio-web && npm ci && npm test && npm run build)
+#
+# NOTE: ai-studio-web's LLM/network suites (tests/orchestrator.test.ts,
+# tests/routes.test.ts) are intentionally NOT part of CI: they need a live
+# Ollama server and public internet access. Run them locally with
+# `npm run test:integration` (or `npm run test:all`).
+name: ci-node
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-node-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web-tests:
+    name: web (Express platform)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install dependencies
+        run: npm ci
+      - name: API suite
+        run: node tests/api.test.js
+
+  backend-tests:
+    name: backend (Firestore)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install dependencies
+        run: npm ci
+      - name: Type-check
+        run: npm run lint
+      - name: Unit + integration tests
+        run: npx vitest run
+
+  ai-studio-web:
+    name: ai-studio-web (Next.js)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: ai-studio-web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: ai-studio-web/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Deterministic test gate
+        run: npm test
+      - name: Production build
+        run: npm run build

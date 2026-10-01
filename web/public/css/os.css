@@ -434,3 +434,40 @@
   font-family: var(--font-latin);
   margin: 8px 0;
 }
+
+/* ═══════════════ X OS 5-Layer Architecture Dashboard ═══════════════ */
+.xos-arch-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.xos-arch-tab { background: rgba(255,255,255,0.04); color: var(--text-secondary); border: 1px solid var(--border-subtle); padding: 7px 14px; border-radius: var(--radius-full); font-size: 12px; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+.xos-arch-tab:hover { color: var(--text-primary); border-color: var(--accent-orange); }
+.xos-arch-tab.active { background: rgba(255,107,0,0.15); color: var(--accent-orange); border-color: var(--accent-orange); font-weight: 700; }
+.xos-arch-content { max-height: 480px; overflow-y: auto; padding-left: 4px; }
+.xos-legend-chip { font-size: 10px; padding: 4px 10px; border: 1px solid; border-radius: 9999px; }
+.xos-phase-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.xos-phase-card { background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: 8px; padding: 12px; }
+.xos-phase-head { display: flex; gap: 10px; align-items: center; }
+.xos-phase-num { width: 30px; height: 30px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: linear-gradient(135deg, #FF6B00, #C2410C); color: #fff; font-weight: 900; font-size: 13px; font-family: var(--font-latin); }
+.xos-mini-chip { font-size: 9px; padding: 2px 8px; border-radius: 9999px; border: 1px solid var(--border-subtle); color: var(--text-secondary); background: rgba(255,255,255,0.03); }
+.xos-automation-row { display: grid; grid-template-columns: 84px 1fr; gap: 8px; font-size: 10.5px; line-height: 1.7; padding: 6px 8px; border-radius: 6px; margin-top: 6px; color: var(--text-secondary); }
+.xos-automation-system { background: rgba(20,184,166,0.08); }
+.xos-automation-ai { background: rgba(255,107,0,0.07); }
+.xos-automation-human { background: rgba(45,212,191,0.07); }
+.xos-automation-label { font-weight: 800; font-size: 9.5px; }
+.xos-agent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; }
+.xos-agent-card { background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: 8px; padding: 14px; }
+.xos-code-chip { display: inline-block; font-family: var(--font-mono); font-size: 9.5px; padding: 2px 8px; border-radius: 6px; background: rgba(0,0,0,0.35); color: var(--accent-cyan); border: 1px solid var(--border-subtle); }
+.xos-anatomy { margin-top: 10px; font-size: 10.5px; color: var(--text-secondary); line-height: 1.9; border-right: 2px solid var(--accent-orange); padding-right: 10px; }
+.xos-agent-output { display: none; margin-top: 10px; background: rgba(0,0,0,0.35); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 10px; font-size: 10.5px; line-height: 1.9; color: var(--text-primary); white-space: pre-wrap; max-height: 260px; overflow-y: auto; }
+.xos-formula-banner { background: rgba(255,107,0,0.08); border: 1px solid rgba(255,107,0,0.3); color: var(--accent-orange); padding: 10px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+.xos-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 800px) { .xos-two-col { grid-template-columns: 1fr; } }
+.xos-qa-calc { background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.xos-qa-input label { font-size: 11px; color: var(--text-secondary); display: block; margin-bottom: 4px; }
+.xos-qa-input input, .xos-qa-input select { width: 100%; background: rgba(0,0,0,0.3); border: 1px solid var(--border-subtle); border-radius: 6px; color: var(--text-primary); padding: 7px 10px; font-size: 12px; font-family: inherit; box-sizing: border-box; }
+.xos-qa-result { font-size: 12px; color: var(--text-primary); background: rgba(0,0,0,0.3); border-radius: 6px; padding: 10px; line-height: 1.9; }
+.xos-band-row { display: flex; align-items: center; gap: 10px; background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: 6px; padding: 8px 12px; font-size: 11.5px; margin-bottom: 6px; color: var(--text-primary); flex-wrap: wrap; }
+.xos-band-reject { border-color: rgba(239,68,68,0.4); }
+.xos-band-range { font-family: var(--font-latin); font-weight: 800; color: var(--accent-emerald); min-width: 70px; }
+.xos-gate-row { display: flex; gap: 10px; align-items: center; background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: 8px; padding: 10px 12px; margin-bottom: 6px; }
+.xos-gate-num { width: 28px; height: 28px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 9999px; background: rgba(45,212,191,0.15); color: #2DD4BF; font-weight: 800; font-size: 12px; font-family: var(--font-latin); border: 1px solid rgba(45,212,191,0.4); }
+.xos-meta-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.xos-meta-card { background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: 8px; padding: 12px; }

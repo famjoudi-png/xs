@@ -1,0 +1,22 @@
+# X OS FastAPI services — lean core install (API + test suite only).
+#   pip install -r requirements-api.txt
+#
+# This is what CI and the Docker image install. It is sufficient for:
+#   - booting xos_services.main:app (all 8 routers; cognitive router auto-skips)
+#   - running pytest tests/ and tests/smoke_test.py
+# The full historical dependency set stays in requirements.txt.
+# Heavy optional cognitive deps live in requirements-cognitive.txt.
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+pydantic>=2.11,<3
+pydantic-settings>=2.7,<3
+httpx>=0.27,<1
+
+# Optional PostgreSQL persistence (xos_services/database.py, xos_services/migrate.py).
+# create_all() works with SQLite out of the box; psycopg2 only needed for postgres:// DSNs.
+sqlalchemy>=2.0,<3
+psycopg2-binary>=2.9,<3
+
+# Test suite
+pytest>=8.3,<9
+pytest-asyncio>=0.25,<1
