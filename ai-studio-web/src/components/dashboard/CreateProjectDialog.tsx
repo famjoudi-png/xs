@@ -6,8 +6,8 @@
  * refreshes its list. Fully bilingual (FA/EN) via useT().
  */
 import { useEffect, useState } from 'react';
-import { createProject } from '@/lib/apiBridge';
 import { useT } from '@/lib/i18n';
+import { apiClient } from '@/lib/apiClient';
 
 interface CreateProjectDialogProps {
   open: boolean;
@@ -42,7 +42,7 @@ export default function CreateProjectDialog({ open, onClose }: CreateProjectDial
     setBusy(true);
     setError(null);
     try {
-      await createProject({
+      await apiClient.createProject({
         name: trimmed,
         title: trimmed,
         description: hub ? `Hub: ${hub}` : t('proj.created_from_dash'),

@@ -67,9 +67,8 @@ export function AiAssistantWidget() {
     setInput('');
     setBusy(true);
     try {
-      const res = await fetch('/api/ai/', {
+      const { data } = await apiClient.request('/ai/', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ messages: [...history, { role: 'user', content: text }] }),
       });
       const data = await res.json();

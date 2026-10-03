@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useT } from '@/lib/i18n';
+import { apiClient } from '@/lib/apiClient';
 
 interface RagHit { title: string; section: string; source: string; score: number; content: string }
 interface Doc { id: string; filename: string; title: string; category: string; wordCount: number; readingTimeMin: number; sizeBytes: number }
@@ -16,10 +17,13 @@ export default function KnowledgePage() {
   const [docs, setDocs] = useState<Doc[]>([]);
 
   useEffect(() => {
-    fetch('/api/knowledge/documents')
-      .then((r) => r.json())
-      .then((d) => setDocs(Array.isArray(d) ? d : []))
-      .catch(() => setDocs([]));
+    apiClient.getGovernanceDocuments()
+      .then(({ data }) => {
+        setDocs(Array.isArray(data) ? data : []);
+      })
+      .catch(() => {
+        setDocs([]);
+      });
   }, []);
 
   async function search() {
@@ -27,14 +31,14 @@ export default function KnowledgePage() {
     if (!query || busy) return;
     setBusy(true);
     try {
-      const res = await fetch('/api/ai/knowledge', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query, topK: 6 }),
-      });
-      const data = await res.json();
+      const { data } = await apiClient.searchKnowledge(query, 6);
       setHits(Array.isArray(data?.results) ? data.results : []);
-      if (data?.stats) setStats(data.stats);
+      if (data?.stats) {
+        setStats({
+          documents: data.stats.documents,
+          chunks: data.stats.chunks,
+        });
+      }
       setSearched(true);
     } catch {
       setHits([]);
@@ -43,7 +47,6 @@ export default function KnowledgePage() {
       setBusy(false);
     }
   }
-
   return (
     <div className="mx-auto max-w-6xl py-8">
       <header className="mb-8 text-center">

@@ -91,11 +91,8 @@ export function ChatScreen() {
         .filter((m) => typeof m.content === 'string' && m.content.trim().length > 0)
         .map((m) => ({ role: m.role, content: m.content }));
 
-      const response = await fetch('/api/ai/', {
+      const response = await apiClient.request('/ai/', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
         body: JSON.stringify({
           messages: history,
         }),

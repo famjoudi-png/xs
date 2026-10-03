@@ -13,6 +13,7 @@ import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Search, Plus, Trash2, Download, RefreshCw, FolderKanban, GitBranch } from 'lucide-react';
 import { useT } from '@/lib/i18n';
+import { apiClient } from '@/lib/apiClient';
 
 interface BackendProject {
   id: string;
@@ -47,7 +48,7 @@ export function ProjectsDashboard() {
     setLoading(true);
     setError(null);
     try {
-      const data = await (await fetch('/api/projects')).json();
+      const { data } = await apiClient.getProjects();
       setProjects(Array.isArray(data) ? data : []);
     } catch {
       setError(tRef.current('proj.load_error'));
@@ -72,9 +73,8 @@ export function ProjectsDashboard() {
     if (!window.confirm(t('proj.delete_confirm', 'Delete?').replace('{title}', p.title))) return;
     setDeleting(p.id);
     try {
-      const res = await fetch(`/api/projects/${p.id}`, { method: 'DELETE' });
-      if (res.ok) setProjects((prev) => prev.filter((x) => x.id !== p.id));
-      else setError(t('proj.delete_error'));
+      const { data } = await apiClient.deleteProject(p.id);
+      setProjects((prev) => prev.filter((x) => x.id !== p.id));
     } catch {
       setError(t('proj.delete_error'));
     } finally {

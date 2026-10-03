@@ -19,6 +19,7 @@ import { buildMemoryContextBlock } from '../memory/memoryManager';
 import { selectToolCalls } from '../tools/toolSelector';
 import { executeToolSafe } from '../tools/toolRegistry';
 import type { ToolResult } from '../tools/types';
+import { apiClient } from '../apiClient';
 
 const X_STUDIO_SYSTEM_PROMPT = [
   'You are X Studio AI.',
