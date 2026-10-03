@@ -29,7 +29,6 @@ export default function CrmPage() {
       console.error('Failed to create lead:', err);
     }
   };
-};
 
   return (
     <div className="mx-auto max-w-6xl py-8">
