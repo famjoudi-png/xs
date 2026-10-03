@@ -82,12 +82,26 @@ export function sanitizeAuditMetadata(
 let memoryLogs: AuditEvent[] = [];
 
 function getStoreFilePath(): string {
-  // Store.json path relative to project
-  return path.resolve(process.cwd(), '../web/data/store.json');
+  /**
+   * Dedicated on-disk location for the AI audit trail.
+   *
+   * IMPORTANT — this must NOT be `web/data/store.json`. That file is the Express
+   * platform's LIVE JSON database (leads, projects, invoices, settings) and this
+   * function performs a **read-modify-write of the whole file**, so every audit
+   * event raised inside the Next.js app (including by its own test suites) used
+   * to rewrite the platform database and leave the repository dirty.
+   *
+   * Override with AI_AUDIT_STORE_PATH when a custom location is needed.
+   * See PROJECT_DEVELOPMENT_REPORT.md §5 (P0-1 class defect, fixed in R1).
+   */
+  return (
+    process.env.AI_AUDIT_STORE_PATH ??
+    path.resolve(process.cwd(), '.ai-memory/audit.json')
+  );
 }
 
 /**
- * Persists an AuditEvent to store.json and memory.
+ * Persists an AuditEvent to the AI audit store and memory.
  */
 export async function logAuditEvent(params: {
   userId: string;
@@ -113,24 +127,25 @@ export async function logAuditEvent(params: {
   memoryLogs.unshift(event);
   if (memoryLogs.length > 200) memoryLogs.pop();
 
-  // Persist to store.json if available
+  // Persist to the AI audit store (never the platform database).
   try {
     const filePath = getStoreFilePath();
+    fs.mkdirSync(path.dirname(filePath), { recursive: true });
+    let store: { audit_logs?: unknown[] } = {};
     if (fs.existsSync(filePath)) {
-      const raw = fs.readFileSync(filePath, 'utf8');
-      const store = JSON.parse(raw);
-      if (!Array.isArray(store.audit_logs)) store.audit_logs = [];
-      store.audit_logs.unshift({
-        id: event.id,
-        timestamp: event.timestamp,
-        action: event.action,
-        actor: event.userId,
-        details: `${event.resource}: ${event.details} [${event.result}]`,
-        metadata: event.metadata,
-      });
-      if (store.audit_logs.length > 200) store.audit_logs.length = 200;
-      fs.writeFileSync(filePath, JSON.stringify(store, null, 2), 'utf8');
+      store = JSON.parse(fs.readFileSync(filePath, 'utf8')) as { audit_logs?: unknown[] };
     }
+    if (!Array.isArray(store.audit_logs)) store.audit_logs = [];
+    store.audit_logs.unshift({
+      id: event.id,
+      timestamp: event.timestamp,
+      action: event.action,
+      actor: event.userId,
+      details: `${event.resource}: ${event.details} [${event.result}]`,
+      metadata: event.metadata,
+    });
+    if (store.audit_logs.length > 200) store.audit_logs.length = 200;
+    fs.writeFileSync(filePath, JSON.stringify(store, null, 2), 'utf8');
   } catch (err) {
     // Non-blocking file error fallback
     console.warn('[AuditService] File persistence warning:', err);

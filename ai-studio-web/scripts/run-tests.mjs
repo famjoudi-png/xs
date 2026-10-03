@@ -116,6 +116,9 @@ console.log(`Suites : ${suites.length}${includeExtras ? ' (including extras)' : 
 
 // Hermetic AI memory: every suite gets its own empty temp file, so persisted
 // memories from one run/suite can never leak into the next one.
+// The AI audit trail is isolated the same way — before R1 it rewrote
+// `web/data/store.json` (the Express platform's live database) on every audit
+// event several suites emit. See PROJECT_DEVELOPMENT_REPORT.md §5 (R1-2).
 const memRoot = mkdtempSync(join(tmpdir(), 'xstudio-ai-tests-'));
 console.log(`AI memory isolation: ${memRoot}`);
 
@@ -136,11 +139,12 @@ try {
   for (const suite of suites) {
     const started = Date.now();
     const memFile = join(memRoot, `${suite.replace(/[\\/.]/g, '_')}.json`);
+    const auditFile = join(memRoot, `${suite.replace(/[\\/.]/g, '_')}.audit.json`);
     const run = spawnSync(process.execPath, ['--import', 'tsx', suite], {
       cwd: APP_ROOT,
       encoding: 'utf8',
       shell: false,
-      env: { ...env, AI_MEMORY_STORE_PATH: memFile },
+      env: { ...env, AI_MEMORY_STORE_PATH: memFile, AI_AUDIT_STORE_PATH: auditFile },
     });
     const ms = Date.now() - started;
     const output = `${run.stdout ?? ''}\n${run.stderr ?? ''}`;

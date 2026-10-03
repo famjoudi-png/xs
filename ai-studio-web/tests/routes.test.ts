@@ -2,7 +2,47 @@
 import { routeQuery } from '../src/lib/ai/queryRouter';
 import { retrieveXStudioKnowledge } from '../src/lib/rag/retriever';
 import { BingRssWebSearchProvider } from '../src/lib/ai/bingRssProvider';
-import { UnavailableWebSearchProvider, setWebSearchProvider, getWebSearchProvider, type WebSearchResult } from '../src/lib/ai/webSearch';
+import { ChainWebSearchProvider } from '../src/lib/ai/webSearchChain';
+import {
+  UnavailableWebSearchProvider,
+  setWebSearchProvider,
+  getWebSearchProvider,
+  type WebSearchProvider,
+  type WebSearchResponse,
+  type WebSearchResult,
+} from '../src/lib/ai/webSearch';
+
+/**
+ * Live web providers are subject to EXTERNAL conditions (network, CAPTCHA,
+ * rate limit, regional filtering). A blocked provider is a DEGRADED outcome —
+ * the chat layer must fall back to X Studio RAG — and must NOT be reported as a
+ * test failure. See PROJECT_DEVELOPMENT_REPORT.md §5 (P0-4 / R1-1).
+ */
+type WebOutcome = 'PASS' | 'DEGRADED' | 'WARN' | 'FAIL';
+
+function webOutcome(res: { available: boolean; results: WebSearchResult[]; degraded?: boolean }): WebOutcome {
+  if (res.available && res.results.length > 0) return 'PASS';
+  if (res.degraded === true) return 'DEGRADED';
+  if (res.available) return 'WARN'; // provider reachable but returned nothing usable
+  return 'FAIL';
+}
+
+/** Deterministic stand-in used to exercise the failover chain without network. */
+class MockWebSearchProvider implements WebSearchProvider {
+  readonly name: string;
+  calls = 0;
+  private readonly result: WebSearchResponse;
+
+  constructor(name: string, result: WebSearchResponse) {
+    this.name = name;
+    this.result = result;
+  }
+
+  async search(): Promise<WebSearchResponse> {
+    this.calls++;
+    return this.result;
+  }
+}
 
 interface TestCase {
   query: string;
@@ -25,7 +65,7 @@ const cases: TestCase[] = [
 async function run() {
   console.log('\n=== Route Behaviour Tests ===\n');
   setWebSearchProvider(new BingRssWebSearchProvider());
-  let pass = 0; let fail = 0;
+  let pass = 0; let fail = 0; let degraded = 0;
 
   for (const c of cases) {
     console.log(`--- ${c.query} ---`);
@@ -64,35 +104,123 @@ async function run() {
     }
 
     if (decision.route === 'WEB_REQUIRED') {
-      const webHas = webResults.available && webResults.results.length > 0;
-      console.log(`  [${webHas ? 'PASS' : (webResults.available ? 'WARN' : 'FAIL')}] Web returned ${webResults.results.length} results via ${webResults.provider}`);
+      const outcome = webOutcome(webResults);
+      console.log(`  [${outcome}] Web returned ${webResults.results.length} results via ${webResults.provider}`);
       if (webResults.results.length > 0) {
         webResults.results.slice(0, 3).forEach((r, i) => console.log(`    [${i+1}] "${r.title.slice(0, 60)}" URL: ${r.url.slice(0, 80)}`));
       }
       if (webResults.note && !webResults.available) console.log(`    note: ${webResults.note}`);
-      if (webHas) pass++; else if (webResults.available) pass++; else fail++;
+      if (outcome === 'FAIL') fail++; else pass++;
+      if (outcome === 'DEGRADED') degraded++;
     }
 
     if (decision.route === 'HYBRID') {
       const ragHas = ragResults.length > 0;
-      const webHas = webResults.available && webResults.results.length > 0;
+      const outcome = webOutcome(webResults);
       console.log(`  [${ragHas ? 'PASS' : 'FAIL'}] RAG: ${ragResults.length} chunks`);
-      console.log(`  [${webHas ? 'PASS' : (webResults.available ? 'WARN' : 'FAIL')}] Web: ${webResults.results.length} via ${webResults.provider}`);
+      console.log(`  [${outcome}] Web: ${webResults.results.length} via ${webResults.provider}`);
+      if (outcome === 'DEGRADED') console.log(`    note: ${webResults.note ?? 'external condition'}`);
       if (ragHas) pass++; else fail++;
-      if (webHas || webResults.available) pass++; else fail++;
+      if (outcome === 'FAIL') fail++; else pass++;
+      if (outcome === 'DEGRADED') degraded++;
     }
     console.log('');
   }
 
-  // Web failure resilience
+  // ─── Web failure resilience ────────────────────────────────────────────────
   console.log('--- Web Failure Resilience ---');
   setWebSearchProvider(new UnavailableWebSearchProvider());
   const r = await getWebSearchProvider().search('anything');
   const unavailOk = !r.available && r.results.length === 0;
   console.log(`  [${unavailOk ? 'PASS' : 'FAIL'}] Unavailable provider returns empty gracefully`);
   if (unavailOk) pass++; else fail++;
+  const unavailDegradedOk = r.degraded === true && r.failureKind === 'no-provider';
+  console.log(`  [${unavailDegradedOk ? 'PASS' : 'FAIL'}] Unavailable provider classifies itself as degraded/no-provider`);
+  if (unavailDegradedOk) pass++; else fail++;
 
-  console.log(`\nFinal: Passed=${pass} | Failed=${fail}`);
+  // ─── Failover chain (deterministic — no network) ─────────────────────────
+  console.log('\n--- Web Provider Failover Chain ---');
+  const blocked: WebSearchResponse = {
+    available: false,
+    provider: 'mock-blocked',
+    results: [],
+    note: 'CAPTCHA / empty feed',
+    degraded: true,
+    failureKind: 'external-blocked',
+  };
+  const live: WebSearchResponse = {
+    available: true,
+    provider: 'mock-live',
+    results: [{ id: 'web-0', url: 'https://example.com/a', title: 'Example result', snippet: 'ok' }],
+    degraded: false,
+    failureKind: 'none',
+  };
+
+  // (1) First provider blocked → the next one answers.
+  const chainA = new ChainWebSearchProvider([
+    new MockWebSearchProvider('mock-blocked', blocked),
+    new MockWebSearchProvider('mock-live', live),
+  ]);
+  const rA = await chainA.search('any query', 3);
+  const failoverOk =
+    rA.available && rA.results.length === 1 && rA.provider === 'mock-live' && rA.degraded === false;
+  console.log(`  [${failoverOk ? 'PASS' : 'FAIL'}] Chain falls over to the 2nd provider (winner=${rA.provider})`);
+  if (failoverOk) pass++; else fail++;
+
+  // (2) Every provider blocked → DEGRADED, never a hard failure.
+  const chainB = new ChainWebSearchProvider([
+    new MockWebSearchProvider('mock-blocked-1', blocked),
+    new MockWebSearchProvider('mock-blocked-2', blocked),
+  ]);
+  const rB = await chainB.search('any query', 3);
+  const allBlockedOk =
+    !rB.available && rB.degraded === true && rB.failureKind === 'external-blocked' && rB.results.length === 0;
+  console.log(`  [${allBlockedOk ? 'PASS' : 'FAIL'}] Chain reports DEGRADED when all providers are blocked`);
+  if (allBlockedOk) pass++; else fail++;
+
+  // (3) A provider that throws must not break the chain.
+  const thrower: WebSearchProvider = {
+    name: 'mock-throw',
+    search: async () => {
+      throw new Error('boom');
+    },
+  };
+  const chainC = new ChainWebSearchProvider([thrower, new MockWebSearchProvider('mock-live', live)]);
+  const rC = await chainC.search('any query', 3);
+  const throwOk = rC.available && rC.results.length === 1;
+  console.log(`  [${throwOk ? 'PASS' : 'FAIL'}] Chain survives a provider that throws (winner=${rC.provider})`);
+  if (throwOk) pass++; else fail++;
+
+  // (4) A caller bug (empty query) is NOT masked by a fallback provider.
+  const invalid: WebSearchResponse = {
+    available: false,
+    provider: 'mock-invalid',
+    results: [],
+    note: 'Empty query.',
+    degraded: false,
+    failureKind: 'invalid-request',
+  };
+  const downstream = new MockWebSearchProvider('mock-live', live);
+  const chainD = new ChainWebSearchProvider([new MockWebSearchProvider('mock-invalid', invalid), downstream]);
+  const rD = await chainD.search('any query', 3);
+  const invalidOk = !rD.available && rD.failureKind === 'invalid-request' && downstream.calls === 0;
+  console.log(`  [${invalidOk ? 'PASS' : 'FAIL'}] Chain stops on invalid-request instead of masking it with a fallback`);
+  if (invalidOk) pass++; else fail++;
+
+  // (5) The real default stack is a chain of free, key-less providers.
+  setWebSearchProvider(null);
+  const defaultProvider = getWebSearchProvider();
+  const defaultOk =
+    defaultProvider.name === 'web-chain' &&
+    (defaultProvider as ChainWebSearchProvider).members.includes('bing-rss') &&
+    (defaultProvider as ChainWebSearchProvider).members.includes('duckduckgo-lite');
+  console.log(`  [${defaultOk ? 'PASS' : 'FAIL'}] Default provider is web-chain(${defaultProvider.name === 'web-chain' ? (defaultProvider as ChainWebSearchProvider).members.join(' → ') : defaultProvider.name})`);
+  if (defaultOk) pass++; else fail++;
+
+  console.log(`\nFinal: Passed=${pass} | Degraded=${degraded} | Failed=${fail}`);
+  if (degraded > 0) {
+    console.log(`ℹ  ${degraded} live web lookup(s) were DEGRADED by an external condition — X Studio RAG still answered.`);
+  }
   if (fail > 0) process.exit(1);
   console.log('✅ All route behaviour tests passed.');
 }

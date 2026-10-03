@@ -770,11 +770,102 @@ npm run build
   3. نتیجهٔ نهایی: **۰ فایل گمشده، ۰ حذف**. (توجه: `Skill/NEW/qdrant-master/tests/e2e_tests/test_data/storage.tar.xz` یک شیء Git-LFS است که روی سرور ۴۰۴ می‌دهد و فقط به‌صورت pointer بازیابی شد — بی‌اثر بر پروژه.)
 - **وضعیت نهایی `git status`:** ۶۷ ورودی = ۳۰ فایل tracked تغییر‌یافته + ۳۷ فایل untracked (فایل‌های بازیابی‌شده/جدید).
 
-### ۱۲-۴) گام‌های بعدی (به ترتیب)
+### ۱۲-۴) پاکسازی بهداشت مخزن (P0-2) — ✅ انجام شد
 
-1. **کامیت پایهٔ فاز ۱۷:** `git add -A ; git commit -m "phase17: stabilize (P0-1/P0-3/P0-4/P1-5/P1-6)"` تا وضعیت مبهم مخزن بسته شود.
-2. **پاکسازی بهداشت مخزن (P0-2):** فایل‌های `*.log` ریشه که tracked هستند و `web/node_modules` (۲۶٬۵۴۰ فایل / ۵۴۵MB) با `git rm --cached` از ردیابی خارج شوند.
-3. **اجرای درگاه یکپارچگی:** `cd ai-studio-web; npm run test:integration` (با درگاه `hermes3:3b` به‌صورت پیش‌فرض، سریع‌تر روی GPU ۶GB).
-4. سپس **فاز ۱۸ (کلاینت واحد + Auth)** و **فاز ۲۰ (تصمیم Persistence)** طبق §۶.
+| دسته | فایل tracked (قبل) | اقدام |
+|---|---|---|
+| `web/node_modules` | ۲۶٬۵۴۰ | `git rm -r --cached` |
+| `backend/node_modules` | ۹٬۴۶۷ | `git rm -r --cached` |
+| `.venv` | ۸۹۲ | `git rm -r --cached` |
+| `backend/dist` | ۱۳۶ | `git rm -r --cached` |
+| `remix-x-studio/.gradle` | ۱۴ | `git rm -r --cached` |
+| `chroma_data` + `web/chroma_data` | ۶ | `git rm -r --cached` |
+| `*.pyc` | ۴۰۴ | `git rm --cached` |
+| `*.log` | ۲۳ | `git rm --cached` |
+
+- **نتیجه:** فایل‌های tracked از **۵۱٬۴۱۳ → ۱۴٬۳۳۵** کاهش یافت (حذف ۳۷٬۰۷۸ فایل زائد).
+- **کامیت:** `a8102d35 chore(repo): stop tracking dependencies & build artifacts (P0-2)`.
+- فایل‌ها روی دیسک دست‌نخورده ماندند (فقط از index حذف شدند)؛ تست‌ها پس از پاکسازی هنوز سبز هستند (۱۵ Python + ۷۰ Express).
+- `.gitignore` تکمیل شد: افزودن `dist/` و `chroma_data/`.
+- **نکته:** حجم پوشهٔ `.git` (≈۳۲۵MB) کاهش نیافت چون تاریخچهٔ قدیمی هنوز node_modules را در خود دارد؛ برای کوچک‌سازی واقعی باید `git filter-repo` اجرا شود (اختیاری/پرخطر).
+- **باقی‌ماندهٔ اختیاری:** `Skill/NEW` با ۱۲٬۷۳۶ فایل (مخازن مرجع third-party) همچنان tracked است — در صورت تمایل: `git rm -r --cached Skill/NEW`.
+
+### ۱۲-۵) گام‌های بعدی (به ترتیب)
+
+1. **اجرای درگاه یکپارچگی:** `cd ai-studio-web; npm run test:integration` (با درگاه `hermes3:3b` به‌صورت پیش‌فرض، سریع‌تر روی GPU ۶GB).
+2. سپس **فاز ۱۸ (کلاینت واحد + Auth)** و **فاز ۲۰ (تصمیم Persistence)** طبق §۶.
+3. اختیاری: کوچک‌سازی تاریخچهٔ git با `git filter-repo --path web/node_modules --path backend/node_modules --invert-paths`.
+
+---
+
+## ۱۳) بستن کامل R1 (فاز ۱۷) — دو کانال نشتِ باقی‌مانده و hermetic شدن کامل
+
+> **تاریخ:** ۲۰۲۶-۱۰-۰۲ • **دامنه:** R1-1 (`routes.test.ts`) · R1-2 (ایزوله‌سازی دیتابیس) · R1-3 (پاک‌سازی مخزن و کامیت)
+
+### ۱۳-۱) 🔴 یافتهٔ جدید ۱ — `auditService` همان باگ P0-1 را در ماژول دیگری تکرار می‌کرد
+
+پس از رفع P0-1، فایل `web/data/store.json` **هنوز** پس از هر اجرای تست آلوده می‌شد. علت ریشه‌ای:
+
+| مورد | شاهد (CONFIRMED) |
+|---|---|
+| **فایل** | `ai-studio-web/src/lib/audit/auditService.ts` خط ۸۶ (پیش از اصلاح) |
+| **کد** | `return path.resolve(process.cwd(), '../web/data/store.json');` |
+| **نوع باگ** | نه فقط نوشتن، بلکه **read-modify-write کل دیتابیس زندهٔ پلتفرم** (شامل `users` با هش bcrypt) → پرخطرتر از P0-1 |
+| **اثبات** | دو رکورد audit با timestamp `2026-10-02T01:26:59` و actor `usr-admin` (`Memory: [SUCCESS]` و `Settings: [SUCCESS]`) که دقیقاً از `tests/phase14/memoryPersistence.test.ts:107` و `tests/phase13/governance.test.ts:50` می‌آیند |
+
+**اصلاح:** مسیر اختصاصی `AI_AUDIT_STORE_PATH ?? <app>/.ai-memory/audit.json` + `mkdirSync({recursive:true})` + استقلال از وجود فایل. همچنین `scripts/run-tests.mjs` برای هر سوئیت یک `AI_AUDIT_STORE_PATH` موقت می‌سازد (کنار `AI_MEMORY_STORE_PATH`).
+
+### ۱۳-۲) 🔴 یافتهٔ جدید ۲ — رگرسیون پنهان در حذف اعتبارنامه‌ها
+
+حذف کلید `users` از `save()` (بخشی از P2-1) در نگاه اول درست بود، **اما `POST /api/auth/register` را ناپایدار می‌کرد** (کاربر ثبت‌شده پس از ری‌استارت از بین می‌رفت)، چون `loadPersistedData()` هرگز `users` را بازنمی‌گرداند.
+
+**اصلاح بدون رگرسیون:** اعتبارنامه‌ها به فایل **جداگانه و gitignored** منتقل شدند:
+
+| مورد | مقدار |
+|---|---|
+| مسیر پیش‌فرض | `<dir(store.json)>/users.json` — یعنی در تست‌ها خودکار hermetic می‌شود |
+| بازنویسی | `DB_USERS_FILE_PATH` |
+| شکل فایل | `{ "users": [ … ] }` |
+| بارگذاری | `loadPersistedData()` → `this.data.users` (پس `ensureUsersSeeded()` دیگر دوباره seed نمی‌کند) |
+| `.gitignore` | `web/data/users.json` |
+
+نتیجه: `web/data/store.json` **صفر** هش رمز دارد (۲۷ خط حذف شد) و ثبت‌نام کاربران همچنان ماندگار است.
+
+### ۱۳-۳) R1-1 — تبدیل شکست شبکه به `DEGRADED` + provider دوم + زنجیرهٔ failover
+
+| فایل | تغییر |
+|---|---|
+| `src/lib/ai/webSearch.ts` | افزودن `degraded?: boolean` و `failureKind` (`none` / `external-blocked` / `invalid-request` / `no-provider`) + `buildDefaultWebSearchProvider()` |
+| `src/lib/ai/htmlSearchUtils.ts` | **جدید** — `sanitiseUrl` و `cleanSnippet` مشترک (حذف کد تکراری بین providerها) |
+| `src/lib/ai/duckDuckGoProvider.ts` | **جدید** — provider دوم رایگان و بدون کلید (`lite.duckduckgo.com`) با unwrap کردن ریدایرکت `uddg` |
+| `src/lib/ai/webSearchChain.ts` | **جدید** — `ChainWebSearchProvider`: اولین provider موفق برنده؛ اگر همه مسدود بودند `degraded: true`؛ provider خطاکننده زنجیره را قطع نمی‌کند؛ `invalid-request` بلافاصله برگردانده می‌شود |
+| `src/lib/ai/bingRssProvider.ts` | هر خطای خارجی → `degraded: true, failureKind: 'external-blocked'` |
+| `tests/routes.test.ts` | شمارش `PASS / DEGRADED / WARN / FAIL` + ۵ تست قطعی زنجیره با `MockWebSearchProvider` |
+| `tests/webSearch.test.ts` | هم‌خوان‌سازی assert نام provider پیش‌فرض با `web-chain` |
+
+**نتیجهٔ عینی:** `routes.test.ts` → `Passed=37 | Degraded=2 | Failed=0` با کد خروجی ۰ (پیش‌تر: `29 | 2`).
+
+### ۱۳-۴) R1-2 — hermetic شدن دیتابیس پلتفرم
+
+`web/server/db.js` حالا کلید **از قبل موجود** `config.database.filePath` (یعنی `DB_FILE_PATH`) را محترم می‌شمارد (پیش‌تر آن را کامل نادیده می‌گرفت). `web/tests/api.test.js` یک دایرکتوری موقت می‌سازد، `DB_FILE_PATH` را به آن می‌دهد و در پایان پاک می‌کند.
+
+**اثبات:** `git diff --stat web/data/store.json` پیش و پس از ۷۰ تست Express **و** ۱۲ سوئیت فرانت‌اند کاملاً یکسان ماند (`1 insertion, 27 deletions` — همان حذف عمدی `users`).
+
+### ۱۳-۵) R1-3 — وضعیت مخزن
+
+- `Skill/NEW/` (۵۳٬۲۰۷ فایل third-party روی دیسک) به `.gitignore` اضافه شد → از `git status` ناپدید شد.
+- `.env.txt` و `INTEGRATION_GUIDE.md` که کلید NVIDIA و Firebase را در خود داشتند **tracked** باقی مانده‌اند → **هنوز باز است (P2-1)** و نیازمند تصمیم: untrack + چرخش کلید.
+- ⚠️ **باقی‌ماندهٔ P2-1:** کلیدهای لو رفته در **تاریخچهٔ git** باقی‌اند؛ چرخش کلید و/یا `git filter-repo` لازم است.
+
+### ۱۳-۶) جدول تأیید نهایی (پس از R1)
+
+| سوئیت | دستور | نتیجه |
+|---|---|---|
+| پایتون | `.venv\Scripts\python.exe -m pytest tests/ -q` | ✅ ۱۵/۱۵ |
+| Express Web | `cd web; node tests/api.test.js` | ✅ ۷۰/۷۰ · **دیتابیس زنده دست‌نخورده** |
+| Firestore Backend | `cd backend; npx vitest run` | ✅ ۴۴/۴۴ |
+| AI Studio (تعیّنی) | `cd ai-studio-web; npm test` | ✅ ۱۲/۱۲ |
+| AI Studio (ادغام) | `npm run test:integration` | ✅ ۲/۲ (پیش‌تر ۱/۲) |
+
 
 

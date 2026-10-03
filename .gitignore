@@ -63,6 +63,11 @@ server_pid.txt
 # See PROJECT_DEVELOPMENT_REPORT.md §5 (P0-1).
 ai-studio-web/.ai-memory/
 
+# Third-party reference repositories (qdrant, etc.) are kept on disk for reading
+# but are NOT part of this project's tracked source.
+# See PROJECT_DEVELOPMENT_REPORT.md §12-4.
+Skill/NEW/
+
 # Local Netlify folder
 .netlify
 
@@ -70,4 +75,9 @@ ai-studio-web/.ai-memory/
 xos_migration.db
 ci.db
 *.db
+
+# Account records (bcrypt password hashes) — deliberately kept OUT of the tracked
+# platform database. Written by web/server/db.js next to store.json.
+# See PROJECT_DEVELOPMENT_REPORT.md §5 (P2-1).
+web/data/users.json
 

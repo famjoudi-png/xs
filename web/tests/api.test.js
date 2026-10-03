@@ -1,4 +1,18 @@
 const http = require('http');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+// ── Hermetic database ────────────────────────────────────────────────────────
+// This suite creates leads, converts them to projects and writes audit logs.
+// Without this override every run mutated `web/data/store.json` — the tracked,
+// LIVE platform database — leaving the repo permanently dirty
+// (`M web/data/store.json` with real test records inside).
+// `DB_FILE_PATH` is honoured by server/db.js; point it at a throwaway file.
+// See PROJECT_DEVELOPMENT_REPORT.md §5 (R1-2).
+const TMP_STORE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'xstudio-web-tests-'));
+process.env.DB_FILE_PATH = path.join(TMP_STORE_DIR, 'store.json');
+
 const app = require('../server/server');
 const db = require('../server/db');
 
@@ -63,6 +77,7 @@ function doRequest(method, path, body, headers, resolve, reject) {
 
 async function runTests() {
   console.log('🧪 Starting Studio X Universal Web Platform Automated Tests...\n');
+  console.log(`   store.json → ${db.storageFile}  (hermetic, not the tracked DB)\n`);
   let passed = 0;
   let failed = 0;
 
@@ -303,6 +318,8 @@ async function runTests() {
     failed++;
   } finally {
     server.close();
+    // Drop the throwaway store — nothing from this run may survive.
+    fs.rmSync(TMP_STORE_DIR, { recursive: true, force: true });
   }
 
   console.log(`\n========================================`);

@@ -2,6 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const { buildXosPackage, generateXosId } = require('./xosArchitecture');
+const config = require('./config');
 
 class XStudioDatabase {
   constructor() {
@@ -9,10 +10,39 @@ class XStudioDatabase {
     // aligned with ai-studio-web's documentLoader.resolveMdDirectory().
     this.mdDirectory = path.resolve(__dirname, '../../Scripts');
     this.dataDirectory = path.resolve(__dirname, '../data');
-    this.storageFile = path.join(this.dataDirectory, 'store.json');
+    // Store location is overridable so ephemeral runs (automated tests, CI,
+    // throwaway demos) can NEVER write into the tracked, live platform database
+    // at `web/data/store.json`.
+    //   DB_FILE_PATH=<path>   — relative paths resolve against `web/`;
+    //                           absolute paths win (see path.resolve).
+    // The default keeps resolving to exactly the same file as before.
+    // See PROJECT_DEVELOPMENT_REPORT.md §5 (R1-2).
+    const configuredPath = config.database && config.database.filePath;
+    this.storageFile = configuredPath
+      ? path.resolve(__dirname, '..', configuredPath)
+      : path.join(this.dataDirectory, 'store.json');
 
     if (!fs.existsSync(this.dataDirectory)) {
       fs.mkdirSync(this.dataDirectory, { recursive: true });
+    }
+    // When DB_FILE_PATH points somewhere new, the parent directory may not exist.
+    const storageDirectory = path.dirname(this.storageFile);
+    if (!fs.existsSync(storageDirectory)) {
+      fs.mkdirSync(storageDirectory, { recursive: true });
+    }
+
+    // Account records (bcrypt password hashes) are kept in a SEPARATE, gitignored
+    // file next to the store instead of inside the tracked platform database —
+    // credential material must never be committed. Persisting them here (rather
+    // than dropping them) keeps `POST /api/auth/register` durable across restarts.
+    // The path follows the store file, so hermetic test runs stay hermetic.
+    // See PROJECT_DEVELOPMENT_REPORT.md §5 (P2-1).
+    this.usersFile = process.env.DB_USERS_FILE_PATH
+      ? path.resolve(__dirname, '..', process.env.DB_USERS_FILE_PATH)
+      : path.join(storageDirectory, 'users.json');
+    const usersDirectory = path.dirname(this.usersFile);
+    if (!fs.existsSync(usersDirectory)) {
+      fs.mkdirSync(usersDirectory, { recursive: true });
     }
 
     this.data = {
@@ -40,7 +70,10 @@ class XStudioDatabase {
         brandPromise: "From Idea to Impact | از ایده تا اجرا",
         founder: "Peyman Joudi / پیمان جودی",
         copyright: "Copyright © 2026 Studio X. All rights reserved.",
-        defaultPasskey: "xstudio2026",
+        // Overridable so the shared org passkey is never baked into the
+        // committed JSON database. Same default value → no behaviour change.
+        // See PROJECT_DEVELOPMENT_REPORT.md §5 (P2-1).
+        defaultPasskey: process.env.XSTUDIO_DEFAULT_PASSKEY || "xstudio2026",
         currency: "IRR / USD",
         activeLanguage: "fa",
         siteModules: {
@@ -560,6 +593,18 @@ class XStudioDatabase {
 
   loadPersistedData() {
     try {
+      // Account records live in a separate, gitignored file (see constructor).
+      try {
+        if (fs.existsSync(this.usersFile)) {
+          const parsedUsers = JSON.parse(fs.readFileSync(this.usersFile, 'utf-8'));
+          if (Array.isArray(parsedUsers?.users) && parsedUsers.users.length > 0) {
+            this.data.users = parsedUsers.users;
+          }
+        }
+      } catch (usersErr) {
+        console.warn(`[XStudio DB] Could not load users file:`, usersErr.message);
+      }
+
       if (fs.existsSync(this.storageFile)) {
         const fileContent = fs.readFileSync(this.storageFile, 'utf-8');
         const parsed = JSON.parse(fileContent);
@@ -588,7 +633,13 @@ class XStudioDatabase {
     try {
       // Don't save full text of all 86 MD docs to keep store.json compact.
       // The X OS architecture package is canonical seed data — excluded from persistence.
-      const { xos, ...persistedData } = this.data;
+      // `users` carries bcrypt password hashes: they are written to the separate
+      // gitignored `users.json` below (never into this tracked DB file), so
+      // credential material cannot be committed.
+      // See PROJECT_DEVELOPMENT_REPORT.md §5 (P2-1).
+      const { xos, users, ...persistedData } = this.data;
+      void xos;
+      void users;
       const serializableData = {
         ...persistedData,
         documents: this.data.documents.map(d => ({
@@ -603,6 +654,16 @@ class XStudioDatabase {
         }))
       };
       fs.writeFileSync(this.storageFile, JSON.stringify(serializableData, null, 2), 'utf-8');
+
+      // Credentials are persisted to their own gitignored file, never to the
+      // tracked platform database. See the constructor and §5 (P2-1).
+      if (Array.isArray(this.data.users) && this.data.users.length > 0) {
+        fs.writeFileSync(
+          this.usersFile,
+          JSON.stringify({ users: this.data.users }, null, 2),
+          'utf-8'
+        );
+      }
     } catch (err) {
       console.error(`[XStudio DB] Error saving data store:`, err);
     }

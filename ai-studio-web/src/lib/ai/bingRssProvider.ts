@@ -19,38 +19,27 @@
  */
 
 import type { WebSearchProvider, WebSearchResponse } from './webSearch';
+import { cleanSnippet, sanitiseUrl } from './htmlSearchUtils';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
+// URL sanitisation and snippet cleaning live in ./htmlSearchUtils so every
+// provider behaves identically.
 
-/** Validate and normalise a URL coming from upstream search results. */
-function sanitiseUrl(raw: unknown): string | null {
-  if (typeof raw !== 'string') return null;
-  const trimmed = raw.trim();
-  if (!trimmed) return null;
-  try {
-    const u = new URL(trimmed);
-    if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
-    if (!u.hostname) return null;
-    return u.toString();
-  } catch {
-    return null;
-  }
-}
-
-/** Strip HTML/CDATA/entities from an RSS description → clean snippet. */
-function cleanSnippet(raw: unknown): string {
-  if (typeof raw !== 'string') return '';
-  return raw
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/\s+/g, ' ')
-    .trim();
+/**
+ * Failure classification for this provider: every error below is an EXTERNAL
+ * condition (network, HTTP status, CAPTCHA/empty feed) — the caller should treat
+ * it as DEGRADED and fall back to X Studio RAG, not as a defect.
+ * See PROJECT_DEVELOPMENT_REPORT.md §5 (R1-1).
+ */
+function externalBlocked(note: string): WebSearchResponse {
+  return {
+    available: false,
+    provider: 'bing-rss',
+    results: [],
+    note,
+    degraded: true,
+    failureKind: 'external-blocked',
+  };
 }
 
 /** Extract every `<item>...</item>` block (case-insensitive, multiline). */
@@ -91,7 +80,15 @@ export class BingRssWebSearchProvider implements WebSearchProvider {
   async search(query: string, limit = 5): Promise<WebSearchResponse> {
     const q = (typeof query === 'string' ? query : '').trim();
     if (!q) {
-      return { available: false, provider: this.name, results: [], note: 'Empty query.' };
+      // A real caller bug (not an external condition) → NOT degraded.
+      return {
+        available: false,
+        provider: this.name,
+        results: [],
+        note: 'Empty query.',
+        degraded: false,
+        failureKind: 'invalid-request',
+      };
     }
     const cap = Math.min(15, Math.max(1, Math.floor(limit) || 5));
 
@@ -116,31 +113,18 @@ export class BingRssWebSearchProvider implements WebSearchProvider {
       });
       clearTimeout(t);
       if (!res.ok) {
-        return {
-          available: false,
-          provider: this.name,
-          results: [],
-          note: `Bing RSS returned HTTP ${res.status}.`,
-        };
+        return externalBlocked(`Bing RSS returned HTTP ${res.status}.`);
       }
       xml = await res.text();
     } catch (err) {
       clearTimeout(t);
-      return {
-        available: false,
-        provider: this.name,
-        results: [],
-        note: `Bing RSS fetch failed: ${err instanceof Error ? err.message : String(err)}`,
-      };
+      return externalBlocked(
+        `Bing RSS fetch failed: ${err instanceof Error ? err.message : String(err)}`,
+      );
     }
 
     if (!xml || !/<item\b/i.test(xml)) {
-      return {
-        available: false,
-        provider: this.name,
-        results: [],
-        note: 'Bing RSS returned no items (possibly CAPTCHA / empty feed).',
-      };
+      return externalBlocked('Bing RSS returned no items (possibly CAPTCHA / empty feed).');
     }
 
     const raw = extractItems(xml).slice(0, cap);
@@ -159,13 +143,8 @@ export class BingRssWebSearchProvider implements WebSearchProvider {
     });
 
     if (items.length === 0) {
-      return {
-        available: false,
-        provider: this.name,
-        results: [],
-        note: 'Bing RSS feed parsed but no usable items were found.',
-      };
+      return externalBlocked('Bing RSS feed parsed but no usable items were found.');
     }
-    return { available: true, provider: this.name, results: items };
+    return { available: true, provider: this.name, results: items, degraded: false, failureKind: 'none' };
   }
 }

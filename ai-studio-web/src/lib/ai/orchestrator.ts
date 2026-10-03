@@ -201,7 +201,25 @@ export class XStudioOrchestrator implements AIOrchestrator {
     if (toolBlock) {
       systemContent = systemContent ? `${systemContent}\n\n${toolBlock}` : toolBlock;
     }
-    const messagesForModel = systemContent ? [{ role: 'system' as const, content: systemContent }, ...request.messages] : [...request.messages];
+    // The current turn (request.query) MUST always be present in the payload:
+    // an OpenAI-compatible provider (Ollama) rejects an EMPTY messages array with
+    //   HTTP 400 {"error":{"message":"[] is too short - 'messages'"}}
+    // and routes NO_SEARCH / GENERAL_KNOWLEDGE carry neither RAG, web, memory nor
+    // a system prompt, so a caller that only passes `query` (no history) would
+    // otherwise send `messages: []` and crash the whole request.
+    // Appenders are skipped when the last user message already IS the query, so
+    // the Express/Next route layer (which passes the query inside `messages`)
+    // keeps its exact previous payload — no duplicate user turn.
+    const historyHasCurrentTurn = request.messages.some(
+      (m) => m.role === 'user' && m.content === request.query,
+    );
+    const messagesForModel = [
+      ...(systemContent ? [{ role: 'system' as const, content: systemContent }] : []),
+      ...request.messages,
+      ...(request.query.trim().length > 0 && !historyHasCurrentTurn
+        ? [{ role: 'user' as const, content: request.query }]
+        : []),
+    ];
     const sources: SourceAttribution[] = [];
     if (plan.sources.xstudio && ragResults.length > 0) sources.push(...toXStudioSources(ragResults));
     if (plan.sources.web && webResults.available && webResults.results.length > 0) sources.push(...toWebSources(webResults.results));

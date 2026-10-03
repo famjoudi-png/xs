@@ -69,8 +69,12 @@ async function testSingletonOverride() {
   // Restore
   setWebSearchProvider(orig);
   const restored = getWebSearchProvider();
-  const restPass = restored.name === 'bing-rss' || restored.name === 'unavailable';
-  console.log(`  [${restPass ? 'PASS' : 'FAIL'}] restored original provider`);
+  // The default stack is now a failover CHAIN (bing-rss → duckduckgo-lite),
+  // so any of these are valid restored values.
+  // See PROJECT_DEVELOPMENT_REPORT.md §5 (R1-1).
+  const validDefaults = ['bing-rss', 'unavailable', 'web-chain'];
+  const restPass = validDefaults.includes(restored.name);
+  console.log(`  [${restPass ? 'PASS' : 'FAIL'}] restored original provider (${restored.name})`);
 
   return unavailPass && realPass && restPass;
 }
