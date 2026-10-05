@@ -1,6 +1,7 @@
 'use client';
 import { FA_EN } from '@/lib/faEn';
 import { useLang } from '@/lib/i18n';
+import { apiClient } from '@/lib/apiClient';
 
 import { useState, useEffect, useRef } from 'react';
 import { Card } from '@/components/ui/Card';
@@ -91,23 +92,21 @@ export function ChatScreen() {
         .filter((m) => typeof m.content === 'string' && m.content.trim().length > 0)
         .map((m) => ({ role: m.role, content: m.content }));
 
-      const response = await apiClient.request('/ai/', {
+      // Unified client (Phase 18): parses JSON, normalizes both response
+      // shapes, and throws ApiError on non-2xx — no manual ok/status/json
+      // handling needed here.
+      const result = await apiClient.request<any>('/ai/', {
         method: 'POST',
         body: JSON.stringify({
           messages: history,
         }),
       });
 
-      if (!response.ok) {
-        const errorText = await response.text().catch(() => '');
-        throw new Error(`API error ${response.status}: ${errorText || response.statusText}`);
-      }
-
-      const data = await response.json();
+      const data = result.data;
 
       // Put the model answer into the (previously empty) assistant bubble.
       updateMessage(aiMessageId, {
-        content: data.content,
+        content: data?.content ?? '',
         model: 'qwen3:8b',
       });
 

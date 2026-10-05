@@ -2,6 +2,7 @@ import LangDirection from '@/components/layout/LangDirection';
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { NavigationBridge } from '@/components/layout/NavigationBridge';
+import { AuthStateBridge } from '@/components/layout/AuthStateBridge';
 
 export const metadata: Metadata = {
   title: {
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-full flex flex-col bg-midnight text-text-primary">
       <LangDirection />
         <NavigationBridge />
+        <AuthStateBridge />
         {children}
       </body>
     </html>

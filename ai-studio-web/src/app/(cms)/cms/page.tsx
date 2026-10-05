@@ -13,6 +13,7 @@
 
 import React, { useState, useCallback } from 'react';
 import { useCms } from '@/hooks/useCms';
+import { apiClient } from '@/lib/apiClient';
 import {
   runContentPipeline,
   type ContentBrief,
@@ -588,18 +589,14 @@ export default function CmsPage() {
     : records;
 
   const createRecord = async (draft: Partial<CmsRecord>) => {
-    await fetch('/api/cms/records', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...(passkey ? { 'x-cms-passkey': passkey } : {}) },
-      body: JSON.stringify(draft),
-    }).then(r => { if (!r.ok) throw new Error('خطای سرور'); });
+    await apiClient.createCmsRecord(draft, passkey ?? undefined);
     await refresh();
     notify('رکورد ذخیره شد');
   };
 
   const deleteRecord = (id: string) => {
     requirePasskey(async () => {
-      await fetch(`/api/cms/records/${id}`, { method: 'DELETE', headers: passkey ? { 'x-cms-passkey': passkey } : {} });
+      await apiClient.deleteCmsRecord(id, passkey ?? undefined);
       await refresh();
       notify('رکورد حذف شد');
     });

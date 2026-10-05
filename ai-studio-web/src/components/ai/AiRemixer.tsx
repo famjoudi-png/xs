@@ -1,6 +1,7 @@
 'use client';
 import { FA_EN } from '@/lib/faEn';
 import { useLang } from '@/lib/i18n';
+import { apiClient } from '@/lib/apiClient';
 
 import { useState } from 'react';
 import { Card } from '@/components/ui/Card';
@@ -59,7 +60,9 @@ export function AiRemixer() {
     };
 
     try {
-      const response = await apiClient.request('/ai/', {
+      // Unified client (Phase 18): parses JSON and normalizes both response
+      // shapes — non-2xx statuses throw ApiError with the backend message.
+      const result = await apiClient.request<any>('/ai/', {
         method: 'POST',
         body: JSON.stringify({
           messages: [
@@ -71,9 +74,9 @@ export function AiRemixer() {
           ],
         }),
       });
-      const data = await response.json();
-      if (!response.ok || data?.error) {
-        setOutput(`خطا در تولید: ${data?.error ?? response.statusText}`);
+      const data = result.data;
+      if (data?.error) {
+        setOutput(`خطا در تولید: ${data.error}`);
         return;
       }
       setOutput(typeof data.content === 'string' && data.content ? data.content : 'پاسخی از مدل دریافت نشد.');

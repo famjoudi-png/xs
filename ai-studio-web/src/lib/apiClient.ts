@@ -186,6 +186,17 @@ export const apiClient = {
   getCmsSchemas: () => fetchWithAuth<any[]>('/cms/schemas'),
   getCmsRecords: (schemaSlug?: string) =>
     fetchWithAuth<any[]>(schemaSlug ? `/cms/records?schema=${schemaSlug}` : '/cms/records'),
+  createCmsRecord: (draft: Record<string, unknown>, passkey?: string) =>
+    fetchWithAuth<any>('/cms/records', {
+      method: 'POST',
+      headers: passkey ? { 'x-cms-passkey': passkey } : {},
+      body: JSON.stringify(draft),
+    }),
+  deleteCmsRecord: (id: string, passkey?: string) =>
+    fetchWithAuth<any>(`/cms/records/${id}`, {
+      method: 'DELETE',
+      headers: passkey ? { 'x-cms-passkey': passkey } : {},
+    }),
 
   // AI Agent Mesh (30 Orchestrated Agents)
   getAgents: () => fetchWithAuth<any[]>('/agents'),

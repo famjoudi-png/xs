@@ -4,8 +4,9 @@ import { useLang } from '@/lib/i18n';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { signInWithPopup, GoogleAuthProvider, getAuth } from 'firebase/auth';
+import { signInWithPopup, signInWithEmailAndPassword, GoogleAuthProvider, getAuth } from 'firebase/auth';
 import { initializeApp, getApps } from 'firebase/app';
+import { apiClient } from '@/lib/apiClient';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Card } from '@/components/ui/Card';
@@ -66,9 +67,39 @@ export default function LoginPage() {
     setLoading(true);
     setError('');
     try {
+      const authInstance = getFirebaseAuth();
+      if (!authInstance) {
+        throw new Error('Firebase Auth not available');
+      }
+      // Real Firebase email/password sign-in → ID token (Phase 18 DoD:
+      // PROJECT_DEVELOPMENT_REPORT.md §6 — ورود واقعی).
+      const cred = await signInWithEmailAndPassword(authInstance, email, password);
+      await cred.user.getIdToken();
+      // Prove the full chain (Firebase → token → protected API) through the
+      // unified client. A 401 means the session is invalid; a network failure
+      // (Express server offline in dev) does not invalidate the session.
+      const protectedCall = await apiClient.getProjects().then(
+        () => 'ok' as const,
+        (apiErr: any) =>
+          apiErr?.name === 'ApiError' && apiErr?.status === 401 ? ('unauthorized' as const) : ('offline' as const),
+      );
+      if (protectedCall === 'unauthorized') {
+        throw new Error('نشست نامعتبر است — دوباره وارد شوید');
+      }
+      // Continue through the 2FA verification step (existing flow)
       router.push('/auth/2fa');
     } catch (err: any) {
-      setError(err.message || 'خطا در ورود');
+      const code: string = err?.code || '';
+      if (
+        code.includes('invalid-credential') ||
+        code.includes('wrong-password') ||
+        code.includes('user-not-found') ||
+        code.includes('invalid-email')
+      ) {
+        setError('ایمیل یا رمز عبور نادرست است');
+      } else {
+        setError(err.message || 'خطا در ورود');
+      }
     } finally {
       setLoading(false);
     }
