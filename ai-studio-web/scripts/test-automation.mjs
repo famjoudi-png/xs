@@ -1,0 +1,3 @@
+{
+  notify: 'Test completed successfully'
+}
