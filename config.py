@@ -22,7 +22,7 @@ load_dotenv()
 
 API_KEY = os.getenv("NVIDIA_API_KEY")
 BASE_URL = os.getenv("NVIDIA_BASE_URL", "https://integrate.api.nvidia.com/v1")
-EMBED_MODEL = os.getenv("EMBED_MODEL", "BAAI/bge-m3")
+EMBED_MODEL = os.getenv("EMBED_MODEL", "D:/hf_cache/bge-m3-local")
 
 if not API_KEY:
     raise SystemExit("NVIDIA_API_KEY در فایل .env پیدا نشد.")

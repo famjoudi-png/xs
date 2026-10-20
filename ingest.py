@@ -6,7 +6,7 @@
 
 ساختار پوشه:
     scripts/
-        هر فایل .docx یک ویدیو
+        هر فایل .md یک ویدیو
     metadata.csv   (اختیاری ولی توصیه‌شده)
         file,title,url
 
@@ -31,7 +31,7 @@ from langchain_chroma import Chroma
 
 from config import embedder, CHROMA_DIR, COLLECTION
 
-SCRIPTS_DIR = Path("scripts")
+SCRIPTS_DIR = Path("Scripts")
 META_CSV = Path("metadata.csv")
 META_XLSX = Path("metadata.xlsx")
 
@@ -122,10 +122,9 @@ def read_metadata():
     return meta
 
 
-def read_docx(path):
-    doc = Docx(path)
-    parts = [p.text.strip() for p in doc.paragraphs if p.text.strip()]
-    return "\n\n".join(parts)
+def read_md(path):
+    return path.read_text(encoding="utf-8")
+# OLD:
 
 
 def load_all():
@@ -133,15 +132,15 @@ def load_all():
         raise SystemExit("پوشهٔ scripts پیدا نشد. بسازش و فایل‌های ورد را داخلش بگذار.")
 
     meta = read_metadata()
-    files = sorted(SCRIPTS_DIR.glob("*.docx"))
+    files = sorted(SCRIPTS_DIR.glob("*.md"))
     files = [f for f in files if not f.name.startswith("~$")]  # فایل موقت ورد
 
     if not files:
-        raise SystemExit("هیچ فایل .docx در پوشهٔ scripts نیست.")
+        raise SystemExit("هیچ فایل .md در پوشهٔ scripts نیست.")
 
     docs = []
     for f in files:
-        text = read_docx(f)
+        text = read_md(f)
         if len(text) < 200:
             print(f"  [!] {f.name} تقریبا خالی است، رد شد.")
             continue
