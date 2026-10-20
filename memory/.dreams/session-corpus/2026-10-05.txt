@@ -1,0 +1,2 @@
+[xstudio/sessions/xstudio/5ac7ebc9-e3a8-438e-9394-32983eb4818d#L5] User: سلام. پروژه رو می‌بینی؟ یک جمله بگو.
+[xstudio/sessions/xstudio/5ac7ebc9-e3a8-438e-9394-32983eb4818d#L6] Assistant: بله، پروژه XStudio-AntiGravity با ۶ زیرسیستم (FastAPI X OS، Express Web، Firestore Backend v2، Next.js AI Studio، ایجنت RAG فارسی «هِژی»، اپ اندروید) در `C:\Users\Mohan\Documents\XStudio-AntiGravity` قابل مشاهده است.
