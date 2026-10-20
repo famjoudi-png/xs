@@ -32,6 +32,6 @@
 ## تصمیم‌ها و وضعیت‌های مهم
 
 - **P2-1 (باز):** کلیدهای لو رفته در `.env.txt` و `INTEGRATION_GUIDE.md` هنوز tracked هستند؛ چرخش کلید و/یا `git filter-repo` لازم است.
-- شعبهٔ `main` جلوتر از `origin/main` است (۱۱+ کامیت)؛ push با تأیید کاربر.
+- مخزن با origin همگام است (۲۰۲۶-۱۰-۲۰: push موفق `9815de0b..bc401894 main -> main`، ۱۹ کامیت؛ درخت کاری تمیز). آبجکت LFS گم‌شدهٔ `Skill/NEW/qdrant-master/.../storage.tar.xz` از آپستریم qdrant بازیابی و در store محلی بازسازی شد — اگر دوباره پوش رد شد، فایل دیسک فقط پوینتر ۱۳۲بایتی است، محتوای واقعی در `.git/lfs/objects/47/aa/` است.
 - گزارش مرجع: `PROJECT_DEVELOPMENT_REPORT.md` — سیاست شواهد: `CONFIRMED` / `INFERRED` / `RECOMMENDED` / `GAP`؛ هیچ ادعایی بدون شاهد نوشته نشود.
 - ⚠️ هرگز مستقیماً در `web/data/store.json` تست ننویس — دیتابیس زندهٔ پلتفرم Express است. مسیرهای hermetic (`DB_FILE_PATH`, `AI_MEMORY_STORE_PATH`, `DB_USERS_FILE_PATH`) محترم شمرده می‌شوند.
