@@ -190,19 +190,38 @@ export async function runContentPipeline(
 
   progress('done', `امتیاز برند: ${brandGuard.score} | QA: ${qa.total}`);
 
-  return {
-    ok: true,
-    result: {
-      brief,
-      draft,
-      chunks,
-      brandGuard,
-      qa,
-      passed: brandGuard.passed && qa.total >= 80,
-      generatedAt: new Date().toISOString(),
-      tokenEstimate: Math.round(draft.split(/\s+/).length * 1.3),
-    },
+  // Stage 8 — CMS record creation (simulated)
+  progress('cms', 'CMS record creation (placeholder)');
+
+  // Stage 9 — Analytics event tracking + Knowledge Capture Loop (Phase 25)
+  // Close the self-learning loop: only capture if pipeline passed
+  const pipelineResult: PipelineResult = {
+    brief,
+    draft,
+    chunks,
+    brandGuard,
+    qa,
+    passed: brandGuard.passed && qa.total >= 80,
+    generatedAt: new Date().toISOString(),
+    tokenEstimate: Math.round(draft.split(/\s+/).length * 1.3),
   };
+  progress('analytics-knowledge-capture', 'بسته-loop آگاه‌سازی دانش — اگر پاش yüksید');
+  // Dynamic import — module may not be available in all environments
+  let capturedResult = null;
+  try {
+    const mod = await import('../lib/knowledge/knowledgeCapture');
+    capturedResult = mod.hookAnalyticsKnowledgeCapture(pipelineResult);
+  } catch (e) {
+    console.log('[Knowledge Capture] Module not available — skipping capture');
+  }
+
+  // Merge captured-outcome result into the pipeline result
+  const finalResult = {
+    ...pipelineResult,
+    _knowledgeCapture: capturedResult ? capturedResult.result : null,
+  };
+
+  return finalResult;
 }
 
 /** Format a full pipeline result for display */
@@ -213,7 +232,7 @@ export function formatPipelineResult(outcome: PipelineOutcome): string {
   const { result } = outcome;
   const lines = [
     `✅ پایپ‌لاین کامل شد — ${new Date(result.generatedAt).toLocaleString('fa-IR')}`,
-    `منابع RAG: ${result.chunks.length} قطعه`,
+    `منابع RAG: ${result.chunks.length}قطعه`,
     '',
     formatGuardResult(result.brandGuard),
     '',
