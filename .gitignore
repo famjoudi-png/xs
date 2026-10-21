@@ -81,3 +81,9 @@ ci.db
 # See PROJECT_DEVELOPMENT_REPORT.md §5 (P2-1).
 web/data/users.json
 
+
+# P2-1 secret cleanup (2026-10-20) - sensitive/local-only files, never track
+.env.txt
+web/data/store.json
+remix-x-studio/app/google-services.json
+remix-x-studio/firebase-applet-config.json

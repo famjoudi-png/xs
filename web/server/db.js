@@ -71,9 +71,11 @@ class XStudioDatabase {
         founder: "Peyman Joudi / پیمان جودی",
         copyright: "Copyright © 2026 Studio X. All rights reserved.",
         // Overridable so the shared org passkey is never baked into the
-        // committed JSON database. Same default value → no behaviour change.
+        // committed JSON database. The fallback below is a DEV-ONLY default
+        // for freshly created stores — set XSTUDIO_DEFAULT_PASSKEY in env,
+        // or rotate settings.defaultPasskey in the live (untracked) store.json.
         // See PROJECT_DEVELOPMENT_REPORT.md §5 (P2-1).
-        defaultPasskey: process.env.XSTUDIO_DEFAULT_PASSKEY || "xstudio2026",
+        defaultPasskey: process.env.XSTUDIO_DEFAULT_PASSKEY || "dev-passkey",
         currency: "IRR / USD",
         activeLanguage: "fa",
         siteModules: {

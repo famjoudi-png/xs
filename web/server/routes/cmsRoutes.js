@@ -8,7 +8,9 @@ const { generate } = require('../aiProvider');
 // Verify Passkey Gate (supports both /auth/verify-passkey and /verify-passkey)
 const handlePasskeyVerification = (req, res) => {
   const { passkey } = req.body;
-  if (passkey === db.data.settings.defaultPasskey || passkey === "admin" || passkey === "xstudio" || passkey === "xstudio2026") {
+  // Single source of truth: the (rotatable) defaultPasskey stored in the DB.
+  // Hardcoded bypass values were removed as part of P2-1 secret cleanup.
+  if (passkey && typeof passkey === 'string' && passkey === db.data.settings.defaultPasskey) {
     return res.json({
       success: true,
       token: "xst_sec_token_" + Buffer.from(Date.now().toString()).toString('base64'),

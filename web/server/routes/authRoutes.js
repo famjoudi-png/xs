@@ -17,10 +17,13 @@ const { ROLES, issueToken, verifyToken, extractToken, requireAuth, requireRole }
 function ensureUsersSeeded() {
   if (!Array.isArray(db.data.users)) db.data.users = [];
   if (db.data.users.length === 0) {
+    // Seed passwords are dev-only defaults; override via XSTUDIO_SEED_PASSWORD.
+    // Never commit real credentials here (P2-1).
+    const seedPassword = process.env.XSTUDIO_SEED_PASSWORD || 'dev-password';
     const seed = [
-      { id: 'usr-1', username: 'peyman', displayName: 'پیمان جودی', role: 'SuperAdmin', password: 'xstudio2026' },
-      { id: 'usr-2', username: 'admin', displayName: 'مدیر سامانه', role: 'Admin', password: 'xstudio2026' },
-      { id: 'usr-3', username: 'pm', displayName: 'مدیر پروژه', role: 'PM', password: 'xstudio2026' }
+      { id: 'usr-1', username: 'peyman', displayName: 'پیمان جودی', role: 'SuperAdmin', password: seedPassword },
+      { id: 'usr-2', username: 'admin', displayName: 'مدیر سامانه', role: 'Admin', password: seedPassword },
+      { id: 'usr-3', username: 'pm', displayName: 'مدیر پروژه', role: 'PM', password: seedPassword }
     ];
     db.data.users = seed.map(({ password, ...rest }) => ({
       ...rest,
@@ -28,7 +31,7 @@ function ensureUsersSeeded() {
       createdAt: new Date().toISOString()
     }));
     db.save();
-    console.log('[XStudio Auth] Default users seeded (peyman/admin/pm — passkey: xstudio2026).');
+    console.log('[XStudio Auth] Default users seeded (peyman/admin/pm — passwords via XSTUDIO_SEED_PASSWORD or dev default).');
   }
 }
 ensureUsersSeeded();

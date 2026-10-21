@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         API.showToast(res.message, 'success');
         await initCmsDashboard();
       } catch (err) {
-        API.showToast("رمز عبور نامعتبر است. (پیش‌فرض: xstudio2026)", 'error');
+        API.showToast("رمز عبور نامعتبر است.", 'error');
       }
     });
   }

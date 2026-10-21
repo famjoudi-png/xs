@@ -12,6 +12,9 @@ const path = require('path');
 // See PROJECT_DEVELOPMENT_REPORT.md §5 (R1-2).
 const TMP_STORE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'xstudio-web-tests-'));
 process.env.DB_FILE_PATH = path.join(TMP_STORE_DIR, 'store.json');
+// Hermetic, throwaway credentials for this suite only (P2-1: never reuse real values)
+process.env.XSTUDIO_DEFAULT_PASSKEY = 'test-org-passkey';
+process.env.XSTUDIO_SEED_PASSWORD = 'test-seed-password';
 
 const app = require('../server/server');
 const db = require('../server/db');
@@ -22,7 +25,7 @@ const PORT = 3099;
 
 async function getAuthToken() {
   if (authToken) return authToken;
-  const res = await request('POST', '/api/auth/login', { username: 'admin', password: 'xstudio2026' }, false);
+  const res = await request('POST', '/api/auth/login', { username: 'admin', password: process.env.XSTUDIO_SEED_PASSWORD }, false);
   if (res.status === 200 && res.data.token) {
     authToken = res.data.token;
     return authToken;
@@ -150,7 +153,7 @@ async function runTests() {
     assert(docSearch.status === 200 && docSearch.data.length > 0, `Search query for 'blueprint' found ${docSearch.data.length} docs`);
 
     // Test 8: CMS Passkey Verification
-    const authOk = await request('POST', '/api/cms/auth/verify-passkey', { passkey: "xstudio2026" }, false);
+    const authOk = await request('POST', '/api/cms/auth/verify-passkey', { passkey: process.env.XSTUDIO_DEFAULT_PASSKEY }, false);
     assert(authOk.status === 200 && authOk.data.success === true, 'CMS passkey verification succeeds');
 
     const authFail = await request('POST', '/api/cms/auth/verify-passkey', { passkey: "wrong_key" }, false);

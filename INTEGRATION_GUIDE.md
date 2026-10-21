@@ -30,7 +30,7 @@ XStudio-AntiGravity/
 NEXT_PUBLIC_API_URL=http://localhost:3000/api
 
 # کلیدهای Firebase (از firebase-applet-config.json)
-NEXT_PUBLIC_FIREBASE_API_KEY=AIzaSyAv8RGpasfgsWIrO9xhVDi669glVErrw4I
+NEXT_PUBLIC_FIREBASE_API_KEY=<YOUR_FIREBASE_API_KEY-from-firebase-applet-config.json>
 NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=high-wave-3mbw7.firebaseapp.com
 NEXT_PUBLIC_FIREBASE_PROJECT_ID=high-wave-3mbw7
 NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=high-wave-3mbw7.firebasestorage.app
