@@ -5,7 +5,7 @@ const XOS_ORIGIN = process.env.XOS_ORIGIN || "http://127.0.0.1:8000";
 const isStaticExport = process.env.STATIC_EXPORT === "1";
 
 const nextConfig: NextConfig = {
-  ...(isStaticExport ? { output: "export" as const } : {}),
+  ...(isStaticExport ? { output: "standalone" as const } : {}),
   images: { unoptimized: true },
   trailingSlash: true,
   reactStrictMode: true,

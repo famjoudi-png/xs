@@ -1,0 +1,87 @@
+# X Studio — Android & RAG CI
+#
+# Covers:
+#   - remix-x-studio (Android/Kotlin Gradle)
+#   - RAG agent (Python: pytest + ingest smoke test)
+#
+# Local parity:
+#   (cd remix-x-studio && ./gradlew assembleDebug)
+#   (cd .. && .venv\Scripts\python.exe -m pytest tests/ -q && .venv\Scripts\python.exe ingest.py --dry-run)
+name: ci-android-rag
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'remix-x-studio/**'
+      - 'agent.py'
+      - 'config.py'
+      - 'ingest.py'
+      - 'requirements*.txt'
+      - '.github/workflows/ci-android-rag.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'remix-x-studio/**'
+      - 'agent.py'
+      - 'config.py'
+      - 'ingest.py'
+      - 'requirements*.txt'
+  workflow_dispatch:
+
+concurrency:
+  group: ci-android-rag-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-build:
+    name: Android (remix-x-studio)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: remix-x-studio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: gradle
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug --no-daemon
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 7
+
+  rag-tests:
+    name: RAG Agent (Python)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-api.txt
+            requirements-cognitive.txt
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install -r requirements-api.txt
+      - name: Unit tests (pytest)
+        run: python -m pytest tests/ -q
+      - name: Ingest dry-run (smoke test)
+        run: |
+          python ingest.py --help 2>&1 | head -20
+          # Note: full ingest needs chroma + scripts/ dir; we just verify imports
+          python -c "from config import embedder, CHROMA_DIR, COLLECTION; print('Config OK')"
+          python -c "from agent import ask; print('Agent imports OK')"

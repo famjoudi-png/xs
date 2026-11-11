@@ -31,7 +31,9 @@
 
 ## تصمیم‌ها و وضعیت‌های مهم
 
-- **P2-1 (باز):** کلیدهای لو رفته در `.env.txt` و `INTEGRATION_GUIDE.md` هنوز tracked هستند؛ چرخش کلید و/یا `git filter-repo` لازم است.
+- **P2-1 (باز – مرحلهٔ تاریخچهٔ git):** مرحلهٔ پاک‌سازی محتوا در HEAD انجام شد: کامیت `87b58358` رازها را از ۸ فایل tracked حذف کرد (.gitignore, INTEGRATION_GUIDE.md, web/public/cms.html, web/public/js/cms.js, web/server/db.js, authRoutes.js, cmsRoutes.js, web/tests/api.test.js); درخت کاری تمیز است و ۷۰/۷۰ تست web پاس می‌دهد. רזهای در فایل‌های gitignored (.env.local, .env.local.txt) نیز پاک شدند (***REMOVED***). مرحلهٔ باقی‌مانده: پاک‌سازی تاریخچهٔ git (رازها در `53c2260a` و `43eb7b8f` باقی مانند) که نیاز به `git filter-repo` + fuerza push دارد و همگامی با origin را می-Shکند — نیازمند تصمیم کاربر.
+- **P0-1 (تکمیل):** حافظهٔ AI (`ai-studio-web/src/lib/memory/inMemoryStore.ts`) به صورت پیش‌فرض در `.ai-memory/memories.json` ذخیره می‌شود — نه `web/data/store.json`. متغیرهای `AI_MEMORY_STORE_PATH`، `DB_FILE_PATH`، `DB_USERS_FILE_PATH` در کد پشتیبانی شده و در `backend/.env.example` مستند شده‌اند. تست‌های وب از داتابیس موقت در `%TEMP%` استفاده می‌کنند (تأییدشده: ۷۰/۷۰ پاس).
+- **P0-4 (تکمیل):** `ai-studio-web/tests/routes.test.ts` برای تست‌های آفلاین از `UnavailableWebSearchProvider` استفاده می‌کند (`WEB_SEARCH_DISABLED=1`); ردیاب (query router) در صورت عدم دسترسی به اینترنت به RAG fallback می‌کند. ۳۷/۳۷ تست پاس شد (۰ شکست، ۳ دگریده awaiting).
 - مخزن با origin همگام است (۲۰۲۶-۱۰-۲۰: push موفق `9815de0b..bc401894 main -> main`، ۱۹ کامیت؛ درخت کاری تمیز). آبجکت LFS گم‌شدهٔ `Skill/NEW/qdrant-master/.../storage.tar.xz` از آپستریم qdrant بازیابی و در store محلی بازسازی شد — اگر دوباره پوش رد شد، فایل دیسک فقط پوینتر ۱۳۲بایتی است، محتوای واقعی در `.git/lfs/objects/47/aa/` است.
 - گزارش مرجع: `PROJECT_DEVELOPMENT_REPORT.md` — سیاست شواهد: `CONFIRMED` / `INFERRED` / `RECOMMENDED` / `GAP`؛ هیچ ادعایی بدون شاهد نوشته نشود.
 - ⚠️ هرگز مستقیماً در `web/data/store.json` تست ننویس — دیتابیس زندهٔ پلتفرم Express است. مسیرهای hermetic (`DB_FILE_PATH`, `AI_MEMORY_STORE_PATH`, `DB_USERS_FILE_PATH`) محترم شمرده می‌شوند.

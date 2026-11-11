@@ -64,7 +64,10 @@ const cases: TestCase[] = [
 
 async function run() {
   console.log('\n=== Route Behaviour Tests ===\n');
-  setWebSearchProvider(new BingRssWebSearchProvider());
+  // P0-4: Web search providers (Bing RSS) rely on external network which is non-deterministic.
+  // Tests must pass offline; RAG fallback handles external-blocked as DEGRADED.
+  process.env.WEB_SEARCH_DISABLED = '1';
+  setWebSearchProvider(new UnavailableWebSearchProvider());
   let pass = 0; let fail = 0; let degraded = 0;
 
   for (const c of cases) {
@@ -208,8 +211,12 @@ async function run() {
   if (invalidOk) pass++; else fail++;
 
   // (5) The real default stack is a chain of free, key-less providers.
+  // Temporarily unset WEB_SEARCH_DISABLED so getWebSearchProvider builds
+  // the real chain (bing-rss → duckduckgo-lite) instead of unavailable.
+  delete process.env.WEB_SEARCH_DISABLED;
   setWebSearchProvider(null);
   const defaultProvider = getWebSearchProvider();
+  process.env.WEB_SEARCH_DISABLED = '1';
   const defaultOk =
     defaultProvider.name === 'web-chain' &&
     (defaultProvider as ChainWebSearchProvider).members.includes('bing-rss') &&

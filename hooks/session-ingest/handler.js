@@ -14,7 +14,7 @@ export default async function handler(event) {
 
   console.log(`[session-ingest] Triggered by ${type}:${action} for session ${sessionKey}`);
 
-  const projectRoot = "C:\\Users\\Mohan\\Documents\\XStudio-AntiGravity";
+  const projectRoot = "D:\\XStudio-AntiGravity";
   const ingestScript = `${projectRoot}\\ingest.py`;
 
   // Check if ingest.py exists
@@ -28,7 +28,9 @@ export default async function handler(event) {
     // Run ingest.py using Python
     const { spawn } = await import("child_process");
     
-    const pythonCmd = process.platform === "win32" ? "python" : "python3";
+    const pythonCmd = process.platform === "win32"
+  ? "D:\\XStudio-AntiGravity\\python_embed\\python.exe"
+  : "python3";
     
     const proc = spawn(pythonCmd, ["ingest.py"], {
       cwd: projectRoot,
