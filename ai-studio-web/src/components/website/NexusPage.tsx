@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/Badge';
 import { clsx } from 'clsx';
 import { Calculator, Zap, ArrowRight, CheckCircle, Target, DollarSign, Clock, Package, Users, Shield, BarChart, TrendingUp } from 'lucide-react';
 import { PackageComparator } from './PackageComparator';
+import { HyperframesSection } from './HyperframesSection';
 import { useNavigationStore } from '@/stores/navigationStore';
 
 const SCALE_OPTIONS = [
@@ -269,6 +270,9 @@ export function NexusPage() {
           </div>
         </div>
       </section>
+
+      {/* HeyGen Hyperframes — AI Video Frames */}
+      <HyperframesSection />
 
       {/* Package Comparator — full-width row below the calculator */}
       <div className="mt-10">

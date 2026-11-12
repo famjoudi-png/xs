@@ -35,6 +35,7 @@
 | test | `.agents/skills/test/SKILL.md` | pytest / vitest / npm test |
 | review | `.agents/skills/review/SKILL.md` | بررسی پیش از merge |
 | ship | `.agents/skills/ship/SKILL.md` | تحویل به تولید |
+| hyperframes | `.agents/skills/hyperframes/SKILL.md` | HeyGen فریم ویدیویی AI در صفحه اصلی Next.js |
 
 ## ۳) اتصال به ۶ زیرسیستم اکوسیستم
 
@@ -55,6 +56,7 @@
 - **addyosmani skills** (`spec`, `plan`, `build`, `test`, `review`, `ship`): چرخه طراحی و کدنویسی فیچرهای AI Studio.
 - **humanizer**: تمیزی محتوای AI Studio قبل نمایش.
 - **playwright**: E2E برای route‌های Next.js.
+- **hyperframes** (HeyGen): بخش `<HyperframesSection />` در `NexusPage.tsx` (صفحه تخصصی / وب‌سایت) — تولید فریم ویدیویی AI از طریق `HEYGEN_API_KEY` / `VITE_HEYGEN_API_KEY`.
 
 ### لایه ۵ — ایجنت RAG فارسی هجی (`agent.py`, `guard.py`, `app.py`, `ingest.py`)
 - **humanizer**: پاک‌سازی پاسخ‌های modelo قبل بازگشت به کاربر.
