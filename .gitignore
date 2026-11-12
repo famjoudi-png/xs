@@ -69,6 +69,10 @@ ai-studio-web/.ai-memory/
 # See PROJECT_DEVELOPMENT_REPORT.md §12-4.
 Skill/NEW/
 
+# External vendor clones (integrations/vendor) — read-only references,
+# not part of XStudio tracked source.
+integrations/vendor/
+
 # Local Netlify folder
 .netlify
 
