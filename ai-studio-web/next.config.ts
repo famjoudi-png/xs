@@ -9,6 +9,11 @@ const nextConfig: NextConfig = {
   images: { unoptimized: true },
   trailingSlash: true,
   reactStrictMode: true,
+  // Pin the Turbopack workspace root to this app. Without it Next.js walks up
+  // and picks a parent folder (e.g. C:\Users\Mohan) because of unrelated
+  // lockfiles, which prints "inferred your workspace root" warnings and can
+  // break file watching in dev.
+  turbopack: { root: process.cwd() },
   typescript: {
     ignoreBuildErrors: true,
   },

@@ -52,7 +52,7 @@
 |---|---|---|
 | Express (Crawlee/Playwright/RAG/Workflow/Strategic) | 5000 | `cd web; $env:PORT=5000; node server/server.js` |
 | FastAPI X OS | 8000 | `python -m uvicorn xos_services.main:app --host 127.0.0.1 --port 8000` |
-| Next.js (AI Studio) | 3000 | `cd ai-studio-web; npm start` |
+| Next.js (AI Studio) | 3000 | `cd ai-studio-web; npm run dev -- -p 3000` (پس از `npm install`) |
 | Ollama | 11434 | سرویس محلی (`qwen3:8b`, `hermes3:3b`, `bge-m3:latest` — نصب و تأییدشده) |
 
 > ⚠️ **پراکسی سیستمی:** روی این ماشین sing-box با پراکسی WinINET (`127.0.0.1:10809`) فعال است و کلاینت‌های
@@ -99,7 +99,7 @@
 ## ۷) کارهای باز
 
 - **Apify MCP** (`@apify/mcp-server`) هنوز نصب/سرویس نشده؛ به‌صورت سرور جدا (npx/Docker) و پراکسی `/api/mcp/*` یا به‌عنوان capability آژنت.
-- سطح AI Tools در Next.js (`ai-studio-web`) هنوز به ماژول‌های جدید وصل نشده است.
+- سطح AI Tools در Next.js (`ai-studio-web`) هنوز به ماژول‌های scraping/RAG/workflow وصل نشده است (AI Studio روی `:3000` بالا آمده و به Express/FastAPI پراکسی می‌کند).
 - ممیزی باقی‌ماندهٔ call-siteهای `httpx`/`requests` در `xos_services/` برای `trust_env=False` (فعلاً فقط scraper router پوشش داده شده).
 - پاک‌سازی تاریخچهٔ git از رازها (`git filter-repo` + force push) — نیازمند تصمیم کاربر.
 - **Cognitive router** (`xos_services/knowledge_router.py`) روی `/health` همچنان `disabled` است: `numpy` نصب شد ولی `chonkie` (و بقیهٔ
