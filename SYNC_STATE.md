@@ -53,7 +53,7 @@
 | Express (Crawlee/Playwright/RAG/Workflow/Strategic) | 5000 | `cd web; $env:PORT=5000; node server/server.js` |
 | FastAPI X OS | 8000 | `python -m uvicorn xos_services.main:app --host 127.0.0.1 --port 8000` |
 | Next.js (AI Studio) | 3000 | `cd ai-studio-web; npm run dev -- -p 3000` (پس از `npm install`) |
-| Static bundle (همان صفحهٔ نخست، بدون Node) | 8080 | `node Scripts/serve-local.mjs 8080` (پس از `node Scripts/build-netlify.mjs`) |
+| Static bundle (همان صفحهٔ نخست، بدون Node) | 8099 | `node Scripts/serve-local.mjs 8099` (پس از `node Scripts/build-netlify.mjs`) — پورت ۸۰۸۰ روی این ماشین اشغال است (Adobe Connect) |
 | Ollama | 11434 | سرویس محلی (`qwen3:8b`, `hermes3:3b`, `bge-m3:latest` — نصب و تأییدشده) |
 
 > ⚠️ **پراکسی سیستمی:** روی این ماشین sing-box با پراکسی WinINET (`127.0.0.1:10809`) فعال است و کلاینت‌های
