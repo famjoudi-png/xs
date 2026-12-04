@@ -11,17 +11,15 @@ REM    web/server/server.js               (PORT env)
 REM  NOTE: LiteLLM (:4001) is no longer required — the Next.js
 REM        /api/ai route calls Ollama's OpenAI-compatible API directly.
 REM ============================================================
-setlocal
-set ROOT=%~dp0
+set ROOT=C:\Users\Mohan\Documents\XStudio\XStudio-AntiGravity
 
 echo [1/2] Starting Express backend on :5000 ...
-start "XStudio-Express-5000" /min cmd /c "cd /d %ROOT%web && set PORT=5000&& node server/server.js"
+start "" /min cmd /c "cd /d %ROOT%web && set PORT=5000&& node server/server.js"
 
 echo [2/2] Starting Next.js main site on :3000 ...
-start "XStudio-Next-3000" /min cmd /c "cd /d %ROOT%ai-studio-web && set PORT=3000&& npm start"
+start "" /min cmd /c "cd /d %ROOT%ai-studio-web && set PORT=3000&& npm start"
 
 echo.
 echo  Main site : http://localhost:3000   (all routes: /, /chat, /dashboard, /os, /cms, /erp ...)
 echo  Backend   : http://localhost:5000
 echo  AI model  : Ollama :11434 (qwen3:8b)
-endlocal

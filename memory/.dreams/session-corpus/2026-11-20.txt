@@ -1,0 +1,2 @@
+[xstudio/sessions/xstudio/ef16f8b9-b379-4ee9-acf3-f26891d579c0#L2] User: C:\Users\Mohan\Documents\XStudio\XStudio-AntiGravity دسترسی داری؟
+[xstudio/sessions/xstudio/ef16f8b9-b379-4ee9-acf3-f26891d579c0#L13] Assistant: معمولاً مسیر `C:\Users\Mohan\Documents\XStudio\XStudio-AntiGravity` **دسترسی‌پذیر نیست** (خطای `EPERM`). اما **پروژه اصلی در `D:\XStudio-AntiGravity` کاملاً در دسترس است** — همین پوشه که الان در آن کار می‌کنم و تمام ۶ زیرسیستم (FastAPI، Express، Firestore v2، Next.

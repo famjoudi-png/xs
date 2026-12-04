@@ -16,6 +16,7 @@ from xos_services.hrm import router as hrm_router
 from xos_services.bpm import router as bpm_router
 from xos_services.video_factory import router as video_factory_router
 from xos_services.knowledge.router import router as knowledge_capture_router
+from xos_services.scraper.router import router as scraper_router
 
 # cognitive_router pulls heavy optional deps (numpy, chonkie, crawl4ai,
 # qdrant-client, instructor, openai). Skip it gracefully when missing so the
@@ -84,6 +85,7 @@ app.include_router(production_router.router)
 app.include_router(hrm_router.router)
 app.include_router(bpm_router.router)
 app.include_router(video_factory_router.router)
+app.include_router(scraper_router)
 if cognitive_router is not None:
     app.include_router(cognitive_router.router)
 

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scraping Hub — X Studio OS</title>
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/main.css" />
+  <style>
+    .scraping-container { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+    .scraping-header { text-align: center; margin-bottom: 2rem; }
+    .scraping-header h1 { color: var(--accent-orange, #FF6B00); font-size: 2rem; margin-bottom: 0.5rem; }
+    .scraping-header p { color: var(--text-secondary, #94A3B8); }
+    .scraping-form { background: var(--bg-card, #1E293B); border: 1px solid var(--border-glass, #334155); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--text-primary, #F1F5F9); }
+    .form-group input[type="url"], .form-group input[type="text"] { width: 100%; padding: 0.75rem; border: 1px solid var(--border-glass, #334155); border-radius: 8px; background: var(--bg-input, #0F172A); color: var(--text-primary, #F1F5F9); font-family: inherit; direction: ltr; }
+    .form-group input:focus { outline: none; border-color: var(--accent-orange, #FF6B00); }
+    .form-row { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+    .form-row .form-group { flex: 1; min-width: 200px; }
+    .checkbox-group { display: flex; align-items: center; gap: 0.5rem; }
+    .checkbox-group input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent-orange, #FF6B00); }
+    .btn-group { display: flex; gap: 0.75rem; margin-top: 1rem; }
+    .btn { padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+    .btn-primary { background: var(--accent-orange, #FF6B00); color: white; }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-secondary { background: var(--bg-secondary, #334155); color: var(--text-primary, #F1F5F9); }
+    .btn-secondary:hover { background: var(--bg-hover, #475569); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .result-panel { background: var(--bg-card, #1E293B); border: 1px solid var(--border-glass, #334155); border-radius: 12px; padding: 1.5rem; margin-top: 1.5rem; }
+    .result-panel h3 { margin-bottom: 1rem; color: var(--accent-teal, #2DD4BF); }
+    .result-content { background: var(--bg-input, #0F172A); border-radius: 8px; padding: 1rem; max-height: 400px; overflow-y: auto; white-space: pre-wrap; word-break: break-word; font-size: 0.9rem; line-height: 1.6; direction: ltr; text-align: left; }
+    .result-meta { display: flex; gap: 1rem; margin-bottom: 1rem; font-size: 0.85rem; color: var(--text-secondary, #94A3B8); flex-wrap: wrap; }
+    .result-meta span { background: var(--bg-secondary, #334155); padding: 0.25rem 0.75rem; border-radius: 20px; }
+    .screenshot-result { margin-top: 1rem; text-align: center; }
+    .screenshot-result img { max-width: 100%; border-radius: 8px; border: 1px solid var(--border-glass, #334155); }
+    .error-msg { color: #EF4444; background: rgba(239,68,68,0.1); padding: 1rem; border-radius: 8px; margin-top: 1rem; }
+    .success-msg { color: #10B981; background: rgba(16,185,129,0.1); padding: 1rem; border-radius: 8px; margin-top: 1rem; }
+    .loading { text-align: center; padding: 2rem; color: var(--text-secondary, #94A3B8); }
+    .tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-glass, #334155); padding-bottom: 0.5rem; }
+    .tab { padding: 0.5rem 1rem; background: none; border: none; color: var(--text-secondary, #94A3B8); cursor: pointer; border-radius: 6px; font-family: inherit; }
+    .tab.active { background: var(--accent-orange, #FF6B00); color: white; }
+    .tab:hover:not(.active) { background: var(--bg-secondary, #334155); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .batch-urls { width: 100%; min-height: 120px; padding: 0.75rem; border: 1px solid var(--border-glass, #334155); border-radius: 8px; background: var(--bg-input, #0F172A); color: var(--text-primary, #F1F5F9); font-family: monospace; direction: ltr; resize: vertical; }
+    .action-row { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem; }
+    .action-row select, .action-row input { padding: 0.5rem; border: 1px solid var(--border-glass, #334155); border-radius: 6px; background: var(--bg-input, #0F172A); color: var(--text-primary, #F1F5F9); }
+    .action-row select { width: 120px; }
+    .action-row input { flex: 1; direction: ltr; }
+    .action-row button { padding: 0.5rem; background: #EF4444; color: white; border: none; border-radius: 6px; cursor: pointer; }
+    .nav-back { display: inline-block; margin-bottom: 1rem; color: var(--accent-teal, #2DD4BF); text-decoration: none; }
+    .nav-back:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="scraping-container">
+    <a href="/os" class="nav-back">← بازگشت به X Studio OS</a>
+
+    <div class="scraping-header">
+      <h1>🕷️ Scraping Hub</h1>
+      <p>استخراج محتوای وب با Crawlee + Playwright — اتصال مستقیم به X OS Knowledge Base</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="single">استخراج تکی</button>
+      <button class="tab" data-tab="batch">استخراج گروهی</button>
+      <button class="tab" data-tab="screenshot">اسکرین‌شات</button>
+      <button class="tab" data-tab="automate">اتوماسیون</button>
+      <button class="tab" data-tab="rag">RAG Query</button>
+      <button class="tab" data-tab="workflow">Workflow</button>
+      <button class="tab" data-tab="strategic">Strategic</button>
+    </div>
+
+    <!-- Tab: Single URL -->
+    <div class="tab-content active" id="tab-single">
+      <div class="scraping-form">
+        <div class="form-group">
+          <label>آدرس URL</label>
+          <input type="url" id="single-url" placeholder="https://example.com" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>CSS Selector (اختیاری)</label>
+            <input type="text" id="single-selector" placeholder="article, .content, #main" />
+          </div>
+          <div class="form-group checkbox-group">
+            <input type="checkbox" id="single-browser" />
+            <label for="single-browser">مرورگر (JS-heavy)</label>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group checkbox-group">
+            <input type="checkbox" id="single-screenshot" />
+            <label for="single-screenshot">اسکرین‌شات هم بگیر</label>
+          </div>
+          <div class="form-group checkbox-group">
+            <input type="checkbox" id="single-save" checked />
+            <label for="single-save">ذخیره در Knowledge Base</label>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" id="btn-scrape">🔍 استخراج محتوا</button>
+        </div>
+      </div>
+      <div id="single-result"></div>
+    </div>
+
+    <!-- Tab: Batch URLs -->
+    <div class="tab-content" id="tab-batch">
+      <div class="scraping-form">
+        <div class="form-group">
+          <label>آدرس‌های URL (هر خط یک URL — حداکثر ۵۰)</label>
+          <textarea class="batch-urls" id="batch-urls" placeholder="https://example.com/page1&#10;https://example.com/page2"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Concurrency</label>
+            <input type="text" id="batch-concurrency" value="3" style="width:80px" />
+          </div>
+          <div class="form-group checkbox-group">
+            <input type="checkbox" id="batch-browser" />
+            <label for="batch-browser">مرورگر</label>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" id="btn-batch">🚀 شروع Batch</button>
+        </div>
+      </div>
+      <div id="batch-result"></div>
+    </div>
+
+    <!-- Tab: Screenshot -->
+    <div class="tab-content" id="tab-screenshot">
+      <div class="scraping-form">
+        <div class="form-group">
+          <label>آدرس URL</label>
+          <input type="url" id="ss-url" placeholder="https://example.com" />
+        </div>
+        <div class="form-row">
+          <div class="form-group checkbox-group">
+            <input type="checkbox" id="ss-fullpage" />
+            <label for="ss-fullpage">Full Page</label>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" id="btn-screenshot">📸 گرفتن اسکرین‌شات</button>
+          <button class="btn btn-secondary" id="btn-pdf">📄 تولید PDF</button>
+        </div>
+      </div>
+      <div id="ss-result"></div>
+    </div>
+
+    <!-- Tab: Automate -->
+    <div class="tab-content" id="tab-automate">
+      <div class="scraping-form">
+        <div class="form-group">
+          <label>آدرس URL</label>
+          <input type="url" id="auto-url" placeholder="https://example.com" />
+        </div>
+        <div class="form-group">
+          <label>اکشن‌ها</label>
+          <div class="automate-actions" id="auto-actions">
+            <div class="action-row">
+              <select><option value="click">Click</option><option value="fill">Fill</option><option value="wait">Wait</option><option value="scroll">Scroll</option><option value="press">Press Key</option><option value="wait_ms">Wait (ms)</option></select>
+              <input type="text" placeholder="selector / value" />
+              <button onclick="this.parentElement.remove()">✕</button>
+            </div>
+          </div>
+          <button class="btn btn-secondary" style="margin-top:0.5rem" onclick="addAction()">+ افزودن اکشن</button>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" id="btn-automate">⚡ اجرای اتوماسیون</button>
+        </div>
+      </div>
+      <div id="auto-result"></div>
+    </div>
+
+    <!-- Tab: RAG Query -->
+    <div class="tab-content" id="tab-rag">
+      <div class="scraping-form">
+        <div class="form-group">
+          <label>سؤال یا عبارت جستجو</label>
+          <input type="text" id="rag-query" placeholder="مثلاً: استراتژی بازاریابی دیجیتال چیست؟" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Top K</label>
+            <input type="text" id="rag-topk" value="5" style="width:80px" />
+          </div>
+          <div class="form-group">
+            <label>Temperature</label>
+            <input type="text" id="rag-temp" value="0.3" style="width:80px" />
+          </div>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" id="btn-rag-generate">🤖 تولید پاسخ RAG</button>
+          <button class="btn btn-secondary" id="btn-rag-retrieve">🔍 فقط Retrieve</button>
+          <button class="btn btn-secondary" id="btn-rag-stats">📊 آمار KB</button>
+        </div>
+      </div>
+      <div id="rag-result"></div>
+    </div>
+
+    <!-- Tab: Workflow -->
+    <div class="tab-content" id="tab-workflow">
+      <div class="scraping-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Project ID</label>
+            <input type="text" id="wf-project" placeholder="proj_001" />
+          </div>
+          <div class="form-group">
+            <label>فاز (۱-۱۵)</label>
+            <input type="text" id="wf-phase" value="3" style="width:80px" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>آدرس‌های URL (هر خط یک URL)</label>
+          <textarea class="batch-urls" id="wf-urls" placeholder="https://example.com/page1&#10;https://example.com/page2"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group checkbox-group">
+            <input type="checkbox" id="wf-browser" />
+            <label for="wf-browser">مرورگر</label>
+          </div>
+          <div class="form-group checkbox-group">
+            <input type="checkbox" id="wf-screenshot" />
+            <label for="wf-screenshot">اسکرین‌شات</label>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" id="btn-wf-scrape">⚡ اجرای Workflow Scrape</button>
+          <button class="btn btn-secondary" id="btn-wf-preset">📋 Preset فاز</button>
+        </div>
+      </div>
+      <div id="wf-result"></div>
+    </div>
+
+    <!-- Tab: Strategic -->
+    <div class="tab-content" id="tab-strategic">
+      <div class="scraping-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Agent</label>
+            <select id="strat-agent" style="padding:0.5rem;border:1px solid var(--border-glass,#334155);border-radius:6px;background:var(--bg-input,#0F172A);color:var(--text-primary,#F1F5F9);">
+              <option value="competitor-analyst">تحلیلگر رقبا</option>
+              <option value="content-harvester">برداشت‌کننده محتوا</option>
+              <option value="research-assistant">دستیار پژوهش</option>
+              <option value="seo-monitor">پایشگر SEO</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>آدرس‌های URL</label>
+          <textarea class="batch-urls" id="strat-urls" placeholder="https://example.com/page1&#10;https://example.com/page2"></textarea>
+        </div>
+        <div class="form-group">
+          <label>سؤال RAG (اختیاری — برای agent های با قابلیت generate)</label>
+          <input type="text" id="strat-query" placeholder="سؤال برای تحلیل RAG..." />
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" id="btn-strat-delegate">🤖 Delegate به Agent</button>
+          <button class="btn btn-secondary" id="btn-strat-dashboard">📊 Dashboard</button>
+          <button class="btn btn-secondary" id="btn-strat-evolution">🔄 Evolution</button>
+          <button class="btn btn-secondary" id="btn-strat-audit">🛡️ Audit Log</button>
+        </div>
+      </div>
+      <div id="strat-result"></div>
+    </div>
+
+    </div>
+  </div>
+
+  <script src="js/scraping.js"></script>
+</body>
+</html>

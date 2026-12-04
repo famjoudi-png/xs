@@ -1,0 +1,4 @@
+[xstudio/sessions/xstudio/0f22ee0d-7d81-4fc5-9e27-1abb1b0ecfa7#L21] User: hermes->openclaw testing A2A via agent --deliver after peer URL config
+[xstudio/sessions/xstudio/0f22ee0d-7d81-4fc5-9e27-1abb1b0ecfa7#L23] Assistant: A2A delivery test received — peer URL configuration verified, cross-agent communication operational.
+[xstudio/sessions/xstudio/0f22ee0d-7d81-4fc5-9e27-1abb1b0ecfa7#L24] User: hermes->openclaw final A2A test after channel restart
+[xstudio/sessions/xstudio/0f22ee0d-7d81-4fc5-9e27-1abb1b0ecfa7#L26] Assistant: A2A test received — channel restart verified, cross-agent communication operational.

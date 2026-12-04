@@ -71,6 +71,11 @@ app.use('/api/erp', require('./routes/erpRoutes'));
 app.use('/api/ai', require('./routes/aiRoutes'));
 app.use('/api/kpi', require('./routes/kpiRoutes'));
 app.use('/api/os', require('./routes/osRoutes'));
+app.use('/api/scraping', require('./routes/scrapingRoutes'));
+app.use('/api/browser', require('./routes/browserRoutes'));
+app.use('/api/rag', require('./routes/ragRoutes'));
+app.use('/api/workflow', require('./routes/workflowRoutes'));
+app.use('/api/strategic', require('./routes/strategicRoutes'));
 
 // Socket.io — Real-time Engine
 const io = new Server(httpServer, {

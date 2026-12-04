@@ -1,0 +1,8 @@
+{
+  "devDependencies": {
+    "hyperframes": "^0.9.58"
+  },
+  "dependencies": {
+    "crawlee": "^3.18.2"
+  }
+}

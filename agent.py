@@ -25,6 +25,7 @@ from langchain_chroma import Chroma
 
 import config
 import guard
+from integrations.humanizer_adapter import humanize
 
 MAX_TRY = 2      # سقف تکرار بازیابی
 TOP_K = 8        # چند تکه بگیریم
@@ -564,7 +565,7 @@ def ask(soal: str, tarikhche=None):
         "tarikhche": tarikhche or [],
         "masir_tey_shode": [],
     })
-    return out["javab"], out["masir_tey_shode"]
+    return humanize(out["javab"]), out["masir_tey_shode"]
 
 
 if __name__ == "__main__":

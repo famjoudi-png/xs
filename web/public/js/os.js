@@ -243,6 +243,10 @@ class XStudioOS {
       case 'evolution':
         this.renderEvolutionEngine(bodyEl);
         break;
+      case 'scraping':
+      case 'browserlab':
+        bodyEl.innerHTML = `<iframe src="/scraping.html" style="width:100%;height:100%;border:none;border-radius:8px;" title="Scraping Hub"></iframe>`;
+        break;
       default:
         bodyEl.innerHTML = `<p>محتوای ماژول در دسترس است.</p>`;
     }

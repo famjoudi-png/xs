@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
-from fastapi import FastAPI
+import os
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
 
 from xos_services.store import Store
 from xos_services.bpm.router import router as bpm_router
 from xos_services.hrm.router import router as hrm_router
 from xos_services.knowledge.router import router as knowledge_router
 from xos_services.video_factory.router import router as video_factory_router
+from xos_services.scraper.router import router as scraper_router
 from xos_services.contracts_ids import FASTAPI_ORCHESTRATOR
 
 
@@ -24,6 +29,7 @@ def create_app() -> FastAPI:
     app.include_router(bpm_router)
     app.include_router(knowledge_router)
     app.include_router(video_factory_router)
+    app.include_router(scraper_router)
 
     @app.get("/health")
     def health() -> dict:
@@ -59,3 +65,95 @@ def create_app() -> FastAPI:
 
 
 app = create_app()
+
+
+# ══════════════════════════════════════════════════════════════════════
+# HeyGen Hyperframes — Zende shode baraye faal kardane dokmeye "Tolid Frame"
+# ══════════════════════════════════════════════════════════════════════
+def _load_env_local() -> None:
+    """Baraye development: variables az .env.local khandagi shavad (agar python-dotenv nasthanbasd)."""
+    env_file = Path(__file__).resolve().parent / ".env.local"
+    if not env_file.exists():
+        return
+    for line in env_file.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        os.environ.setdefault(key.strip(), value.strip())
+
+
+_load_env_local()
+
+
+class HeyGenHyperframeRequest(BaseModel):
+    aspect_ratio: str = "16:9"
+    duration: int = 5
+    locale: str = "en-US"
+
+
+@app.post("/api/heygen/hyperframe")
+def heygen_hyperframe(req: HeyGenHyperframeRequest):
+    """
+    Tolide frame/video via HeyGen API.
+    Varedi: aspect_ratio, duration, locale
+    Khoroji: {"url": "https://..."}
+    """
+    api_key = os.environ.get("HEYGEN_API_KEY")
+    if not api_key:
+        raise HTTPException(status_code=500, detail="HEYGEN_API_KEY morphayesh nashode ast")
+
+    headers = {
+        "X-Api-Key": api_key,
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+    }
+
+    # HeyGen API v1 — video.generate
+    payload = {
+        "video_inputs": [
+            {
+                "character": {
+                    "type": "avatar",
+                    "avatar_id": "default",
+                    "avatar_style": "normal",
+                },
+                "voice": {
+                    "type": "text",
+                    "input_text": "Salam! In yeki az frame-haye AI-i ast ke dar X Studio tolide shode.",
+                    "locale": req.locale,
+                },
+                "background": {"type": "color", "value": "#0A0D14"},
+            }
+        ],
+        "dimension": {"width": 1280, "height": 720},
+        "aspect_ratio": req.aspect_ratio,
+    }
+
+    try:
+        import requests
+
+        heygen_endpoint = os.environ.get("HEYGEN_API_ENDPOINT", "https://api.heygen.com/v2/video/generate")
+
+        resp = requests.post(
+            heygen_endpoint,
+            json=payload,
+            headers=headers,
+            timeout=30,
+        )
+        if resp.status_code != 200:
+            raise HTTPException(
+                status_code=resp.status_code,
+                detail=f"HeyGen API error: {resp.text[:200]}",
+            )
+        data = resp.json()
+        video_url = (
+            data.get("data", {}).get("video_url")
+            or data.get("video_url")
+            or ""
+        )
+        return {"url": video_url, "status": "ok", "heyGenData": data}
+    except HTTPException:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=502, detail=f"HeyGen connection failed: {exc}")

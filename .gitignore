@@ -92,3 +92,19 @@ web/data/users.json
 web/data/store.json
 remix-x-studio/app/google-services.json
 remix-x-studio/firebase-applet-config.json
+
+# ── Dual-workspace sync artefacts (2026-12-04) ───────────────────────────────
+# Backups + logs written by tools/sync-workspaces.ps1
+.sync-backup/
+# RAG local vector store (runtime data, regenerated on ingest)
+web/data/rag_vectors.json
+# Content-factory runtime artefacts (Hermes)
+outputs/
+storage/
+web/data/factory/
+crawlee_results.json
+discovery.json
+# Temporary probe/scratch files
+tmp-*
+*.out
+

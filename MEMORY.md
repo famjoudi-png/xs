@@ -1,10 +1,10 @@
 # MEMORY.md - حقایق و تصمیم‌های ماندگار
 
-> معرفی کامل پروژه XStudio-AntiGravity برای عامل‌ها (xstudio با `nvidia/nemotron-3-ultra-550b-a55b` و fallback `qwen3:8b`، و hermes با `hermes3:3b`). آخرین به‌روزرسانی: ۲۰۲۶-۱۰-۰۹.
+> معرفی کامل پروژه XStudio-AntiGravity برای عامل‌ها (xstudio با `nvidia/nemotron-3-ultra-550b-a55b` و fallback `qwen3:8b`، و hermes با `hermes3:3b`). آخرین به‌روزرسانی: ۲۰۲۶-۱۱-۲۰.
 
 ## پروژه: XStudio-AntiGravity
 
-**ماهیت:** اکوسیستم ۶جزئی در `C:\Users\Mohan\Documents\XStudio-AntiGravity` (شعبهٔ `main` · Node v24 · Python 3.12 · Windows 11). هر جزء به‌تنهایی زنده و قابل اجراست، اما اتصال بین اجزا نیمه‌کاره است — سه بک‌اند موازی وجود دارد که هم‌دیگر را نمی‌شناسند.
+**ماهیت:** اکوسیستم ۶جزئی در `C:\XStudio-AntiGravity` (شعبهٔ `main` · Node v24 · Python 3.12 · Windows 11). هر جزء به‌تنهایی زنده و قابل اجراست، اما اتصال بین اجزا نیمه‌کاره است — سه بک‌اند موازی وجود دارد که هم‌دیگر را نمی‌شناسند.
 
 | # | زیرسیستم | مسیر | استک | وضعیت (تأییدشده) |
 |---|---|---|---|---|
@@ -20,7 +20,7 @@
 - Ollama روی `127.0.0.1:11434` — مدل‌های نصب‌شده: `qwen3:8b` (ctx 40960) و `hermes3:3b` (ctx 131072). اندپوینت OpenAI-compatible سالم است.
 - **Routing مدل‌ها (تصمیم ۲۰۲۶-۱۰-۰۹، Cloud-First):** عامل xstudio → primary `nvidia/nemotron-3-ultra-550b-a55b` (کلید تأییدشده، HTTP 200)، fallback `ollama/qwen3:8b`. عامل main/hermes → primary `ollama/hermes3:3b`، fallback `ollama/qwen3:8b`. `1xai/claude-sonnet-4-6` (اندپوینت `https://1xai.ir/v1`) در allowlist برای review عمیق. مراجع شکسته حذف شدند: `google/gemini-3.5-flash` (provider نداشت)، `kimi-k2.5:cloud` (روی Ollama نصب نبود). مقدار خراب apiKey در skill ویسپر پاک شد. بکاپ کانفیگ: `~/.openclaw/openclaw.json.bak-20261009`.
 - OpenClaw 2026.9.4؛ workspace عامل xstudio همین پوشه است؛ workspace عامل main در `~\.openclaw\workspace`.
-- معرفی کامل پروژه برای عامل hermes در `C:\Users\Mohan\.openclaw\workspace\projects\xstudio.md` ثبت شده است.
+- معرفی کامل پروژه برای عامل hermes در `C:\XStudio-AntiGravity` workspace ثبت شده است.
 
 ## دستورهای تأیید و تست
 
@@ -37,3 +37,14 @@
 - مخزن با origin همگام است (۲۰۲۶-۱۰-۲۰: push موفق `9815de0b..bc401894 main -> main`، ۱۹ کامیت؛ درخت کاری تمیز). آبجکت LFS گم‌شدهٔ `Skill/NEW/qdrant-master/.../storage.tar.xz` از آپستریم qdrant بازیابی و در store محلی بازسازی شد — اگر دوباره پوش رد شد، فایل دیسک فقط پوینتر ۱۳۲بایتی است، محتوای واقعی در `.git/lfs/objects/47/aa/` است.
 - گزارش مرجع: `PROJECT_DEVELOPMENT_REPORT.md` — سیاست شواهد: `CONFIRMED` / `INFERRED` / `RECOMMENDED` / `GAP`؛ هیچ ادعایی بدون شاهد نوشته نشود.
 - ⚠️ هرگز مستقیماً در `web/data/store.json` تست ننویس — دیتابیس زندهٔ پلتفرم Express است. مسیرهای hermetic (`DB_FILE_PATH`, `AI_MEMORY_STORE_PATH`, `DB_USERS_FILE_PATH`) محترم شمرده می‌شوند.
+
+## مهاجرت مسیر canonical + همگام‌سازی دو ایجنت (۲۰۲۶-۱۲-۰۴)
+
+- **Canonical (منبع حقیقت):** `C:\Users\Mohan\Documents\XStudio\XStudio-AntiGravity` — روی SSD، دارای `.git` (کپی کامل history)، سرویس‌ها از اینجا اجرا می‌شوند. `start-all.bat` از قبل به همین مسیر اشاره می‌کند.
+- **Mirror (سندباکس ابزارها):** `D:\XStudio-AntiGravity` — همان محتوا، git مستقل با همان history. اسکریپت: `tools\sync-workspaces.ps1` (سوییچ‌های `-Reverse` و `-DryRun`؛ backup خودکار در `.sync-backup\<timestamp>\`).
+- **قرارداد مالکیت:** Core/Cline مالک `web/server/**`, `web/public/**`, `xos_services/scraper/**`, `xos_services/main.py`, ریشهٔ پروژه و `memory/**` است؛ Hermes/factory مالک `xos_services/video_factory/**`, `xos_services/knowledge_router.py`, `Scripts\*.py` (content factory), `outputs/`, `storage/`, `web/data/factory/`. جزئیات کامل: `SYNC_STATE.md`.
+- **ادغام ۴۸ ساعت گذشته:** کل ماژول‌های Crawlee/Playwright/RAG/Workflow/Strategic + UI اسکرپینگ + `xos_services/scraper` به canonical منتقل شد؛ `ai-studio-web` از git بازیابی شد؛ `backend/` و `docs/` (۷۰ فایل tracked که در جریان جابه‌جایی حذف شده بودند) از HEAD بازگردانده شدند.
+- **تصمیم RAG:** `chromadb@1.10.5` (JS) حالت embedded ندارد ⇒ `LocalVectorStore` روی `web/data/rag_vectors.json` به‌عنوان fallback پشتیبان (Chroma سرور فقط وقتی `CHROMA_PORT` صریح تنظیم شود — 8000 پورت X OS است).
+- **تصمیم Embedding:** Ollama `/api/embed` با `bge-m3` (در حال دانلود)؛ fallback قطعی lexical (1024 بعد، آستانهٔ 0.02). همهٔ مدل‌های embedding روی NVIDIA EOL شده‌اند (`nv-embedqa-e5-v5`، `nv-embed-v1`، `llama-3.2-nv-embedqa-1b-v2`، `baai/bge-m3` ⇒ 410).
+- **تصمیم Generation:** زنجیرهٔ `Ollama (qwen3:8b) → NVIDIA (GEN_MODEL + GEN_FALLBACKS) → LiteLLM`. از مدل‌های `.env` فقط `nvidia/nemotron-3-ultra-550b-a55b` پاسخ می‌دهد؛ `moonshotai/kimi-k3`، `openai/gpt-oss-120b`، `minimaxai/minimax-m3` EOL هستند (410).
+- **اپ واقعی FastAPI:** `xos_services/main.py` (اپ `:8000`) — روتر scraper در آن ثبت شد؛ `main.py` ریشه یک app دوم است. `_ingest_to_knowledge` از `request.app.state.store` استفاده می‌کند (Store فرایندی است، نه سراسری).

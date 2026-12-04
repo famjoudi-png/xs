@@ -35,7 +35,7 @@ during the session into the Chroma vector database.
 ## Requirements
 
 - Python 3.10+ on PATH
-- XStudio project at `C:\Users\Mohan\Documents\XStudio-AntiGravity`
+- XStudio project at `C:\XStudio-AntiGravity`
 - `.env` with NVIDIA_API_KEY configured
 - Dependencies installed (chromadb, langchain, python-docx, etc.)
 

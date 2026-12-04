@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HyperFrames — HTML-First Motion Graphics</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --bg: #0f172a;
+        --panel: #1e293b;
+        --accent: #22d3ee;
+        --accent-dim: #0891b2;
+        --text: #f8fafc;
+        --text-muted: #94a3b8;
+        --glow: rgba(34, 211, 238, 0.35);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        background-color: var(--bg);
+        overflow: hidden;
+        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", Roboto, sans-serif;
+        color: var(--text);
+      }
+      #stage {
+        width: 100%;
+        height: 100%;
+        position: relative;
+        overflow: hidden;
+      }
+      /* Background glow panel */
+      #bg-glow {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 900px;
+        height: 900px;
+        background: radial-gradient(
+          circle,
+          var(--glow) 0%,
+          transparent 70%
+        );
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 0;
+        pointer-events: none;
+      }
+      /* Content container — padding + flex, no absolute */
+      .scene-content {
+        width: 100%;
+        height: 100%;
+        padding: 120px 160px;
+        display: flex;
+        flex-direction: column;
+        gap: 60px;
+        box-sizing: border-box;
+        position: relative;
+        z-index: 1;
+      }
+      /* Hero */
+      #hero-title {
+        font-size: 110px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.05;
+        max-width: 1400px;
+        color: var(--text);
+      }
+      #hero-title .accent {
+        color: var(--accent);
+      }
+      #hero-sub {
+        font-size: 32px;
+        font-weight: 400;
+        color: var(--text-muted);
+        max-width: 900px;
+        line-height: 1.4;
+      }
+      /* Feature grid */
+      #features-label {
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--accent);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+      #feature-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 40px;
+        width: 100%;
+      }
+      .feature-card {
+        background: var(--panel);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 16px;
+        padding: 32px;
+        min-height: 240px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      }
+      .feature-card h3 {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--text);
+      }
+      .feature-card p {
+        font-size: 16px;
+        line-height: 1.5;
+        color: var(--text-muted);
+      }
+      /* CTA */
+      #cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 16px;
+        padding: 18px 40px;
+        background: var(--accent);
+        color: #000;
+        border-radius: 10px;
+        font-size: 20px;
+        font-weight: 700;
+        text-decoration: none;
+        width: fit-content;
+        box-shadow: 0 10px 30px var(--glow);
+      }
+      /* Data labels / stats */
+      #stats {
+        display: flex;
+        gap: 60px;
+        font-family: "SF Mono", Menlo, monospace;
+        font-variant-numeric: tabular-nums;
+      }
+      .stat {
+        font-size: 32px;
+        font-weight: 700;
+        color: var(--text);
+      }
+      .stat label {
+        font-size: 14px;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="stage"
+      data-composition-id="root"
+      data-start="0"
+      data-duration="10"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="bg-glow"></div>
+      <div class="scene-content" id="content">
+        <div id="hero">
+          <h1 id="hero-title">HyperFrames <span class="accent">HTML-First</span> Motion Graphics</h1>
+          <p id="hero-sub">Render MP4/WebM videos from HTML compositions with GSAP timelines — deterministic, frame-accurate, production-ready.</p>
+        </div>
+        <div id="features">
+          <div id="features-label">Related capabilities</div>
+          <div id="feature-grid">
+            <div class="feature-card" id="card-1">
+              <h3>HTML-as-video</h3>
+              <p>Compositions are plain HTML with data-* attributes for timing and GSAP for animation — no code generation layer.</p>
+            </div>
+            <div class="feature-card" id="card-2">
+              <h3>Deterministic capture</h3>
+              <p>Frame-by-frame Chrome capture with FFmpeg H.264/WebM encoding — identical output every render.</p>
+            </div>
+            <div class="feature-card" id="card-3">
+              <h3>Transitions & audio</h3>
+              <p>Shader transitions (flash-through-white, liquid-wipe), TTS captions, and audio-reactive visuals.</p>
+            </div>
+          </div>
+        </div>
+        <div id="stats">
+          <div class="stat">
+            <div>1080p</div>
+            <label>canvas</label>
+          </div>
+          <div class="stat">
+            <div>60</div>
+            <label>fps</label>
+          </div>
+          <div class="stat">
+            <div>MP4 / WebM</div>
+            <label>formats</label>
+          </div>
+        </div>
+        <a id="cta" href="#">Start composing</a>
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // Hero title entrance (from y + opacity)
+      tl.from("#hero-title", {
+        y: 60,
+        opacity: 0,
+        duration: 0.8,
+        ease: "power3.out",
+      }, 0.1);
+
+      // Hero subtitle entrance
+      tl.from("#hero-sub", {
+        y: 30,
+        opacity: 0,
+        duration: 0.6,
+        ease: "power2.out",
+      }, 0.35);
+
+      // Features label
+      tl.from("#features-label", {
+        y: 20,
+        opacity: 0,
+        duration: 0.5,
+        ease: "back.out(1.7)",
+      }, 0.6);
+
+      // Feature cards stagger entrance
+      tl.from(".feature-card", {
+        y: 40,
+        opacity: 0,
+        duration: 0.6,
+        stagger: 0.15,
+        ease: "power2.out",
+      }, 0.8);
+
+      // Stats entrance
+      tl.from("#stats .stat", {
+        y: 30,
+        opacity: 0,
+        duration: 0.5,
+        stagger: 0.1,
+        ease: "back.out(1.4)",
+      }, 1.1);
+
+      // CTA entrance
+      tl.from("#cta", {
+        scale: 0.8,
+        opacity: 0,
+        duration: 0.5,
+        ease: "back.out(1.7)",
+      }, 1.4);
+
+      window.__timelines["root"] = tl;
+    </script>
+  </body>
+</html>
