@@ -53,6 +53,7 @@
 | Express (Crawlee/Playwright/RAG/Workflow/Strategic) | 5000 | `cd web; $env:PORT=5000; node server/server.js` |
 | FastAPI X OS | 8000 | `python -m uvicorn xos_services.main:app --host 127.0.0.1 --port 8000` |
 | Next.js (AI Studio) | 3000 | `cd ai-studio-web; npm run dev -- -p 3000` (پس از `npm install`) |
+| Static bundle (همان صفحهٔ نخست، بدون Node) | 8080 | `node Scripts/serve-local.mjs 8080` (پس از `node Scripts/build-netlify.mjs`) |
 | Ollama | 11434 | سرویس محلی (`qwen3:8b`, `hermes3:3b`, `bge-m3:latest` — نصب و تأییدشده) |
 
 > ⚠️ **پراکسی سیستمی:** روی این ماشین sing-box با پراکسی WinINET (`127.0.0.1:10809`) فعال است و کلاینت‌های
@@ -85,6 +86,9 @@
    `CRAWLEE_PERSIST_STORAGE=false` (مسیر legacy `wmic.exe` در ویندوز ۱۱ حذف شده).
 8. **Dedupe اسکرپ**: هر درخواست Crawlee `uniqueKey` یکتا دارد ⇒ اسکرپ تکراریِ همان URL خطای 404 نمی‌دهد.
 9. **پراکسی**: `httpx.AsyncClient(trust_env=False)` در `xos_services/scraper/router.py` + `NO_PROXY` در `start-all.bat`.
+10. **صفحهٔ نخست**: `ai-studio-web/next.config.ts` در شاخهٔ `STATIC_EXPORT=1` باید `output: "export"` باشد (نه `"standalone"`)،
+    وگرنه `ai-studio-web/out/` ساخته نمی‌شود و Express به قالب قدیمی `web/public/index.html` fallback می‌کند.
+    ساخت: `node Scripts/build-netlify.mjs` (خودش `src/app/api` را موقتاً کنار می‌گذارد چون export با Route Handler سازگار نیست).
 
 ## ۶) وضعیت اعتبارسنجی (۱۲-۰۴-۲۰۲۶، اجرا از canonical)
 

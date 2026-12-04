@@ -5,7 +5,14 @@ const XOS_ORIGIN = process.env.XOS_ORIGIN || "http://127.0.0.1:8000";
 const isStaticExport = process.env.STATIC_EXPORT === "1";
 
 const nextConfig: NextConfig = {
-  ...(isStaticExport ? { output: "standalone" as const } : {}),
+  // STATIC_EXPORT=1 → `output: 'export'` so `next build` emits the static
+  // bundle into ai-studio-web/out (that folder is what Express serves as the
+  // homepage, and what Scripts/build-netlify.mjs copies into deploy/).
+  // NOTE: `output: 'export'` cannot coexist with Route Handlers, therefore
+  // Scripts/build-netlify.mjs moves src/app/api aside for the build.
+  // Using 'standalone' here silently produced .next/standalone instead of out/
+  // and the homepage fell back to the old web/public/index.html template.
+  ...(isStaticExport ? { output: "export" as const } : {}),
   images: { unoptimized: true },
   trailingSlash: true,
   reactStrictMode: true,

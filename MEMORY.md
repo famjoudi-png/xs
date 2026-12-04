@@ -57,3 +57,16 @@
 - **وضعیت تأییدشده (سرویس‌ها از canonical C اجرا شدند):** `/api/scraping/url` (تازه + تکراری) ✅ · `/api/scraping/batch` ✅ · `/api/browser/screenshot|pdf|automate` ✅ · `/api/v1/scraper/url` با `save_to_knowledge` ✅ · `/api/v1/scraper/browser/screenshot` ✅ · RAG: `embeddingProvider=ollama` و `embeddingModel=bge-m3` (۱۰۲۴ بعد) ✅ · `/api/rag/retrieve` (score 0.66) ✅ · `/api/rag/generate` (Ollama `qwen3:8b`) ✅ · `/api/workflow/preset/3` ✅ · `/api/strategic/intelligence` ✅.
 - **Playwright:** chromium build 1234 و 1255 هر دو نصب‌اند؛ `useBrowser=true` و endpointهای browser ✅ کار می‌کنند. `bge-m3:latest` (۱٫۲GB) روی Ollama نصب و تأیید شد ✅.
 - **Sync:** `tools/sync-workspaces.ps1` سوییچ `-CoreOnly` دارد (فقط مسیرهای مالک Core؛ فایل‌های Hermes را لمس نمی‌کند) و در فاز Hermes مقصدِ جدیدتر را overwrite نمی‌کند (`SKIP (destination newer)`) تا کار هم‌زمان Hermes حفظ شود.
+
+## ریشهٔ «به‌هم‌ریختگی صفحهٔ نخست» و رفع آن (۲۰۲۶-۱۲-۰۴)
+
+- **علت:** در `ai-studio-web/next.config.ts` شاخهٔ `STATIC_EXPORT=1` به `output: "standalone"` تغییر کرده بود (کامیت `55af497f0`).
+  با `standalone`، Next.js خروجی را در `.next/standalone` می‌ریزد و **`ai-studio-web/out/` ساخته نمی‌شود**؛ در حالی که
+  `web/server/server.js` صفحهٔ نخست را از `ai-studio-web/out` سرو می‌کند و در نبود آن به `web/public/index.html`
+  (قالب قدیمی ۱۸ اوت) fallback می‌کند ⇒ «صفحهٔ نخست کامل به‌هم‌ریخته».
+- **راه‌حل:** بازگرداندن `output: "export"` در شاخهٔ `STATIC_EXPORT=1` و اجرای ساخت کاننیکال
+  `node Scripts/build-netlify.mjs` (ساخت export با کنارگذاشتن موقت `src/app/api` + ساخت `deploy/` + ۶۰ snapshot API).
+  نتیجه: `ai-studio-web/out/index.html` و `deploy/index.html` ساخته شدند ⇒ `/` روی Express حالا همان صفحهٔ مدرن
+  «X Studio | Universal Content OS & Ecosystem» را نشان می‌دهد (همان رندر `:3000`).
+- **نکتهٔ مهم:** `output: 'export'` با Route Handler سازگار نیست ⇒ همیشه باید از `Scripts/build-netlify.mjs` استفاده شود
+  (یا `src/app/api` موقتاً کنار گذاشته شود). `out/` و `deploy/` در `.gitignore` هستند و کامیت نمی‌شوند.
