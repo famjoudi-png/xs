@@ -34,6 +34,9 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from factory_common import AUDIENCE, safe_json_loads  # noqa: E402
+
 FASTAPI_BASE = os.getenv("FASTAPI_BASE", "http://localhost:8000")
 
 
@@ -56,12 +59,18 @@ def build_seo_metadata(content_id: str, title: str, description: str, tags: list
     }
 
 
-def default_seo(title: str, lines: list[str]) -> tuple[str, list[str]]:
+def default_seo(title: str, lines: list[str], verse_reference: str = "") -> tuple[str, list[str]]:
     """Derive a Persian SEO description and tag list from the content."""
     body = "\n".join(lines[:4])
+    citation = ""
+    if verse_reference:
+        # The corpus is the authoritative source for the on-screen verses —
+        # credit it so the published video cites a real ghazal.
+        citation = f"\nمنبع شعر: {verse_reference}\n"
     description = (
         f"{title}\n\n"
-        f"{body}\n\n"
+        f"{body}\n"
+        f"{citation}\n"
         "غزل و شعر مولانا با موسیقی ایرانی و تصویرسازی اختصاصی.\n"
         "کانال XStudio-AntiGravity — کارخانه محتوای خودکار.\n\n"
         "#مولانا #غزل #شعر #موسیقی_ایرانی #کارخانه_محتوا"
@@ -142,51 +151,69 @@ def _google_credentials(token: str):
     return Credentials(token=token)
 
 
-def extract_video_lines(content_id: str) -> list[str]:
-    """Pull the display lines out of the stored content script."""
+def fetch_script(content_id: str) -> dict:
+    """Load the stored content script for a content_id.
+
+    ``GET /api/v1/knowledge/{id}`` answers with the *normalized* SOP shape,
+    which drops the raw script payload of a capture record. Use
+    ``/api/v1/knowledge/records/{id}`` and tolerate a malformed body.
+    """
     try:
         resp = requests.get(
-            f"{FASTAPI_BASE}/api/v1/knowledge/{content_id}", timeout=20
+            f"{FASTAPI_BASE}/api/v1/knowledge/records/{content_id}", timeout=20
         )
+        if resp.status_code == 404:
+            return {}
         resp.raise_for_status()
         data = resp.json()
     except Exception:
-        return []
+        return {}
+    if not isinstance(data, dict):
+        return {}
     raw = data.get("content")
     if not raw:
-        return []
-    try:
-        parsed = json.loads(raw)
-    except (TypeError, json.JSONDecodeError):
-        return [ln.strip() for ln in str(raw).splitlines() if ln.strip()]
+        return {}
+    parsed = safe_json_loads(raw, default=None)
     if isinstance(parsed, dict):
-        lines = parsed.get("verse") or parsed.get("verses") or parsed.get("lines")
-        if isinstance(lines, list):
-            return [str(v) for v in lines if v]
-        body = parsed.get("body") or parsed.get("content") or ""
-        if isinstance(body, str):
-            return [ln.strip() for ln in body.splitlines() if ln.strip()]
+        return parsed
+    return {"body": str(raw)}
+
+
+def extract_video_lines(content_id: str) -> list[str]:
+    """Pull the display lines out of the stored content script."""
+    parsed = fetch_script(content_id)
+    if not parsed:
+        return []
+    lines = parsed.get("verse") or parsed.get("verses") or parsed.get("lines")
+    if isinstance(lines, list):
+        return [str(v) for v in lines if v]
+    body = parsed.get("body") or parsed.get("content") or ""
+    if isinstance(body, str):
+        return [ln.strip() for ln in body.splitlines() if ln.strip()]
     return []
+
+
+def extract_verse_reference(content_id: str) -> str:
+    """Return the corpus citation for the on-screen verses, if any."""
+    parsed = fetch_script(content_id)
+    reference = parsed.get("verse_reference") or ""
+    return str(reference) if reference else ""
 
 
 def extract_title(content_id: str) -> str:
     """Best-effort title for the uploaded video."""
+    parsed = fetch_script(content_id)
+    title = parsed.get("title_suggested") or parsed.get("title")
+    if title:
+        return str(title)
     try:
-        resp = requests.get(f"{FASTAPI_BASE}/api/v1/knowledge/{content_id}", timeout=20)
+        resp = requests.get(
+            f"{FASTAPI_BASE}/api/v1/knowledge/records/{content_id}", timeout=20
+        )
         resp.raise_for_status()
         data = resp.json()
     except Exception:
         return "غزل مولانا"
-    raw = data.get("content")
-    if raw:
-        try:
-            parsed = json.loads(raw)
-            if isinstance(parsed, dict):
-                title = parsed.get("title_suggested") or parsed.get("title")
-                if title:
-                    return str(title)
-        except (TypeError, json.JSONDecodeError):
-            pass
     return data.get("title") or "غزل مولانا"
 
 
@@ -246,7 +273,7 @@ def store_publish_result(content_id: str, video_url: str | None) -> str:
             },
             "contextual": {
                 "business_goal": "انتشار ویدیو مولانا در یوتوب",
-                "target_audience": "علاقه‌مندان ادبیات کلاسیک ایرانی و موسیقی مولانا",
+                "target_audience": AUDIENCE,
                 "target_platform": "youtube",
                 "ai_model": "youtube-data-api-v3",
                 "funnel_layer": "publish",
@@ -285,8 +312,10 @@ def main() -> None:
 
     title = extract_title(args.content_id)
     lines = extract_video_lines(args.content_id)
-    description, tags = default_seo(title, lines)
+    reference = extract_verse_reference(args.content_id)
+    description, tags = default_seo(title, lines, reference)
     metadata = build_seo_metadata(args.content_id, title, description, tags)
+    metadata["verse_reference"] = reference
 
     # بستهٔ آمادهٔ انتشار (metadata + description + thumbnail) ساخته می‌شود
     package_dir = write_publish_package(args.content_id, video_path, metadata)

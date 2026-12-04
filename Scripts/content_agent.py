@@ -40,6 +40,10 @@ OLLAMA_BASE = os.getenv("OLLAMA_BASE", "http://localhost:11434")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "hermes3:3b")
 FASTAPI_BASE = os.getenv("FASTAPI_BASE", "http://localhost:8000")
 OLLAMA_TIMEOUT = int(os.getenv("OLLAMA_TIMEOUT", "300"))
+# The 6 GB GTX 1060 cannot allocate the default KV cache (a 2.9 GB CUDA
+# buffer) and the request dies with HTTP 500. 4096 keeps the prompt plus the
+# script comfortably in range while fitting in VRAM.
+OLLAMA_NUM_CTX = int(os.getenv("OLLAMA_NUM_CTX", "4096"))
 
 
 def _now_iso() -> str:
@@ -47,17 +51,33 @@ def _now_iso() -> str:
 
 
 def get_discovery_item(video_id: str) -> dict | None:
-    """بررسی وجود ایدة کشف‌شده در Knowledge Store (مطابق source_ref)."""
+    """Find the discovery record in the Knowledge Store by its source_ref.
+
+    ``GET /api/v1/knowledge/records`` ignores the ``query`` parameter and always
+    answers with ``{"records": [...]}`` — so matching ``source_ref`` has to
+    happen here, otherwise the lookup silently returns an unrelated record.
+    """
+    want_ref = f"youtube:{video_id}"
     try:
         resp = requests.get(
             f"{FASTAPI_BASE}/api/v1/knowledge/records",
-            params={"query": f"youtube:{video_id}", "limit": 5},
+            params={"limit": 200},
             timeout=30,
         )
         resp.raise_for_status()
         data = resp.json()
-        results = data if isinstance(data, list) else data.get("results", [])
-        return results[0] if results else None
+        if isinstance(data, list):
+            records = data
+        else:
+            records = data.get("records") or data.get("results") or []
+        for record in records:
+            if isinstance(record, dict) and record.get("source_ref") == want_ref:
+                return record
+        print(
+            f"[Content] رکورد کشف با source_ref={want_ref} یافت نشد",
+            file=sys.stderr,
+        )
+        return None
     except Exception as exc:  # noqa: BLE001
         print(f"[Content] جستجوی Knowledge Store شکست خورد: {exc}", file=sys.stderr)
         return None
@@ -268,7 +288,9 @@ def parse_script_response(content: str, video_title: str) -> dict:
         "hook": hook or body[:200],
         "body": body or content.strip(),
         "cta": cta or "لایک و اشتراک بگذارید",
-        "title_suggested": clean_title(str(data.get("title_suggested") or video_title)),
+        "title_suggested": clean_title(
+            strip_internal_prefix(str(data.get("title_suggested") or video_title))
+        ),
         "tags": [str(t) for t in tags][:12],
         "duration_estimate": duration_estimate,
         "verse": verse,
@@ -323,6 +345,20 @@ def pick_verse_from_corpus(seed_text: str = "", limit: int = 4) -> list[str]:
     return lines[:limit]
 
 
+def strip_internal_prefix(raw: str) -> str:
+    """Remove the internal Discovery label before the title reaches YouTube.
+
+    Discovery stores records as "یوتوب کشف: <title>" — that prefix is an
+    internal bookkeeping label and must never appear in a published title.
+    """
+    title = (raw or "").strip()
+    for prefix in ("یوتوب کشف:", "یوتوب کشف -", "یوتوب کشف —"):
+        if title.startswith(prefix):
+            title = title[len(prefix):].strip()
+            break
+    return title
+
+
 def clean_title(raw: str) -> str:
     """Normalise a model-produced title (strip stray separators, cap length)."""
     title = (raw or "").strip()
@@ -365,7 +401,11 @@ def generate_script(video_title: str, video_description: str, style: str = "شع
             {"role": "user", "content": user_prompt},
         ],
         "stream": False,
-        "options": {"temperature": 0.6, "num_predict": 700},
+        "options": {
+            "temperature": 0.6,
+            "num_predict": 700,
+            "num_ctx": OLLAMA_NUM_CTX,
+        },
     }
 
     resp = requests.post(f"{OLLAMA_BASE}/api/chat", json=payload, timeout=OLLAMA_TIMEOUT)
@@ -384,7 +424,9 @@ def store_content_result(video_id: str, script_data: dict, style: str) -> str:
         "title": f"اسکریپت ویدیو: {script_data.get('title_suggested', video_id)}",
         "content": json.dumps(script_data, ensure_ascii=False, indent=2),
         "source_type": "report",
-        "source_ref": f"youtube:{video_id}",
+        # Must NOT collide with the discovery record's "youtube:<video_id>" —
+        # otherwise the Content lookup below can pick up its own script.
+        "source_ref": f"script:{video_id}",
         "metadata": {
             "operational": {
                 "creator_agent": "content-agent",
@@ -429,7 +471,7 @@ def main() -> None:
     # یافتن ایدة منبع در Knowledge Store
     source = get_discovery_item(args.video_id)
     if source:
-        video_title = source.get("title", "")
+        video_title = strip_internal_prefix(source.get("title", ""))
         video_description = source.get("content", "")
         print(f"[Content] ایدة منبع یافت شد: {video_title[:60]}")
     else:

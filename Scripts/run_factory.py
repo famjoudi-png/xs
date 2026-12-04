@@ -19,6 +19,7 @@ YouTube Content Factory Pipeline — XStudio-AntiGravity
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -29,9 +30,9 @@ AGENTS = [
     ("1 discovery", "discovery_agent.py", ["--keywords", None, "--max-results", "10"]),
     ("2 content", "content_agent.py", ["--video-id", None, "--style", "شعر و غزل"]),
     ("3 audio", "audio_agent.py", ["--content-id", None, "--style", "غزل مولانا"]),
-    ("4 video", "video_agent.py", ["--content-id", None]),
-    ("5 assembly", "assembly_agent.py", ["--content-id", None]),
-    ("6 publish", "publish_agent.py", ["--content-id", None]),
+    ("4 video", "video_agent.py", ["--content-id", None, "--audio-path", None]),
+    ("5 assembly", "assembly_agent.py", ["--content-id", None, "--video-path", None, "--audio-path", None]),
+    ("6 publish", "publish_agent.py", ["--content-id", None, "--video-path", None]),
 ]
 
 
@@ -41,11 +42,34 @@ def run_agent(name: str, script: str, args: list[str]) -> tuple[int, str]:
     print(f"▶ مرحله {name}: {script}")
     print(f"{'='*60}\n")
     cmd = [sys.executable, str(SCRIPTS_DIR / script)] + [a for a in args if a is not None]
-    result = subprocess.run(cmd, cwd=SCRIPTS_DIR.parent, capture_output=True, text=True)
+    # Force UTF-8 on both ends of the pipe: a parent with a cp1252 console
+    # otherwise makes the child die with UnicodeEncodeError on Persian text.
+    env = dict(os.environ)
+    env["PYTHONIOENCODING"] = "utf-8"
+    env["PYTHONUTF8"] = "1"
+    result = subprocess.run(
+        cmd,
+        cwd=SCRIPTS_DIR.parent,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env=env,
+    )
     print(result.stdout)
     if result.stderr:
         print("STDERR:", result.stderr, file=sys.stderr)
     return result.returncode, result.stdout
+
+
+def _path_from_stdout(stdout: str, label: str) -> str | None:
+    """Read a machine-readable ``LABEL=<path>`` line out of a stage's stdout."""
+    for line in (stdout or "").splitlines():
+        if f"{label}=" in line:
+            value = line.split(f"{label}=", 1)[1].strip().strip(",;()[]\"'")
+            if value:
+                return value
+    return None
 
 
 def _last_id(stdout: str, label: str) -> str | None:
@@ -91,66 +115,44 @@ def _require(value: str | None, what: str, stage: str) -> str:
     return value
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description="YouTube Content Factory Pipeline")
-    parser.add_argument("--keywords", default="مولانا غزل,رومی شعر", help="کلمات کلیدی برای Discovery")
-    parser.add_argument("--video-id", default=None, help="شناسه ویدیوی یوتوب برای شروع از مرحله ۲")
-    parser.add_argument("--content-id", default=None, help="شناسه محتوای ذخیره‌شده برای شروع از مرحله ۳+")
-    parser.add_argument("--style", default="شعر و غزل", help="سبک تولید محتوا")
-    args = parser.parse_args()
+class PipelineContext:
+    """Values handed from one stage to the next."""
 
-    # اگر content_id داده شده باشد، از مرحله ۳ شروع می‌کنیم
-    if args.content_id:
-        print(f"[Pipeline] شروع از مرحله ۳ با content_id: {args.content_id}")
-        for name, script, cmd_args in AGENTS[2:]:
-            stage_args = list(cmd_args)
-            stage_args[stage_args.index("--content-id") + 1] = args.content_id
-            exit_code, _ = run_agent(name, script, stage_args)
-            if exit_code != 0:
-                print(f"[Pipeline] شکست در مرحله {name} (exit {exit_code})")
-                sys.exit(exit_code)
-        return
+    def __init__(self, args: argparse.Namespace) -> None:
+        self.args = args
+        self.video_id: str | None = args.video_id
+        self.content_id: str | None = args.content_id
+        self.audio_path: str | None = None
+        self.video_path: str | None = None
+        self.final_path: str | None = None
 
-    if args.video_id:
-        print(f"[Pipeline] شروع از مرحله ۲ با video_id: {args.video_id}")
-        content_id = args.content_id
-        for name, script, cmd_args in AGENTS[1:]:
-            stage_args = list(cmd_args)
-            if "--video-id" in stage_args:
-                stage_args[stage_args.index("--video-id") + 1] = args.video_id
-            elif "--content-id" in stage_args:
-                stage_args[stage_args.index("--content-id") + 1] = content_id or ""
-            exit_code, stdout = run_agent(name, script, stage_args)
-            if exit_code != 0:
-                print(f"[Pipeline] شکست در مرحله {name} (exit {exit_code})")
-                sys.exit(exit_code)
-            if name.startswith("2 "):
-                content_id = _last_id(stdout, "شناسه") or content_id
-                content_id = _require(content_id, "content_id", "content")
-        return
 
-    # اجرای کامل از مرحله ۱ — مراحل به‌صورت زنجیره‌ای به هم وصل می‌شوند:
-    # Discovery → video_id → Content → content_id → Audio/Video/Assembly/Publish
-    print("[Pipeline] شروع کامل لوله تولید یوتوب مولانا")
+def _stage_args(name: str, cmd_args: list[str], ctx: PipelineContext) -> list[str]:
+    """Build the argument list for one stage (always a fresh list)."""
+    stage_args = list(cmd_args)
+    if "--keywords" in stage_args:
+        stage_args[stage_args.index("--keywords") + 1] = ctx.args.keywords
+    if "--video-id" in stage_args:
+        stage_args[stage_args.index("--video-id") + 1] = ctx.video_id or ""
+    if "--content-id" in stage_args:
+        stage_args[stage_args.index("--content-id") + 1] = ctx.content_id or ""
+    if "--audio-path" in stage_args:
+        stage_args[stage_args.index("--audio-path") + 1] = ctx.audio_path or ""
+    if "--video-path" in stage_args:
+        stage_args[stage_args.index("--video-path") + 1] = ctx.video_path or ""
+    if "--style" in stage_args:
+        style_flag = stage_args.index("--style") + 1
+        if name.startswith("3 "):
+            stage_args[style_flag] = "غزل مولانا"
+        else:
+            stage_args[style_flag] = ctx.args.style
+    return stage_args
 
-    video_id = None
-    content_id = None
 
-    for name, script, cmd_args in AGENTS:
-        stage_args = list(cmd_args)
-        if "--keywords" in stage_args:
-            stage_args[stage_args.index("--keywords") + 1] = args.keywords
-        if "--video-id" in stage_args:
-            stage_args[stage_args.index("--video-id") + 1] = video_id or ""
-        if "--content-id" in stage_args:
-            stage_args[stage_args.index("--content-id") + 1] = content_id or ""
-        if "--style" in stage_args:
-            style_flag = stage_args.index("--style") + 1
-            if name.startswith("3 "):
-                stage_args[style_flag] = "غزل مولانا"
-            else:
-                stage_args[style_flag] = args.style
-
+def _run_stages(stages, ctx: PipelineContext) -> None:
+    """Run the given stages in order, chaining ids and paths between them."""
+    for name, script, cmd_args in stages:
+        stage_args = _stage_args(name, cmd_args, ctx)
         exit_code, stdout = run_agent(name, script, stage_args)
         if exit_code != 0:
             print(f"[Pipeline] شکست در مرحله {name} (exit {exit_code})")
@@ -160,17 +162,57 @@ def main() -> None:
             # Prefer the explicit VIDEO_ID handoff; fall back to parsing the URL.
             # Never reuse a knowledge-record uuid here: Content looks records up
             # by "youtube:<video_id>", so a uuid silently finds nothing.
-            video_id = _declared_video_id(stdout) or _youtube_id(stdout)
-            video_id = _require(video_id, "video_id", "discovery")
-            print(f"[Pipeline] video_id مرحله بعد: {video_id}")
+            ctx.video_id = _declared_video_id(stdout) or _youtube_id(stdout)
+            ctx.video_id = _require(ctx.video_id, "video_id", "discovery")
+            print(f"[Pipeline] video_id مرحله بعد: {ctx.video_id}")
         elif name.startswith("2 "):
-            content_id = _last_id(stdout, "شناسه")
-            content_id = _require(content_id, "content_id", "content")
-            print(f"[Pipeline] content_id مرحله بعد: {content_id}")
+            ctx.content_id = _last_id(stdout, "شناسه")
+            ctx.content_id = _require(ctx.content_id, "content_id", "content")
+            print(f"[Pipeline] content_id مرحله بعد: {ctx.content_id}")
+        elif name.startswith("3 "):
+            ctx.audio_path = _path_from_stdout(stdout, "AUDIO_PATH")
+        elif name.startswith("4 "):
+            ctx.video_path = _path_from_stdout(stdout, "VIDEO_PATH")
+        elif name.startswith("5 "):
+            ctx.final_path = _path_from_stdout(stdout, "FINAL_PATH")
 
+
+def _report(ctx: PipelineContext) -> None:
     print("\n[Pipeline] تمام مراحل با موفقیت تکمیل شد.")
-    if content_id:
-        print(f"[Pipeline] شناسه محتوای نهایی: {content_id}")
+    if ctx.content_id:
+        print(f"[Pipeline] شناسه محتوای نهایی: {ctx.content_id}")
+    if ctx.final_path:
+        print(f"[Pipeline] فایل نهایی: {ctx.final_path}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="YouTube Content Factory Pipeline")
+    parser.add_argument("--keywords", default="مولانا غزل,رومی شعر", help="کلمات کلیدی برای Discovery")
+    parser.add_argument("--video-id", default=None, help="شناسه ویدیوی یوتوب برای شروع از مرحله ۲")
+    parser.add_argument("--content-id", default=None, help="شناسه محتوای ذخیره‌شده برای شروع از مرحله ۳+")
+    parser.add_argument("--style", default="شعر و غزل", help="سبک تولید محتوا")
+    args = parser.parse_args()
+
+    ctx = PipelineContext(args)
+
+    # اگر content_id داده شده باشد، از مرحله ۳ شروع می‌کنیم
+    if args.content_id:
+        print(f"[Pipeline] شروع از مرحله ۳ با content_id: {args.content_id}")
+        _run_stages(AGENTS[2:], ctx)
+        _report(ctx)
+        return
+
+    if args.video_id:
+        print(f"[Pipeline] شروع از مرحله ۲ با video_id: {args.video_id}")
+        _run_stages(AGENTS[1:], ctx)
+        _report(ctx)
+        return
+
+    # اجرای کامل از مرحله ۱ — مراحل به‌صورت زنجیره‌ای به هم وصل می‌شوند:
+    # Discovery → video_id → Content → content_id → Audio/Video/Assembly/Publish
+    print("[Pipeline] شروع کامل لوله تولید یوتوب مولانا")
+    _run_stages(AGENTS, ctx)
+    _report(ctx)
 
 
 if __name__ == "__main__":

@@ -29,6 +29,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from media_render import MediaRenderError, assemble_final  # noqa: E402
+from factory_common import AUDIENCE, probe_media_duration  # noqa: E402
 
 FASTAPI_BASE = os.getenv("FASTAPI_BASE", "http://localhost:8000")
 
@@ -62,7 +63,7 @@ def store_assembly_result(content_id: str, final_path: str | None) -> str:
             },
             "contextual": {
                 "business_goal": "ترکیب و مونتاژ ویدیوی مولانا برای کارخانه محتوای یوتوب",
-                "target_audience": "ضدان Relationship با ادبیات کلاسیک ایرانی",
+                "target_audience": AUDIENCE,
                 "target_platform": "youtube",
                 "ai_model": "ffmpeg/assembly-local",
                 "funnel_layer": "assembly",
@@ -108,6 +109,16 @@ def main() -> None:
     if not audio_path.exists():
         print(f"[Assembly] فایل صوتی پیدا نشد: {audio_path}", file=sys.stderr)
         raise SystemExit(2)
+
+    video_s = probe_media_duration(video_path, default=0.0)
+    audio_s = probe_media_duration(audio_path, default=0.0)
+    if video_s and audio_s and abs(video_s - audio_s) > 1.0:
+        # assemble_final muxes with -shortest, so the longer track gets cut.
+        print(
+            f"[Assembly] هشدار: مدت ویدیو ({video_s:.1f}s) و صوت ({audio_s:.1f}s) "
+            "برابر نیست — بخشی از فایل بلندتر بریده می‌شود.",
+            file=sys.stderr,
+        )
 
     try:
         result = assemble_final(video_path, audio_path, final_path)

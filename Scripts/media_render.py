@@ -159,6 +159,77 @@ def pick_font() -> str:
     raise MediaRenderError("no Persian-capable font found on this machine")
 
 
+def _measure_text_px(text: str, font: str, fontsize: int, probe_dir: Path) -> int:
+    """Return the rendered width of ``text`` in pixels (0 when unmeasurable).
+
+    ffmpeg's drawtext exposes the shaped text width only at render time, so
+    the text is drawn once on a wide black canvas and the columns that carry
+    ink are counted.  The canvas is wider than any realistic Persian title,
+    so the measurement never truncates.
+    """
+    probe_dir.mkdir(parents=True, exist_ok=True)
+    text_path = probe_dir / "measure.txt"
+    text_path.write_text(text, encoding="utf-8")
+    canvas_w = 4000
+    canvas_h = max(200, int(fontsize) * 4)
+    vf = (
+        "drawtext=fontfile='{font}':textfile='{text}':fontcolor=white:"
+        "fontsize={fs}:x=0:y=(h-text_h)/2"
+    ).format(font=font, text=_ffmpeg_path(str(text_path)), fs=int(fontsize))
+    proc = subprocess.run(
+        [
+            ffmpeg_bin(), "-y", "-hide_banner", "-loglevel", "error",
+            "-f", "lavfi", "-i", f"color=c=black:s={canvas_w}x{canvas_h}:d=0.2",
+            "-vf", vf, "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "gray", "-",
+        ],
+        capture_output=True,
+    )
+    raw = proc.stdout or b""
+    if proc.returncode != 0 or len(raw) < canvas_w * canvas_h:
+        return 0
+    first = last = -1
+    for x in range(canvas_w):
+        if max(raw[x::canvas_w]) > 20:
+            if first < 0:
+                first = x
+            last = x
+    if first < 0:
+        return 0
+    return last - first + 1
+
+
+def _fit_fontsize(
+    text: str,
+    font: str,
+    base_size: int,
+    max_width: int,
+    probe_dir: Path,
+    min_size: int = 22,
+) -> int:
+    """Shrink ``base_size`` until the rendered text fits inside ``max_width``.
+
+    Titles and verses are variable length; a fixed font size pushes longer
+    Persian text outside the frame (drawtext centres it, so it bleeds off
+    both edges).  The size is reduced proportionally and verified by a
+    second measurement, then nudged down until it really fits.
+    """
+    if not text or not text.strip() or max_width <= 0:
+        return base_size
+    size = int(base_size)
+    measured = _measure_text_px(text, font, size, probe_dir)
+    if measured <= 0 or measured <= max_width:
+        return size
+    scale = max_width / float(measured)
+    size = int(size * scale * 0.98)
+    if size < min_size:
+        size = min_size
+    measured = _measure_text_px(text, font, size, probe_dir)
+    while measured > max_width and size > min_size:
+        size = max(min_size, size - 2)
+        measured = _measure_text_px(text, font, size, probe_dir)
+    return size
+
+
 def _run(args: Sequence[str], timeout: int = 900) -> subprocess.CompletedProcess:
     """Run a command and raise MediaRenderError with stderr on failure."""
     proc = subprocess.run(
@@ -347,14 +418,19 @@ def render_persian_video(
         "vignette=PI/5",
     ]
 
+    probe_dir = Path(tmp_dir) / "measure"
+
     if title:
+        title_fs = _fit_fontsize(
+            title, font_for_ff, 54, width - 2 * 70, probe_dir
+        )
         filters.append(
             "drawtext=fontfile='{font}':{text}:fontcolor=0xF5E6C8:"
             "fontsize={fs}:x=(w-text_w)/2:y=h*0.12:shadowcolor=black@0.6:"
             "shadowx=3:shadowy=3".format(
                 font=font_for_ff,
                 text=_textfile_option(title, tmp_dir, "title"),
-                fs=54,
+                fs=title_fs,
             )
         )
 
@@ -365,6 +441,9 @@ def render_persian_video(
         line_h = 46
         start_y = (height - line_h * len(body)) // 2 + 10
         for idx, line in enumerate(body):
+            line_fs = _fit_fontsize(
+                line, font_for_ff, 40, width - 2 * 60, probe_dir
+            )
             filters.append(
                 "drawtext=fontfile='{font}':{text}:fontcolor=white:"
                 "fontsize={fs}:x=(w-text_w)/2:y={y}:line_spacing=12:"
@@ -372,7 +451,7 @@ def render_persian_video(
                 "alpha=min(1\\,0.25+0.75*(t/{dur}))".format(
                     font=font_for_ff,
                     text=_textfile_option(line, tmp_dir, f"line{idx}"),
-                    fs=40,
+                    fs=line_fs,
                     y=start_y + idx * line_h,
                     dur=max(1.0, duration_s),
                 )

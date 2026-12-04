@@ -40,6 +40,10 @@ PYTHON = sys.executable or "python"
 
 FASTAPI_BASE = os.getenv("FASTAPI_BASE", "http://localhost:8000")
 
+# Same audience string as Scripts/factory_common.py — one source of truth for
+# the metadata written by every stage.
+AUDIENCE = "علاقه‌مندان به ادبیات کلاسیک ایرانی"
+
 STAGE_ORDER = ["discovery", "content", "audio", "video", "assembly", "publish"]
 
 
@@ -217,9 +221,16 @@ class PipelineEngine:
         script = SCRIPTS_DIR / name
         if not script.exists():
             raise StageFailure(f"agent missing: {script}")
+        # Force UTF-8 on both ends of the pipe. A parent started with a
+        # cp1252 console (e.g. uvicorn on Windows) otherwise makes the child
+        # die with UnicodeEncodeError while printing Persian text.
+        env = dict(os.environ)
+        env["PYTHONIOENCODING"] = "utf-8"
+        env["PYTHONUTF8"] = "1"
         return subprocess.run(
             [PYTHON, str(script), *args],
-            capture_output=True, text=True, timeout=timeout, cwd=str(REPO_ROOT),
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=timeout, cwd=str(REPO_ROOT), env=env,
         )
 
     # Stage 1 — Discovery
@@ -268,7 +279,8 @@ class PipelineEngine:
                     f"لینک: {item.get('url', '')}"
                 )
             prompt_text = (
-                f"براسساری محتواای بر بنيان سطر مولانا بر أساس هر کلید {item.get('keyword', '')}"
+                f"برگزینش محتوای فارسی بر پایهٔ شعر مولانا بر اساس هر کلید "
+                f"{item.get('keyword', '')}"
             )
             payload = {
                 "title": title,
@@ -286,7 +298,7 @@ class PipelineEngine:
                     },
                     "contextual": {
                         "business_goal": "کشف ایدهٔ محتوای یوتیوب برای کارخانه محتوا",
-                        "target_audience": "عالقین ادبیاتیین شعرفان",
+                        "target_audience": AUDIENCE,
                         "target_platform": "youtube",
                         "funnel_layer": "discovery",
                         "prompt_text": prompt_text,
@@ -367,7 +379,9 @@ class PipelineEngine:
             "--content-id", content_id,
             "--style", context.get("style") or "غزل مولانا",
         ])
-        audio_path = self._extract_path(proc.stdout, r"مسیر فایل صوتی[^:]*:\s*(\S+)")
+        audio_path = self._path_from_stdout(proc.stdout, "AUDIO_PATH")
+        if not audio_path:
+            audio_path = self._extract_path(proc.stdout, r"مسیر فایل صوتی[^:]*:\s*(\S+)")
         if not audio_path:
             audio_path = f"outputs/audio/{content_id}.mp3"
         record_id = self._extract_id(proc.stdout, r"ذخیره شد با شناسه:\s*(\S+)")
@@ -386,6 +400,21 @@ class PipelineEngine:
         m = re.search(pattern, text or "")
         return m.group(1).strip() if m else None
 
+    @staticmethod
+    def _path_from_stdout(stdout: str, label: str) -> str | None:
+        """Read a machine-readable ``LABEL=<path>`` line out of a stage's stdout.
+
+        The agents print ``AUDIO_PATH=`` / ``VIDEO_PATH=`` / ``FINAL_PATH=``;
+        the Persian prose patterns used elsewhere never match those lines, so
+        without this helper every stage silently fell back to a guessed path.
+        """
+        for line in (stdout or "").splitlines():
+            if f"{label}=" in line:
+                value = line.split(f"{label}=", 1)[1].strip().strip(",;()[]\"'")
+                if value:
+                    return value
+        return None
+
     # Stage 4 — Video
     def _stage_video(self, context: dict[str, Any]) -> dict[str, Any]:
         content_id = context.get("content_id")
@@ -397,7 +426,9 @@ class PipelineEngine:
             args += ["--audio-path", str(context["audio_path"])]
         proc = self._agent("video_agent.py", args)
 
-        video_path = self._extract_path(proc.stdout, r"مسیر ویدیو[^:]*:\s*(\S+)")
+        video_path = self._path_from_stdout(proc.stdout, "VIDEO_PATH")
+        if not video_path:
+            video_path = self._extract_path(proc.stdout, r"مسیر ویدیو[^:]*:\s*(\S+)")
         if not video_path:
             video_path = f"outputs/video/{content_id}.mp4"
         record_id = self._extract_id(proc.stdout, r"ذخیره شد با شناسه:\s*(\S+)")
@@ -424,7 +455,9 @@ class PipelineEngine:
             args += ["--audio-path", str(context["audio_path"])]
         proc = self._agent("assembly_agent.py", args, timeout=1800)
 
-        final = self._extract_path(proc.stdout, r"(outputs/final/\S+\.mp4)")
+        final = self._path_from_stdout(proc.stdout, "FINAL_PATH")
+        if not final:
+            final = self._extract_path(proc.stdout, r"(outputs/final/\S+\.mp4)")
         if not final:
             final = f"outputs/final/{content_id}_final.mp4"
         record_id = self._extract_id(proc.stdout, r"ذخیره شد با شناسه:\s*(\S+)")

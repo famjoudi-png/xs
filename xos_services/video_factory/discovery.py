@@ -208,6 +208,36 @@ def _discover_crawlee(keywords: list[str], max_results: int,
     return items, "ok" if items else "empty"
 
 
+def _discover_crawlee_resilient(keywords: list[str], max_results: int,
+                                out_dir: Path) -> tuple[list[dict], str]:
+    """Crawlee discovery with a retry.
+
+    YouTube search is client-side rendered and occasionally serves a page
+    without results (consent wall, A/B bucket, transient hydration failure).
+    A single empty page must not fail the whole factory run, so retry once
+    with the keywords reversed and a short pause.
+    """
+    items, status = _discover_crawlee(keywords, max_results, out_dir)
+    if items:
+        return items, status
+
+    time.sleep(3)
+    retry_keywords = list(reversed(keywords))
+    retry_items, retry_status = _discover_crawlee(retry_keywords, max_results, out_dir)
+    if retry_items:
+        for item in retry_items:
+            item["keyword"] = keyword
+        return retry_items, f"{status}->retry-ok"
+
+    # Last resort: one keyword at a time — a long multi-word Persian query
+    # often returns nothing while a short one works.
+    for keyword in keywords:
+        single, single_status = _discover_crawlee([keyword], max_results, out_dir)
+        if single:
+            return single, f"{status}->single-ok({single_status})"
+    return items, status
+
+
 # ---------------------------------------------------------------------------
 # Provider 3 — Mock
 # ---------------------------------------------------------------------------
@@ -216,7 +246,16 @@ def _discover_mock(keywords: list[str], max_results: int) -> tuple[list[dict], s
     items: list[dict[str, Any]] = []
     pool = list(_MOCK_POOL)
     for keyword in keywords:
-        matches = [p for p in pool if p[0] == keyword] or pool
+        tokens = {t for t in keyword.split() if len(t) > 2}
+        matches = [p for p in pool if p[0] == keyword]
+        if not matches:
+            # A multi-word query ("مولانا دیوان شمس غزل") shares a token with
+            # the fixtures — match on any shared token instead of the exact
+            # phrase, otherwise the mock provider returns nothing at all.
+            matches = [
+                p for p in pool
+                if tokens & {t for t in p[0].split() if len(t) > 2}
+            ] or pool
         for idx, (kw, title, channel, _tag) in enumerate(matches):
             if len(items) >= max_results * max(1, len(keywords)):
                 break
@@ -245,7 +284,7 @@ def discover(keywords: list[str], max_results: int = 5, source: str = "auto",
     order = {
         "auto": ["apify", "crawlee", "mock"],
         "apify": ["apify"],
-        "crawlee": ["crawlee"],
+        "crawlee": ["crawlee", "mock"],
         "mock": ["mock"],
     }.get(source, ["apify", "crawlee", "mock"])
 
@@ -253,7 +292,7 @@ def discover(keywords: list[str], max_results: int = 5, source: str = "auto",
         if provider == "apify":
             items, status = _discover_apify(keywords, max_results)
         elif provider == "crawlee":
-            items, status = _discover_crawlee(keywords, max_results, out)
+            items, status = _discover_crawlee_resilient(keywords, max_results, out)
         else:
             items, status = _discover_mock(keywords, max_results)
         provider_status[provider] = status

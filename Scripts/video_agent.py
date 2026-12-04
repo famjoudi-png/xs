@@ -29,6 +29,12 @@ if str(PROJECT_ROOT) not in sys.path:
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from media_render import MediaRenderError, render_persian_video  # noqa: E402
+from factory_common import (  # noqa: E402
+    AUDIENCE,
+    probe_media_duration,
+    safe_json_loads,
+    stable_seed,
+)
 
 FASTAPI_BASE = os.getenv("FASTAPI_BASE", "http://localhost:8000")
 
@@ -38,26 +44,40 @@ def _now_iso() -> str:
 
 
 def get_content_item(content_id: str) -> dict | None:
+    """Fetch the stored script record.
+
+    ``GET /api/v1/knowledge/{id}`` answers with the *normalized* SOP shape,
+    which drops the raw ``content`` payload of a capture record. The agents
+    need the raw script, so use ``/api/v1/knowledge/records/{id}``.
+    """
     try:
-        resp = requests.get(f"{FASTAPI_BASE}/api/v1/knowledge/{content_id}", timeout=30)
+        resp = requests.get(
+            f"{FASTAPI_BASE}/api/v1/knowledge/records/{content_id}", timeout=30
+        )
+        if resp.status_code == 404:
+            print(f"[Video] رکورد محتوا یافت نشد: {content_id}", file=sys.stderr)
+            return None
         resp.raise_for_status()
-        return resp.json()
+        data = resp.json()
+        return data if isinstance(data, dict) else None
     except Exception as exc:  # noqa: BLE001
         print(f"[Video] دریافت محتوا شکست خورد: {exc}", file=sys.stderr)
         return None
 
 
-def generate_video_plan(script_data: dict, style: str = "م encontraron متن") -> dict:
+def generate_video_plan(script_data: dict, style: str = "غزل مولانا") -> dict:
     """طرح تولید بصری بر اساس اسکریپت."""
     return {
-        "visual_style": "cinematic_persian_poetry",
+        "visual_style": style or "cinematic_persian_poetry",
         "scenes": [
-            {"time": "0-10s", "visual": "تصویرMolana + متن hook"},
-            {"time": "10-40s", "visual": "انیمیشن خط ایران + متن body"},
-            {"time": "40-60s", "visual": " Screen CTA + ل لوگوی کانال"},
+            {"time": "0-10s", "visual": "تصویر مولانا + متن قلاب"},
+            {"time": "10-40s", "visual": "تایپوگرافی خوشنویسی فارسی + متن غزل"},
+            {"time": "40-60s", "visual": "صفحهٔ دعوت به اقدام + لوگوی کانال"},
         ],
         "music_sync": True,
         "duration_estimate": script_data.get("duration_estimate", 60),
+        "verse_reference": script_data.get("verse_reference", ""),
+        "verse_source_url": script_data.get("verse_source_url", ""),
     }
 
 
@@ -102,7 +122,7 @@ def store_video_result(content_id: str, video_path: str | None, plan: dict) -> s
             },
             "contextual": {
                 "business_goal": "تولید محتوای بصری مولانا برای کارخانه محتوای یوتوب",
-                "target_audience": "ضدان Relationship با ادبیات کلاسیک ایرانی",
+                "target_audience": AUDIENCE,
                 "target_platform": "youtube",
                 "ai_model": "ffmpeg-render-typography",
                 "funnel_layer": "video",
@@ -128,13 +148,37 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Video Agent for Molana content")
     parser.add_argument("--content-id", required=True, help="شناسه اسکریپت از Content Agent")
     parser.add_argument("--audio-path", default=None, help="مسیر فایل صوتی تولیدشده")
-    parser.add_argument("--duration", type=float, default=30.0, help="طول ویدیو (ثانیه)")
+    parser.add_argument(
+        "--duration",
+        type=float,
+        default=0.0,
+        help="طول ویدیو (ثانیه). پیش‌فرض: هم‌طول فایل صوتی",
+    )
+    parser.add_argument(
+        "--allow-missing-content",
+        action="store_true",
+        help="با نبود اسکریپت هم ادامه بده (پیش‌فرض: خطا و توقف)",
+    )
     args = parser.parse_args()
 
     print(f"[Video] تولید محتوای بصری برای: {args.content_id}")
 
     content = get_content_item(args.content_id)
-    script_data = json.loads(content.get("content", "{}")) if content else {}
+    script_data: dict = {}
+    if content:
+        # One malformed record must not abort the whole factory run.
+        loaded = safe_json_loads(content.get("content", ""), default={})
+        script_data = loaded if isinstance(loaded, dict) else {}
+        print(f"[Video] اسکریپت یافت شد: {script_data.get('title_suggested', 'N/A')[:60]}")
+    elif args.allow_missing_content:
+        print("[Video] اسکریپت یافت نشد — ادامه با مقادیر پیش‌فرض", file=sys.stderr)
+    else:
+        print(
+            f"[Video] خطا: اسکریپت {args.content_id} در Knowledge Store نیست. "
+            "برای رندر بدون اسکریپت از --allow-missing-content استفاده کنید.",
+            file=sys.stderr,
+        )
+        raise SystemExit(3)
 
     plan = generate_video_plan(script_data)
     print(f"[Video] طرح بصری تولید شد (به‌روزرسانی {len(plan['scenes'])} صحنه)")
@@ -149,7 +193,21 @@ def main() -> None:
             "سنگها در سکوت می‌خوانند، ما نیز گوش می‌دهیم",
         ]
 
-    duration_s = float(args.duration) if args.duration else 30.0
+    # The assembly step muxes with -shortest, so a video shorter than the
+    # audio would truncate the music. Derive the length from the real audio
+    # file when it is available.
+    duration_s = float(args.duration) if args.duration else 0.0
+    if duration_s <= 0 and args.audio_path:
+        probed = probe_media_duration(args.audio_path, default=0.0)
+        if probed > 0:
+            duration_s = probed
+            print(f"[Video] مدت ویدیو از فایل صوتی: {duration_s:.1f}s")
+    if duration_s <= 0:
+        duration_s = max(
+            30.0,
+            min(180.0, float(script_data.get("duration_estimate") or 60.0)),
+        )
+        print(f"[Video] مدت ویدیو از تخمین اسکریپت: {duration_s:.1f}s")
     try:
         result = render_persian_video(
             video_path,
