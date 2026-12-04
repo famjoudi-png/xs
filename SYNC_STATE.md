@@ -102,3 +102,6 @@
 - سطح AI Tools در Next.js (`ai-studio-web`) هنوز به ماژول‌های جدید وصل نشده است.
 - ممیزی باقی‌ماندهٔ call-siteهای `httpx`/`requests` در `xos_services/` برای `trust_env=False` (فعلاً فقط scraper router پوشش داده شده).
 - پاک‌سازی تاریخچهٔ git از رازها (`git filter-repo` + force push) — نیازمند تصمیم کاربر.
+- **Cognitive router** (`xos_services/knowledge_router.py`) روی `/health` همچنان `disabled` است: `numpy` نصب شد ولی `chonkie` (و بقیهٔ
+  `requirements-cognitive.txt`: crawl4ai، dspy، ragas، datasets) اختیاری و سنگین است و طبق طراحی برای بوت هستهٔ API لازم نیست
+  ⇒ فقط در صورت نیاز واقعی به موتور chunking نصب شود.
