@@ -13,8 +13,15 @@ REM        /api/ai route calls Ollama's OpenAI-compatible API directly.
 REM ============================================================
 set ROOT=C:\Users\Mohan\Documents\XStudio\XStudio-AntiGravity
 
+REM  NOTE: this host runs sing-box with a WinINET system proxy (127.0.0.1:10809).
+REM        Node/Python HTTP clients must bypass it for loopback traffic, otherwise
+REM        internal calls (Express <-> FastAPI <-> Ollama) are answered with
+REM        "503 Service Unavailable" and an empty body by the proxy.
+set NO_PROXY=localhost,127.0.0.1,::1
+set no_proxy=localhost,127.0.0.1,::1
+
 echo [1/2] Starting Express backend on :5000 ...
-start "" /min cmd /c "cd /d %ROOT%web && set PORT=5000&& node server/server.js"
+start "" /min cmd /c "cd /d %ROOT%web && set PORT=5000&& set NO_PROXY=%NO_PROXY%&& set no_proxy=%no_proxy%&& node server/server.js"
 
 echo [2/2] Starting Next.js main site on :3000 ...
 start "" /min cmd /c "cd /d %ROOT%ai-studio-web && set PORT=3000&& npm start"

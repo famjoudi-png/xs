@@ -257,6 +257,11 @@ class RAGService {
 
   async resolveEmbeddingModel() {
     if (this.embeddingModel) return this.embeddingModel;
+    // Re-probe periodically so a newly pulled embedding model (e.g. bge-m3)
+    // is picked up without restarting the service.
+    const now = Date.now();
+    if (this.lastModelProbe && now - this.lastModelProbe < 60000) return this.embeddingModel;
+    this.lastModelProbe = now;
     const models = await ollamaModels();
     const preferred = [
       process.env.EMBED_OLLAMA_MODEL,
@@ -535,6 +540,9 @@ class RAGService {
   async stats() {
     const { kind, collection, store } = await this.getStore();
     const totalChunks = kind === 'chroma' ? await collection.count() : await store.count();
+    // Probe the embedding backend so provider/model reporting stays accurate
+    // even before the first ingest (e.g. after `ollama pull bge-m3`).
+    await this.resolveEmbeddingModel();
     return {
       collection: this.collectionName,
       backend: kind,

@@ -2,7 +2,40 @@
  * X Studio Scraping Service — Crawlee + Cheerio/Playwright integration
  * SSRF guard blocks localhost/private IPs.
  */
-const { PlaywrightCrawler, CheerioCrawler } = require('crawlee');
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Crawlee runtime configuration (must be set BEFORE `require('crawlee')`).
+//
+// On this Windows host Crawlee 3.18 cannot start a crawler at all:
+//   • systemInfoV2=true  → @crawlee/utils ps-tree.js parses a PowerShell
+//     `Get-CimInstance Win32_Process | Format-Table ...` table whose header is
+//     localized → throws "Unknown process listing header: ..." and kills the
+//     node process before the first request.
+//   • systemInfoV2=false → the legacy collector shells out to `wmic.exe`,
+//     which was removed from recent Windows 11 builds → "spawn wmic.exe ENOENT".
+// Setting CRAWLEE_MEMORY_MBYTES gives the autoscaler a fixed ceiling so no OS
+// process listing is needed at all.
+//
+// CRAWLEE_PERSIST_STORAGE=false keeps the API stateless: with a persisted
+// RequestQueue an already-scraped URL is silently skipped, producing an empty
+// result set (HTTP 404 "محتوایی یافت نشد") instead of fresh content.
+// ─────────────────────────────────────────────────────────────────────────────
+process.env.CRAWLEE_SYSTEM_INFO_V2 = process.env.CRAWLEE_SYSTEM_INFO_V2 || 'false';
+process.env.CRAWLEE_MEMORY_MBYTES = process.env.CRAWLEE_MEMORY_MBYTES || '4096';
+process.env.CRAWLEE_PERSIST_STORAGE = process.env.CRAWLEE_PERSIST_STORAGE || 'false';
+
+const { PlaywrightCrawler, CheerioCrawler, Configuration } = require('crawlee');
+
+// Enforce the same values on the global configuration in case the crawlee
+// module was already loaded (and its global config already built) elsewhere.
+try {
+  const globalConfig = Configuration.getGlobalConfig();
+  globalConfig.set('systemInfoV2', false);
+  globalConfig.set('memoryMbytes', Number(process.env.CRAWLEE_MEMORY_MBYTES) || 4096);
+  globalConfig.set('persistStorage', false);
+} catch (err) {
+  console.warn('[scrapingService] Crawlee global configuration not applied:', err.message);
+}
 
 const BLOCKED_HOSTS = new Set([
   'localhost', '127.0.0.1', '0.0.0.0', '::1',
@@ -32,6 +65,19 @@ function validateUrl(rawUrl) {
 class ScrapingService {
   constructor() {
     this.activeJobs = new Map();
+  }
+
+  /**
+   * Crawlee deduplicates requests by `uniqueKey` inside the RequestQueue.
+   * The queue is shared per process, so re-scraping the same URL would be
+   * silently skipped and the route would answer 404 ("محتوایی یافت نشد").
+   * A per-run unique key keeps every scrape request independent.
+   */
+  requestFor(url) {
+    return {
+      url,
+      uniqueKey: `${url}#xstudio-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    };
   }
 
   async scrapeUrl(url, options = {}) {
@@ -71,7 +117,7 @@ class ScrapingService {
           results.push({ url: request.url, error: error.message, scrapedAt: new Date().toISOString() });
         },
       });
-      await crawler.run([safeUrl]);
+      await crawler.run([this.requestFor(safeUrl)]);
     } else {
       const crawler = new CheerioCrawler({
         maxRequestsPerCrawl: 1,
@@ -95,7 +141,7 @@ class ScrapingService {
           results.push({ url: request.url, error: error.message, scrapedAt: new Date().toISOString() });
         },
       });
-      await crawler.run([safeUrl]);
+      await crawler.run([this.requestFor(safeUrl)]);
     }
 
     return results[0] || null;
@@ -144,7 +190,7 @@ class ScrapingService {
     };
 
     const crawler = useBrowser ? new PlaywrightCrawler(handlerConfig) : new CheerioCrawler(handlerConfig);
-    await crawler.run(safeUrls);
+    await crawler.run(safeUrls.map((u) => this.requestFor(u)));
     job.status = 'completed';
     job.completedAt = new Date().toISOString();
     job.results = results;

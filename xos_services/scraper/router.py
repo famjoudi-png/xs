@@ -18,6 +18,19 @@ router = APIRouter(prefix="/api/v1/scraper", tags=["scraper"])
 EXPRESS_ORIGIN = os.getenv("EXPRESS_ORIGIN", "http://127.0.0.1:5000")
 
 
+def _client(timeout: float) -> httpx.AsyncClient:
+    """HTTP client for internal service calls that ignores the system proxy.
+
+    This host runs sing-box with a WinINET system proxy (127.0.0.1:10809).
+    httpx with the default ``trust_env=True`` picks proxies up from the Windows
+    registry on Windows, so localhost calls (EXPRESS_ORIGIN) get routed through
+    that proxy, which answers ``503 Service Unavailable`` with an empty body and
+    the Express backend never sees the request. ``trust_env=False`` keeps
+    internal traffic direct.
+    """
+    return httpx.AsyncClient(timeout=timeout, trust_env=False)
+
+
 class ScrapeRequest(BaseModel):
     url: str = Field(..., description="URL to scrape")
     use_browser: bool = False
@@ -48,7 +61,7 @@ class AutomateRequest(BaseModel):
 @router.post("/url")
 async def scrape_url(req: ScrapeRequest, request: Request):
     """Scrape a URL and optionally save to knowledge base."""
-    async with httpx.AsyncClient(timeout=60) as client:
+    async with _client(60) as client:
         resp = await client.post(
             f"{EXPRESS_ORIGIN}/api/scraping/url",
             json={
@@ -75,7 +88,7 @@ async def scrape_batch(req: BatchScrapeRequest):
     """Batch scrape URLs (max 50)."""
     if len(req.urls) > 50:
         raise HTTPException(status_code=400, detail="Maximum 50 URLs per batch")
-    async with httpx.AsyncClient(timeout=300) as client:
+    async with _client(300) as client:
         resp = await client.post(
             f"{EXPRESS_ORIGIN}/api/scraping/batch",
             json={"urls": req.urls, "concurrency": req.concurrency, "useBrowser": req.use_browser},
@@ -88,7 +101,7 @@ async def scrape_batch(req: BatchScrapeRequest):
 @router.post("/browser/screenshot")
 async def browser_screenshot(url: str, full_page: bool = False):
     """Take screenshot of a URL."""
-    async with httpx.AsyncClient(timeout=60) as client:
+    async with _client(60) as client:
         resp = await client.post(
             f"{EXPRESS_ORIGIN}/api/browser/screenshot",
             json={"url": url, "fullPage": full_page},
@@ -99,7 +112,7 @@ async def browser_screenshot(url: str, full_page: bool = False):
 @router.post("/browser/pdf")
 async def browser_pdf(url: str, format: str = "A4"):
     """Generate PDF from a URL."""
-    async with httpx.AsyncClient(timeout=60) as client:
+    async with _client(60) as client:
         resp = await client.post(
             f"{EXPRESS_ORIGIN}/api/browser/pdf",
             json={"url": url, "format": format},
@@ -110,7 +123,7 @@ async def browser_pdf(url: str, format: str = "A4"):
 @router.post("/browser/automate")
 async def browser_automate(req: AutomateRequest):
     """Execute browser automation sequence."""
-    async with httpx.AsyncClient(timeout=120) as client:
+    async with _client(120) as client:
         resp = await client.post(
             f"{EXPRESS_ORIGIN}/api/browser/automate",
             json={"url": req.url, "actions": [a.model_dump() for a in req.actions]},
