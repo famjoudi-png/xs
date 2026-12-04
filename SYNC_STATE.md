@@ -36,13 +36,15 @@
 # از مسیر canonical اجرا شود
 .\tools\sync-workspaces.ps1            # mirror -> canonical (core)  + canonical -> mirror (hermes)
 .\tools\sync-workspaces.ps1 -Reverse   # canonical -> mirror (core)  + canonical -> mirror (hermes)
+.\tools\sync-workspaces.ps1 -CoreOnly  # فقط مسیرهای مالک Core (فایل‌های Hermes دست‌نخورده)
 .\tools\sync-workspaces.ps1 -DryRun    # فقط پیش‌نمایش
 ```
 
 - فایل‌های بازنویسی‌شده پیش از overwrite در `<مقصد>\.sync-backup\<timestamp>\` نگه‌داری می‌شوند.
 - لاگ هر اجرا: `<canonical>\.sync-backup\sync-<timestamp>.log`
+- در فاز Hermes اگر فایل مقصد **تازه‌تر** باشد (ویرایش هم‌زمان Hermes) overwrite نمی‌شود ⇒ `SKIP (destination newer)`.
 - **قانون:** بعد از هر دستهٔ کار، یک‌بار `-Reverse` (اگر در canonical کار کرده‌ای) یا یک‌بار بدون `-Reverse`
-  (اگر در mirror کار کرده‌ای) اجرا کن.
+  (اگر در mirror کار کرده‌ای) اجرا کن. اگر فقط مالکیت Core را تغییر داده‌ای، `-CoreOnly` امن‌تر است.
 
 ## ۴) نقشهٔ سرویس‌ها (اجرا از canonical)
 
@@ -51,7 +53,11 @@
 | Express (Crawlee/Playwright/RAG/Workflow/Strategic) | 5000 | `cd web; $env:PORT=5000; node server/server.js` |
 | FastAPI X OS | 8000 | `python -m uvicorn xos_services.main:app --host 127.0.0.1 --port 8000` |
 | Next.js (AI Studio) | 3000 | `cd ai-studio-web; npm start` |
-| Ollama | 11434 | سرویس محلی (`qwen3:8b`, `hermes3:3b`, `bge-m3` در حال دانلود) |
+| Ollama | 11434 | سرویس محلی (`qwen3:8b`, `hermes3:3b`, `bge-m3:latest` — نصب و تأییدشده) |
+
+> ⚠️ **پراکسی سیستمی:** روی این ماشین sing-box با پراکسی WinINET (`127.0.0.1:10809`) فعال است و کلاینت‌های
+> HTTP به loopback را از پراکسی رد می‌کنند ⇒ پاسخ `503` با بدنهٔ خالی. همیشه `NO_PROXY=localhost,127.0.0.1,::1`
+> را ست کن (`start-all.bat` این کار را می‌کند) و در Python از `httpx.AsyncClient(trust_env=False)` استفاده کن.
 
 مسیرهای API جدید:
 - `POST /api/scraping/url` · `/api/scraping/batch` · `GET /api/scraping/jobs[/:jobId]`
@@ -66,16 +72,33 @@
 1. **مسیر canonical = C** (SSD). `start-all.bat` از قبل به همین مسیر اشاره می‌کند.
 2. **RAG storage**: اگر سرور ChromaDB در دسترس باشد (`CHROMA_PORT` صریح، پیش‌فرض 8010 — چون 8000 پورت X OS است) استفاده می‌شود؛
    در غیر این‌صورت `LocalVectorStore` روی `web/data/rag_vectors.json` کار می‌کند. (chromadb JS نسخهٔ 1.10.5 حالت embedded ندارد.)
-3. **Embedding**: `Ollama /api/embed` با مدل `bge-m3` (در حال دانلود)؛ تا آن زمان fallback قطعیِ lexical (1024 بعد) با آستانهٔ 0.02.
+3. **Embedding**: `Ollama /api/embed` با مدل `bge-m3:latest` (نصب و تأییدشده، ۱۰۲۴ بعد)؛ fallback قطعیِ lexical (1024 بعد) با آستانهٔ 0.02.
    مدل‌های NVIDIA برای embedding (e5-v5، nv-embed-v1، llama-3.2-nv-embedqa) همگی EOL شده‌اند (410).
 4. **Generation**: زنجیرهٔ `Ollama (qwen3:8b) → NVIDIA (GEN_MODEL + GEN_FALLBACKS) → LiteLLM`. مدل‌های `moonshotai/kimi-k3`،
    `openai/gpt-oss-120b`، `minimaxai/minimax-m3` نیز EOL هستند؛ فقط `nvidia/nemotron-3-ultra-550b-a55b` پاسخ می‌دهد.
 5. **FastAPI**: روتر scraper در `xos_services/main.py` ثبت شد (اپ واقعی `:8000`)؛ `main.py` ریشه یک app دوم است.
 6. **دانش**: `_ingest_to_knowledge` از `request.app.state.store` استفاده می‌کند (Store فرایندی است، نه سراسری).
+7. **Crawlee روی ویندوز**: پیش از `require('crawlee')` در `web/server/services/scrapingService.js` ست می‌شود:
+   `CRAWLEE_SYSTEM_INFO_V2=false` (جدول PowerShell قابل parse نیست)، `CRAWLEE_MEMORY_MBYTES=4096`،
+   `CRAWLEE_PERSIST_STORAGE=false` (مسیر legacy `wmic.exe` در ویندوز ۱۱ حذف شده).
+8. **Dedupe اسکرپ**: هر درخواست Crawlee `uniqueKey` یکتا دارد ⇒ اسکرپ تکراریِ همان URL خطای 404 نمی‌دهد.
+9. **پراکسی**: `httpx.AsyncClient(trust_env=False)` در `xos_services/scraper/router.py` + `NO_PROXY` در `start-all.bat`.
 
-## ۶) کارهای باز
+## ۶) وضعیت اعتبارسنجی (۱۲-۰۴-۲۰۲۶، اجرا از canonical)
 
-- نصب Chromium متناسب با Playwright 1.62.1 (`npx playwright install chromium`) — در حال انجام.
-- دانلود `bge-m3` برای Ollama — در حال انجام.
+| Endpoint | نتیجه |
+|---|---|
+| `GET /api/rag/stats` | ✅ `embeddingProvider=ollama`، `embeddingModel=bge-m3` |
+| `POST /api/scraping/url` (تازه + تکراری) | ✅ بدون 404/503 |
+| `POST /api/scraping/batch` · `/api/browser/screenshot|pdf|automate` | ✅ |
+| `POST /api/rag/ingest|retrieve|generate` | ✅ |
+| `GET /api/workflow/preset/3` · `GET /api/strategic/intelligence` | ✅ |
+| `POST /api/v1/scraper/url` (`save_to_knowledge=true`) · `/batch` | ✅ |
+| `POST /api/v1/scraper/browser/screenshot?url=...` | ✅ (پارامتر `url` از query string خوانده می‌شود، نه body) |
+
+## ۷) کارهای باز
+
 - **Apify MCP** (`@apify/mcp-server`) هنوز نصب/سرویس نشده؛ به‌صورت سرور جدا (npx/Docker) و پراکسی `/api/mcp/*` یا به‌عنوان capability آژنت.
 - سطح AI Tools در Next.js (`ai-studio-web`) هنوز به ماژول‌های جدید وصل نشده است.
+- ممیزی باقی‌ماندهٔ call-siteهای `httpx`/`requests` در `xos_services/` برای `trust_env=False` (فعلاً فقط scraper router پوشش داده شده).
+- پاک‌سازی تاریخچهٔ git از رازها (`git filter-repo` + force push) — نیازمند تصمیم کاربر.
