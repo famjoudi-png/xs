@@ -76,6 +76,7 @@ app.use('/api/browser', require('./routes/browserRoutes'));
 app.use('/api/rag', require('./routes/ragRoutes'));
 app.use('/api/workflow', require('./routes/workflowRoutes'));
 app.use('/api/strategic', require('./routes/strategicRoutes'));
+app.use('/api/changes', require('./routes/changesRoutes'));
 
 // Socket.io — Real-time Engine
 const io = new Server(httpServer, {

@@ -66,6 +66,8 @@
 - `POST /api/workflow/scrape` · `GET /api/workflow/project/:projectId` · `GET /api/workflow/preset/:phase` · `GET /api/workflow/:workflowId`
 - `GET /api/strategic/intelligence` · `/agents` · `/audit` · `/evolution` · `POST /api/strategic/delegate`
 - FastAPI: `POST /api/v1/scraper/url|batch|browser/*` (پروکسی به Express + ثبت در Knowledge base)
+- **Changes dashboard:** `http://localhost:5000/changes.html` (همچنین از AI Studio: `http://localhost:3000/changes/`) —
+  کامیت‌های زندهٔ C و D، پاریتی MD5 فایل‌های کلیدی و وضعیت آنلاین/آفلاین سرویس‌ها. دادهٔ JSON: `GET /api/changes`.
 
 ## ۵) تصمیم‌های فنی تثبیت‌شده (۱۲-۰۴-۲۰۲۶)
 

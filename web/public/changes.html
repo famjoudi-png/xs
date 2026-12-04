@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>XStudio — Changes Dashboard</title>
+<style>
+  :root {
+    --bg: #0b1020; --panel: #131a2e; --panel2: #0f1526; --line: #24304d;
+    --text: #e8edf7; --muted: #94a3b8; --ok: #34d399; --warn: #fbbf24; --bad: #f87171;
+    --accent: #7c9cff; --accent2: #9d7cff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px; background: radial-gradient(1200px 600px at 80% -10%, #1c2450 0%, var(--bg) 55%);
+    color: var(--text); font-family: "Vazirmatn", "Segoe UI", Tahoma, system-ui, sans-serif; line-height: 1.7;
+  }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 14px; margin-bottom: 6px; }
+  h1 { font-size: 26px; margin: 0; background: linear-gradient(90deg, var(--accent), var(--accent2));
+       -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); margin-top: 18px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  .card h2 { font-size: 15px; margin: 0 0 12px; color: var(--accent); letter-spacing: .2px; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; border-radius: 999px;
+          background: var(--panel2); border: 1px solid var(--line); font-size: 13px; margin: 0 0 8px 0; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); box-shadow: 0 0 8px currentColor; }
+  .dot.on { background: var(--ok); color: var(--ok); } .dot.off { background: var(--bad); color: var(--bad); }
+  ul.commits { list-style: none; margin: 0; padding: 0; max-height: 330px; overflow: auto; }
+  ul.commits li { padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+  ul.commits li:last-child { border-bottom: none; }
+  .hash { font-family: ui-monospace, Consolas, monospace; color: var(--accent2); }
+  .date { color: var(--muted); font-size: 11px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: right; padding: 7px 6px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  .ok { color: var(--ok); } .bad { color: var(--bad); }
+  .change { border-right: 3px solid var(--accent2); padding-right: 12px; margin-bottom: 16px; }
+  .change .area { color: var(--accent2); font-size: 11.5px; letter-spacing: .4px; }
+  .change h3 { margin: 2px 0 4px; font-size: 14.5px; }
+  .change p { margin: 0; color: var(--muted); font-size: 13px; }
+  .links a { margin-left: 14px; font-size: 13px; }
+  code { background: var(--panel2); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; font-size: 12px; }
+  .loading { color: var(--muted); }
+</style>
+</head>
+
+<body>
+<header>
+  <h1>XStudio — Changes Dashboard</h1>
+  <span class="sub" id="stamp">در حال بارگذاری…</span>
+</header>
+<div class="sub">
+  canonical: <code id="canon"></code> · mirror: <code id="mirr"></code>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h2>سرویس‌های محلی</h2>
+    <div id="services" class="loading">در حال بررسی…</div>
+    <div class="links" style="margin-top:12px">
+      <a href="http://localhost:5000/">Express</a>
+      <a href="http://localhost:5000/scraping.html">Scraping Console</a>
+      <a href="http://localhost:5000/os.html">X OS</a>
+      <a href="http://localhost:8000/docs">FastAPI Docs</a>
+      <a href="http://localhost:3000/">AI Studio</a>
+      <a href="/api/changes">JSON</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>پاریتی canonical ↔ mirror (MD5)</h2>
+    <table id="parity"><tbody><tr><td class="loading">در حال محاسبه…</td></tr></tbody></table>
+  </div>
+
+  <div class="card" style="grid-column: 1 / -1">
+    <h2>چه چیزی تغییر کرد</h2>
+    <div id="changes" class="loading">در حال بارگذاری…</div>
+  </div>
+
+  <div class="card">
+    <h2>کامیت‌ها — canonical (C)</h2>
+    <ul class="commits" id="logC"></ul>
+  </div>
+
+  <div class="card">
+    <h2>کامیت‌ها — mirror (D)</h2>
+    <ul class="commits" id="logD"></ul>
+  </div>
+</div>
+
+<script>
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&', '<': '<', '>': '>', '"': '"' }[c]));
+
+function renderServices(list) {
+  document.getElementById('services').innerHTML = list.map((s) => `
+    <div class="chip"><span class="dot ${s.online ? 'on' : 'off'}"></span>
+      <span><b>${esc(s.name)}</b> — <a href="${esc(s.home)}" target="_blank">${esc(s.home)}</a>
+      <span class="date">· ${s.status || 'offline'}</span></span>
+    </div>`).join('');
+}
+
+function renderParity(rows) {
+  const ok = rows.filter((r) => r.same).length;
+  document.getElementById('parity').innerHTML = `
+    <tr><th>فایل</th><th>وضعیت</th></tr>
+    ${rows.map((r) => `<tr><td><code>${esc(r.file)}</code></td>
+      <td class="${r.same ? 'ok' : 'bad'}">${r.same ? 'SAME' : 'DIFF'}</td></tr>`).join('')}
+    <tr><td colspan="2" class="ok">${ok}/${rows.length} فایل یکسان</td></tr>`;
+}
+
+function renderChanges(items) {
+  document.getElementById('changes').innerHTML = items.map((c) => `
+    <div class="change"><div class="area">${esc(c.area)}</div>
+      <h3>${esc(c.title)}</h3><p>${esc(c.detail)}</p></div>`).join('');
+}
+
+function renderLog(el, rows) {
+  document.getElementById(el).innerHTML = rows.map((r) => `
+    <li><span class="hash">${esc(r.hash)}</span> <span class="date">${esc(r.date)}</span><br>${esc(r.subject)}</li>`).join('');
+}
+
+fetch('/api/changes')
+  .then((r) => r.json())
+  .then((res) => {
+    const d = res.data;
+    document.getElementById('stamp').textContent = 'آخرین به‌روزرسانی: ' + new Date(d.generatedAt).toLocaleString('fa-IR');
+    document.getElementById('canon').textContent = d.canonical;
+    document.getElementById('mirr').textContent = d.mirror;
+    renderServices(d.services);
+    renderParity(d.parity);
+    renderChanges(d.changes);
+    renderLog('logC', d.commits.canonical);
+    renderLog('logD', d.commits.mirror);
+  })
+  .catch((e) => {
+    document.getElementById('stamp').textContent = 'خطا: ' + e.message;
+  });
+</script>
+</body>
+</html>

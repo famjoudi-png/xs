@@ -31,6 +31,10 @@ const nextConfig: NextConfig = {
       { source: "/erp/", destination: `${EXPRESS_ORIGIN}/erp` },
       { source: "/api/health", destination: `${EXPRESS_ORIGIN}/api/health` },
       { source: "/api/health/", destination: `${EXPRESS_ORIGIN}/api/health` },
+      // Changes dashboard (live commits, C↔D parity, service health)
+      { source: "/changes", destination: `${EXPRESS_ORIGIN}/changes.html` },
+      { source: "/changes/", destination: `${EXPRESS_ORIGIN}/changes.html` },
+      { source: "/api/changes/:path*", destination: `${EXPRESS_ORIGIN}/api/changes/:path*` },
       { source: "/api/leads/:path*", destination: `${EXPRESS_ORIGIN}/api/leads/:path*` },
       { source: "/api/projects/:path*", destination: `${EXPRESS_ORIGIN}/api/projects/:path*` },
       { source: "/api/hubs/:path*", destination: `${EXPRESS_ORIGIN}/api/hubs/:path*` },
