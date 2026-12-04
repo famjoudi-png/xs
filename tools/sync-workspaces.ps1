@@ -146,7 +146,7 @@ if ($CoreOnly) {
     'Scripts\run_factory.py','Scripts\video_agent.py','Scripts\factory_common.py',
     'Scripts\data\molana_ghazals.json',
     'tests\_crawlee_probe.py','tests\_crawlee_raw.py','tests\_pw_raw.py','tests\_pw_raw2.py',
-    'tests\factory_probe.py','tests\test_factory_agents.py'
+    'tests\factory_probe.py','tests\test_factory_agents.py','tests\test_media_render_fit.py'
   )
   $hermesBackup = Join-Path $Mirror ".sync-backup\$ts"
   foreach ($f in $hermesFiles) { Copy-FileSafeIfOlder $f $Canonical $Mirror $hermesBackup }
