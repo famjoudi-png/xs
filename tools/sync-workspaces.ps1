@@ -143,9 +143,10 @@ if ($CoreOnly) {
     'xos_services\knowledge_router.py',
     'Scripts\assembly_agent.py','Scripts\audio_agent.py','Scripts\content_agent.py',
     'Scripts\discovery_agent.py','Scripts\media_render.py','Scripts\publish_agent.py',
-    'Scripts\run_factory.py','Scripts\video_agent.py','Scripts\data\molana_ghazals.json',
+    'Scripts\run_factory.py','Scripts\video_agent.py','Scripts\factory_common.py',
+    'Scripts\data\molana_ghazals.json',
     'tests\_crawlee_probe.py','tests\_crawlee_raw.py','tests\_pw_raw.py','tests\_pw_raw2.py',
-    'tests\factory_probe.py'
+    'tests\factory_probe.py','tests\test_factory_agents.py'
   )
   $hermesBackup = Join-Path $Mirror ".sync-backup\$ts"
   foreach ($f in $hermesFiles) { Copy-FileSafeIfOlder $f $Canonical $Mirror $hermesBackup }
