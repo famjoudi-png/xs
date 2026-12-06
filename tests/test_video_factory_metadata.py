@@ -8,6 +8,7 @@ new HTTP endpoints of the Content Factory.
 import json
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 
 from main import create_app
@@ -156,6 +157,21 @@ def test_profile_maps_onto_the_knowledge_store_buckets():
     assert validated.governance.qa_score is not None
     assert validated.governance.approval_status in {"Pending", "Approved", "Rejected"}
     assert validated.contextual.target_audience
+
+
+def test_publish_is_blocked_until_the_metadata_decision_gate_is_approved(tmp_path, monkeypatch):
+    from xos_services.video_factory.engine import PipelineEngine, StageFailure
+
+    engine = PipelineEngine(tmp_path)
+    engine.runs["run_gate"] = {
+        "metadata_profile": {"validation": {"gate": {"status": "pending"}}},
+    }
+    monkeypatch.setattr(
+        engine, "_agent",
+        lambda _script: pytest.fail("publish must not start before metadata approval"),
+    )
+    with pytest.raises(StageFailure, match="metadata decision gate"):
+        engine._stage_publish({"run_id": "run_gate", "content_id": "script:gate"})
 
 
 # ---------------------------------------------------------------------------

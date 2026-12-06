@@ -604,6 +604,14 @@ class PipelineEngine:
         if not content_id:
             raise StageFailure("no content_id for publish stage")
 
+        run = self.runs.get(str(context.get("run_id") or "")) or {}
+        gate = ((run.get("metadata_profile") or {}).get("validation") or {}).get("gate") or {}
+        if gate.get("status") != "approved":
+            status = gate.get("status") or "missing"
+            raise StageFailure(
+                f"metadata decision gate is '{status}'; approval is required before publish"
+            )
+
         args = ["--content-id", content_id]
         if context.get("final_video"):
             args += ["--video-path", str(context["final_video"])]
