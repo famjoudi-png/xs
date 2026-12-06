@@ -14,7 +14,7 @@
     "test:extras": "node scripts/run-tests.mjs --deterministic --include-extras",
     "type-check": "tsc --noEmit",
     "zip:deploy": "cd out && zip -r ../deploy.zip .",
-    "clean": "rm -rf .next out"
+    "clean": "rm -rf .next .next-server out"
   },
   "dependencies": {
     "@fontsource/vazirmatn": "^5.3.0",

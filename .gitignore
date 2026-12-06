@@ -5,6 +5,7 @@
 *.pem
 
 # لاگ‌ها و فایل‌های موقت
+logs/
 *.log
 *.bak*
 *.tmp
@@ -20,6 +21,7 @@ out-structure.txt
 # Node & Next.js
 node_modules/
 .next/
+.next-server/
 out/
 .turbo/
 dist/

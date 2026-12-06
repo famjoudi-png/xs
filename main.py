@@ -1,4 +1,11 @@
-"""FastAPI application factory — wires Store + HRM/BPM/Knowledge routers."""
+"""FastAPI application factory — the canonical X OS service on :8000.
+
+Wires every X OS router (HRM, BPM, Knowledge, Video Factory, Scraper, Hub,
+Intelligence, Production) plus the platform-level contract registry and the
+HeyGen Hyperframes proxy. This app is a strict superset of
+``xos_services.main:app`` (which stays importable for the factory scripts) and
+is the one served on port 8000 — see ``start-all.bat``.
+"""
 
 from __future__ import annotations
 
@@ -6,12 +13,15 @@ import os
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from xos_services.store import Store
+from xos_services import hub_router, intelligence_router, production_router
 from xos_services.bpm.router import router as bpm_router
 from xos_services.hrm.router import router as hrm_router
 from xos_services.knowledge.router import router as knowledge_router
+from xos_services.knowledge_router import router as knowledge_items_router
 from xos_services.video_factory.router import router as video_factory_router
 from xos_services.scraper.router import router as scraper_router
 from xos_services.contracts_ids import FASTAPI_ORCHESTRATOR
@@ -24,10 +34,27 @@ def create_app() -> FastAPI:
         description=FASTAPI_ORCHESTRATOR["role"],
         version="0.1.0",
     )
+    # The Next.js site calls :8000 straight from the browser (e.g. the HeyGen
+    # Hyperframes section), so cross-origin calls must be allowed.
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
     app.state.store = Store()
     app.include_router(hrm_router)
     app.include_router(bpm_router)
+    app.include_router(hub_router.router)
+    app.include_router(intelligence_router.router)
+    app.include_router(production_router.router)
+    # knowledge_capture (static paths like /records, /metadata-schema) MUST be
+    # registered BEFORE knowledge_items_router, whose GET /{item_id} catch-all
+    # would otherwise shadow them (Starlette matches routes in registration
+    # order).
     app.include_router(knowledge_router)
+    app.include_router(knowledge_items_router)
     app.include_router(video_factory_router)
     app.include_router(scraper_router)
 

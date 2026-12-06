@@ -35,6 +35,10 @@ function copyDir(src, dest, exclude = []) {
 }
 
 // ── 1) Fresh static export of the Next.js app ────────────────────────────────
+// NOTE: the export build writes to `out/`, while the *server* build for
+//       `npm start` (:3000) lives in '.next-server/' — see
+//       ai-studio-web/next.config.ts. The two used to share '.next/', so this
+//       build used to break `next start` after every static bundle build.
 console.log('[1/4] Building ai-studio-web (STATIC_EXPORT=1)…');
 const apiExisted = fs.existsSync(path.join(nextApp, 'src', 'app', 'api'));
 if (apiExisted) fs.renameSync(path.join(nextApp, 'src', 'app', 'api'), apiBackup);

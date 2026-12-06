@@ -12,7 +12,16 @@ const nextConfig: NextConfig = {
   // Scripts/build-netlify.mjs moves src/app/api aside for the build.
   // Using 'standalone' here silently produced .next/standalone instead of out/
   // and the homepage fell back to the old web/public/index.html template.
-  ...(isStaticExport ? { output: "export" as const } : {}),
+  //
+  // distDir: the *server* build lives in `.next-server/`, the static export in
+  // `.next/` + `out/`. Both modes used to share `.next/`, so a STATIC_EXPORT
+  // build (run by Scripts/build-netlify.mjs) replaced the server build and
+  // `next start` died with "next start does not work with output: export" —
+  // that is what took the :3000 front door down after every static bundle
+  // build. In Next 16 a custom distDir only redirects the export output, so
+  // the server build is what moves; `npm start` reads the same distDir and
+  // therefore keeps finding its own bundle.
+  ...(isStaticExport ? { output: "export" as const } : { distDir: ".next-server" }),
   images: { unoptimized: true },
   trailingSlash: true,
   reactStrictMode: true,
