@@ -63,7 +63,7 @@ export function TopBar() {
     <header
       className={clsx(
         'fixed top-0 h-16 z-40 glass-strong border-b border-border flex items-center',
-        isDashboard ? 'right-16' : 'right-0',
+        isDashboard ? 'right-0 lg:right-16' : 'right-0',
         'left-0 px-4 sm:px-6'
       )}
       role="banner"

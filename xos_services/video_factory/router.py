@@ -10,6 +10,10 @@ Endpoints
 ``GET  /api/v1/video-factory/health``    — dependency capability probe
 ``POST /api/v1/video-factory/estimate``  — SLA cost estimate
 ``GET  /api/v1/video-factory/tiers``     — SLA tiers + product packages
+``GET  /api/v1/video-factory/metadata-schema`` — the MTE v1 metadata & tags contract
+``POST /api/v1/video-factory/metadata/prefill`` — pre-filled profile for a context
+``POST /api/v1/video-factory/metadata/validate`` — Decision-Engine gate (5 questions)
+``GET  /api/v1/video-factory/runs/{id}/metadata`` — resolved profile of a run
 
 The router also exposes ``GET /`` (list of records) for backwards
 compatibility with ``Scripts/content_agent.py``, which calls
@@ -26,6 +30,12 @@ from fastapi import APIRouter, HTTPException, Query
 
 from .discovery import capability_probe, discover
 from .engine import get_engine
+from .metadata import (
+    build_context,
+    metadata_schema,
+    resolve_profile,
+    validate_metadata,
+)
 from .schemas import (
     PIPELINE_STAGES,
     PRODUCT_PACKAGES,
@@ -34,6 +44,8 @@ from .schemas import (
     CostEstimateResponse,
     DiscoveryResponse,
     HealthResponse,
+    MetadataPrefillRequest,
+    MetadataValidateRequest,
     PipelineManifest,
     RunRequest,
     RunResponse,
@@ -115,7 +127,56 @@ def _to_response(run: dict[str, Any]) -> RunResponse:
         "finished_at": run.get("finished_at"),
         "duration_ms": run.get("duration_ms"),
         "error": run.get("error"),
+        "metadata_profile": run.get("metadata_profile"),
     })
+
+
+# ---------------------------------------------------------------------------
+# Metadata & tags contract (MTE v1 — Scripts/COS.md)
+# ---------------------------------------------------------------------------
+
+@router.get("/metadata-schema")
+def get_metadata_schema() -> dict[str, Any]:
+    """The metadata & tags contract: fields, defaults, taxonomy, workflow."""
+    return metadata_schema()
+
+
+@router.post("/metadata/prefill")
+def prefill_metadata_endpoint(payload: MetadataPrefillRequest) -> dict[str, Any]:
+    """Resolve a complete, pre-filled metadata profile for a run context.
+
+    Every declared field gets a value (context → default), operator overrides
+    are applied where the contract allows it, and the Decision-Engine gate is
+    evaluated on the result.
+    """
+    context = build_context(
+        run={
+            "id": payload.run_id,
+            "keywords": payload.keywords,
+            "style": payload.style,
+        },
+        brand=payload.brand,
+        content=payload.content,
+        quality=payload.quality,
+        platform=payload.platform,
+        knowledge=payload.knowledge,
+    )
+    return resolve_profile(context, overrides=payload.overrides, tags=payload.tags)
+
+
+@router.post("/metadata/validate")
+def validate_metadata_endpoint(payload: MetadataValidateRequest) -> dict[str, Any]:
+    """Validate a profile and answer the five questions of the Decision Engine."""
+    return validate_metadata(payload.values, payload.tags)
+
+
+@router.get("/runs/{run_id}/metadata")
+def get_run_metadata(run_id: str) -> dict[str, Any]:
+    """The resolved metadata profile of one run (MTE v1)."""
+    profile = get_engine().get_metadata(run_id)
+    if not profile:
+        raise HTTPException(status_code=404, detail=f"metadata profile not found: {run_id}")
+    return profile
 
 
 # ---------------------------------------------------------------------------

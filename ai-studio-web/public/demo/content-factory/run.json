@@ -1,0 +1,154 @@
+{
+  "id": "run_20261204_162259_ac2c48",
+  "status": "succeeded",
+  "keywords": [
+    "مولانا دیوان شمس غزل"
+  ],
+  "style": "شعر و غزل",
+  "source": "auto",
+  "stages": [
+    {
+      "key": "discovery",
+      "status": "succeeded",
+      "duration_ms": 4607,
+      "output": {
+        "items": [
+          {
+            "id": "disc_3968636600",
+            "keyword": "مولانا دیوان شمس غزل",
+            "title": "غزل شماره ۱۲۳ — از دیوان شمس",
+            "channel": "کانال عرفان و مولانا",
+            "channel_id": "",
+            "video_id": "mock01793176",
+            "url": "https://www.youtube.com/watch?v=mock01793176",
+            "views": 1000,
+            "likes": 0,
+            "duration": "2:30",
+            "published_at": "1 روز پیش",
+            "description": "",
+            "source": "mock-fallback",
+            "discovered_at": "2026-12-04T12:53:04.547042+00:00",
+            "record_id": "0e5f0900f8ea4653bfee14bcd489411f"
+          },
+          {
+            "id": "disc_4995464799",
+            "keyword": "مولانا دیوان شمس غزل",
+            "title": "شنیدن پاسخ چنگ غم و کوکبه",
+            "channel": "نغمه‌سرای مولانا",
+            "channel_id": "",
+            "video_id": "mock61704496",
+            "url": "https://www.youtube.com/watch?v=mock61704496",
+            "views": 1250,
+            "likes": 0,
+            "duration": "3:31",
+            "published_at": "2 روز پیش",
+            "description": "",
+            "source": "mock-fallback",
+            "discovered_at": "2026-12-04T12:53:04.547058+00:00",
+            "record_id": "3313b5b25d524dd9b424c3255d967699"
+          },
+          {
+            "id": "disc_9211491305",
+            "keyword": "مولانا دیوان شمس غزل",
+            "title": "در هوایت بی‌قرارم روز و شب",
+            "channel": "عاشقانه‌ها",
+            "channel_id": "",
+            "video_id": "mock84057859",
+            "url": "https://www.youtube.com/watch?v=mock84057859",
+            "views": 1500,
+            "likes": 0,
+            "duration": "4:32",
+            "published_at": "3 روز پیش",
+            "description": "",
+            "source": "mock-fallback",
+            "discovered_at": "2026-12-04T12:53:04.547065+00:00",
+            "record_id": "f2084c646e194350929fa8ab0204a8a2"
+          }
+        ],
+        "count": 3,
+        "source": "mock",
+        "provider_status": {
+          "apify": "no-token",
+          "crawlee": "empty",
+          "mock": "ok"
+        },
+        "record_id": "0e5f0900f8ea4653bfee14bcd489411f"
+      },
+      "error": null,
+      "record_id": "0e5f0900f8ea4653bfee14bcd489411f"
+    },
+    {
+      "key": "content",
+      "status": "succeeded",
+      "duration_ms": 5103,
+      "output": {
+        "content_id": "670ec0dc313b46aaa8841e86a07bfeb0",
+        "video_id": "mock01793176",
+        "script": "{\n  \"hook\": \"غزل شماره ۱۲۳ - از دیوان شمس\",\n  \"body\": \"شما در مورد غزل ۱۲۳ شمس، که شامل این بیت است:\\nبخوان به من آیینه خالی،\\nکه به دلی بهر حال بیا.\\nاین غزل از مولانا، شاعر بزرگ ایرانی و پیشگام عرفان در ادبیات فارسی است.\",\n  \"cta\": \"برای دیدن بیشتر از مولانا، به کانال ما در یوتوب بروید!\",\n  \"title_suggested\": \"غزل شماره ۱۲۳ - از دیوان شمس (مولانا)\",\n  \"tags\": [\n    \"مولانا\",\n    \"شعر\",\n    \"عرفان\",\n    \"غزل\",\n    \"دیوان شمس\"\n  ],\n  \"duration_estimate\": 60,\n  \"verse\": [\n    \"شمس و قمرم آمد سمع و بصرم آمد\",\n    \"وان سیمبرم آمد وان کان زرم آمد\"\n  ],\n  \"verse_source\": \"curated_corpus\",\n  \"verse_reference\": \"دیوان شمس، غزل شمارهٔ ۶۳۳\",\n  \"verse_source_url\": \"https://ganjoor.net/moulavi/shams/ghazalsh/sh633\",\n  \"verse_id\": \"g006\"\n}",
+        "record_id": "670ec0dc313b46aaa8841e86a07bfeb0",
+        "stdout": "[Content] شروع تولید اسکریپت برای ویدیو: mock01793176\n[Content] ایدة منبع یافت شد: غزل شماره ۱۲۳ — از دیوان شمس\n[Content] اسکریپت تولید شد (طرحی: غزل شماره ۱۲۳ - از دیوان شمس (مولانا))\n[Content] ذخیره شد با شناسه: 670ec0dc313b46aaa8841e86a07bfeb0\n\n=== اسکریپت تولیدشده ===\nHook: غزل شماره ۱۲۳ - از دیوان شمس...\nBody: شما در مورد غزل ۱۲۳ شمس، که شامل این بیت است:\nبخوان به من آیینه خالی،\nکه به دلی بهر حال بیا.\nاین غزل از مولانا، شاعر بزر...\nCTA: برای دیدن بیشتر از مولانا، به کانال ما در یوتوب بروید!\nTags: مولانا, شعر, عرفان, غزل, دیوان شمس\nتخمین زمان: 60 ثانیه\n\n[Content] تکمیل شد.\n"
+      },
+      "error": null,
+      "record_id": "670ec0dc313b46aaa8841e86a07bfeb0"
+    },
+    {
+      "key": "audio",
+      "status": "succeeded",
+      "duration_ms": 787,
+      "output": {
+        "content_id": "670ec0dc313b46aaa8841e86a07bfeb0",
+        "audio_path": "C:\\Users\\Mohan\\Documents\\XStudio\\XStudio-AntiGravity\\outputs\\audio\\670ec0dc313b46aaa8841e86a07bfeb0.mp3",
+        "record_id": "65207bdf01d34b48a890b93dfa8dc961",
+        "stdout": "[Audio] شروع تولید موزیک برای محتوای: 670ec0dc313b46aaa8841e86a07bfeb0\n[Audio] اسکریپت یافت شد: غزل شماره ۱۲۳ - از دیوان شمس (مولانا)\n[Audio] melody prompt: تولید موسیقی پس‌زمینه برای ویدیوی یوتوب «غزل شماره ۱۲۳ - از دیوان شمس (مولانا)» با سبک شعر و غزل. محتوای ویدیو: شما در م...\n[Audio] فایل صوتی ساخته شد: C:\\Users\\Mohan\\Documents\\XStudio\\XStudio-AntiGravity\\outputs\\audio\\670ec0dc313b46aaa8841e86a07bfeb0.mp3 (30.1s, 724784 bytes)\n[Audio] ذخیره شد با شناسه: 65207bdf01d34b48a890b93dfa8dc961\n[Audio] AUDIO_PATH=C:\\Users\\Mohan\\Documents\\XStudio\\XStudio-AntiGravity\\outputs\\audio\\670ec0dc313b46aaa8841e86a07bfeb0.mp3\n\n[Audio] تکمیل شد.\n"
+      },
+      "error": null,
+      "record_id": "65207bdf01d34b48a890b93dfa8dc961"
+    },
+    {
+      "key": "video",
+      "status": "succeeded",
+      "duration_ms": 7680,
+      "output": {
+        "content_id": "670ec0dc313b46aaa8841e86a07bfeb0",
+        "video_path": "C:\\Users\\Mohan\\Documents\\XStudio\\XStudio-AntiGravity\\outputs\\video\\670ec0dc313b46aaa8841e86a07bfeb0.mp4",
+        "record_id": "240e5174a14445ef8aeb13ff56953d28",
+        "stdout": "[Video] تولید محتوای بصری برای: 670ec0dc313b46aaa8841e86a07bfeb0\n[Video] اسکریپت یافت شد: غزل شماره ۱۲۳ - از دیوان شمس (مولانا)\n[Video] طرح بصری تولید شد (به‌روزرسانی 3 صحنه)\n[Video] مدت ویدیو از فایل صوتی: 30.1s\n[Video] فایل ویدیو ساخته شد: C:\\Users\\Mohan\\Documents\\XStudio\\XStudio-AntiGravity\\outputs\\video\\670ec0dc313b46aaa8841e86a07bfeb0.mp4 (30.1s, 699912 bytes)\n[Video] ذخیره شد با شناسه: 240e5174a14445ef8aeb13ff56953d28\n[Video] VIDEO_PATH=C:\\Users\\Mohan\\Documents\\XStudio\\XStudio-AntiGravity\\outputs\\video\\670ec0dc313b46aaa8841e86a07bfeb0.mp4\n\n[Video] تکمیل شد.\n"
+      },
+      "error": null,
+      "record_id": "240e5174a14445ef8aeb13ff56953d28"
+    },
+    {
+      "key": "assembly",
+      "status": "succeeded",
+      "duration_ms": 1345,
+      "output": {
+        "content_id": "670ec0dc313b46aaa8841e86a07bfeb0",
+        "final_video": "C:\\Users\\Mohan\\Documents\\XStudio\\XStudio-AntiGravity\\outputs\\final\\670ec0dc313b46aaa8841e86a07bfeb0_final.mp4",
+        "ffmpeg": "C:\\Users\\Mohan\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\\ffmpeg-9.0-full_build\\bin\\ffmpeg.EXE",
+        "record_id": "a90cfe21197345b88933ce816e5b9cb9",
+        "stdout": "[Assembly] ترکیب نهایی برای: 670ec0dc313b46aaa8841e86a07bfeb0\n[Assembly] فایل نهایی ساخته شد: C:\\Users\\Mohan\\Documents\\XStudio\\XStudio-AntiGravity\\outputs\\final\\670ec0dc313b46aaa8841e86a07bfeb0_final.mp4 (30.1s, 1421226 bytes)\n[Assembly] ذخیره شد با شناسه: a90cfe21197345b88933ce816e5b9cb9\n[Assembly] FINAL_PATH=C:\\Users\\Mohan\\Documents\\XStudio\\XStudio-AntiGravity\\outputs\\final\\670ec0dc313b46aaa8841e86a07bfeb0_final.mp4\n\n[Assembly] تکمیل شد.\n"
+      },
+      "error": null,
+      "record_id": "a90cfe21197345b88933ce816e5b9cb9"
+    },
+    {
+      "key": "publish",
+      "status": "succeeded",
+      "duration_ms": 585,
+      "output": {
+        "content_id": "670ec0dc313b46aaa8841e86a07bfeb0",
+        "record_id": "af37f220d61b4e92975827d119a93b6d",
+        "metadata": "{\n  \"publish_status\": \"package_ready\",\n  \"youtube_url\": null,\n  \"platform\": \"youtube\"\n}",
+        "final_video": "C:\\Users\\Mohan\\Documents\\XStudio\\XStudio-AntiGravity\\outputs\\final\\670ec0dc313b46aaa8841e86a07bfeb0_final.mp4",
+        "published": true,
+        "stdout": "[Publish] انتشار ویدیو برای: 670ec0dc313b46aaa8841e86a07bfeb0\n[Publish] بستهٔ انتشار ساخته شد: C:\\Users\\Mohan\\Documents\\XStudio\\XStudio-AntiGravity\\outputs\\publish\\670ec0dc313b46aaa8841e86a07bfeb0\n[Publish] YouTube API credential موجود نیست؛ بستهٔ انتشار آماده شد ولی آپلود انجام نشد. برای فعال‌سازی: YOUTUBE_TOKEN و google-api-python-client را تنظیم کنید.\n[Publish] ذخیره شد با شناسه: af37f220d61b4e92975827d119a93b6d\n\n[Publish] تکمیل شد.\n"
+      },
+      "error": null,
+      "record_id": "af37f220d61b4e92975827d119a93b6d"
+    }
+  ],
+  "started_at": "2026-12-04T12:52:59.996527+00:00",
+  "finished_at": "2026-12-04T12:53:20.116088+00:00",
+  "duration_ms": 20116,
+  "error": null
+}

@@ -111,6 +111,38 @@ class RunRequest(BaseModel):
     async_run: bool = Field(
         default=False,
         description="اجرای غیرمسدودکننده در پس‌زمینه؛ پیشرفت با GET /runs/{id} خوانده می‌شود")
+    metadata: dict = Field(
+        default_factory=dict,
+        description="بازنویسی فیلدهای متادیتا (قرارداد MTE v1)؛ فیلدهای قفل‌شده محافظت می‌شوند")
+    tags: list[str] = Field(
+        default_factory=list, max_length=30,
+        description="تگ‌های افزودهٔ اپراتور؛ تگ‌های قفل‌شدهٔ برند/منبع حفظ می‌شوند")
+
+
+class MetadataPrefillRequest(BaseModel):
+    """POST /api/v1/video-factory/metadata/prefill body."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    keywords: list[str] = Field(default_factory=list, max_length=20)
+    style: str = Field(default="شعر و غزل", max_length=120)
+    run_id: str | None = None
+    content: dict = Field(default_factory=dict)
+    brand: dict = Field(default_factory=dict)
+    quality: dict = Field(default_factory=dict)
+    platform: dict = Field(default_factory=dict)
+    knowledge: dict = Field(default_factory=dict)
+    overrides: dict = Field(default_factory=dict)
+    tags: list[str] = Field(default_factory=list, max_length=30)
+
+
+class MetadataValidateRequest(BaseModel):
+    """POST /api/v1/video-factory/metadata/validate body."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    values: dict = Field(default_factory=dict)
+    tags: list[str] = Field(default_factory=list, max_length=30)
 
 
 class StageResult(BaseModel):
@@ -142,6 +174,9 @@ class RunResponse(BaseModel):
     finished_at: str | None = None
     duration_ms: int | None = None
     error: str | None = None
+    metadata_profile: dict | None = Field(
+        default=None,
+        description="پروفایل متادیتای حل‌شده (قرارداد MTE v1) برای این اجرا")
 
 
 class RunSummary(BaseModel):

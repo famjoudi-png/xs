@@ -16,7 +16,8 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!pathname) return;
     const p = pathname.toLowerCase();
-    if (p.includes('/dashboard/erp')) setCurrentScreen('ERP');
+    if (p.includes('/dashboard/content-factory')) setCurrentScreen('CMS_PORTAL');
+    else if (p.includes('/dashboard/erp')) setCurrentScreen('ERP');
     else if (p.includes('/dashboard/crm')) setCurrentScreen('CRM');
     else if (p.includes('/dashboard/projects')) setCurrentScreen('PROJECTS');
     else if (p.includes('/dashboard/profile')) setCurrentScreen('PROFILE');
@@ -32,8 +33,8 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         id="main-content"
         className={clsx(
           'pt-16 min-h-screen transition-all duration-300',
-          sidebarCollapsed ? 'pr-16' : 'pr-64',
-          'pl-4 sm:pl-6 lg:pl-8 pb-8'
+          sidebarCollapsed ? 'pr-0 lg:pr-16' : 'pr-0 lg:pr-64',
+          'pl-0 sm:pl-6 lg:pl-8 pb-8'
         )}
         role="main"
       >

@@ -100,6 +100,121 @@ class PipelineEngine:
     def get_run(self, run_id: str) -> dict[str, Any] | None:
         return self.runs.get(run_id)
 
+    # -- metadata contract (MTE v1 — Scripts/COS.md) -----------------------
+    def _init_metadata(self, run: dict[str, Any], request: dict[str, Any]) -> None:
+        """Resolve the pre-filled metadata profile of a run (before stage 1)."""
+        from .metadata import build_context, resolve_profile
+
+        overrides = request.get("metadata") or {}
+        tags = request.get("tags") or []
+        run["metadata_request"] = {"metadata": overrides, "tags": tags}
+        context = build_context(
+            run={
+                "id": run["id"],
+                "keywords": run.get("keywords", []),
+                "style": run.get("style", ""),
+                "source": run.get("source", ""),
+            },
+            content={"content_type": "ghazal"},
+        )
+        profile = resolve_profile(context, overrides=overrides, tags=tags)
+        run["metadata_profile"] = profile
+        self._write_metadata_files(run, profile)
+
+    def _enrich_metadata(self, run: dict[str, Any], script_text: Any) -> None:
+        """Re-resolve the profile once the content stage produced the script."""
+        from .metadata import build_context, resolve_profile
+
+        if isinstance(script_text, str):
+            try:
+                content = json.loads(script_text)
+            except (TypeError, ValueError):
+                content = {}
+        elif isinstance(script_text, dict):
+            content = dict(script_text)
+        else:
+            content = {}
+        if not isinstance(content, dict):
+            content = {}
+
+        request = run.get("metadata_request") or {}
+        context = build_context(
+            run={
+                "id": run["id"],
+                "keywords": run.get("keywords", []),
+                "style": run.get("style", ""),
+                "source": run.get("source", ""),
+            },
+            content=content,
+        )
+        profile = resolve_profile(
+            context,
+            overrides=request.get("metadata") or {},
+            tags=request.get("tags") or [],
+        )
+        run["metadata_profile"] = profile
+        self._write_metadata_files(run, profile)
+        self._persist(run)
+
+    def _write_metadata_files(self, run: dict[str, Any], profile: dict[str, Any]) -> None:
+        """Write the resolved profile + publish payload next to the run."""
+        run_dir = self._run_dir(run["id"])
+        values = (profile or {}).get("values") or {}
+        gate = ((profile or {}).get("validation") or {}).get("gate") or {}
+        publish = {
+            "title": values.get("title"),
+            "description": values.get("description"),
+            "tags": (profile or {}).get("tags") or [],
+            "category_id": str(values.get("category_id", "10|Music")).split("|")[0],
+            "language": values.get("language", "fa"),
+            "privacy_status": values.get("privacy_status", "public"),
+            "made_for_kids": values.get("made_for_kids", False),
+            "publish_at": values.get("publish_at"),
+            "end_card_slogan": values.get("end_card_slogan"),
+            "verse_reference": values.get("verse_reference"),
+            "metadata_contract": (profile or {}).get("version"),
+            "qa_score": gate.get("score"),
+            "decision_gate": gate.get("status"),
+        }
+        try:
+            (run_dir / "metadata_profile.json").write_text(
+                json.dumps(profile, ensure_ascii=False, indent=2), encoding="utf-8")
+            (run_dir / "publish_metadata.json").write_text(
+                json.dumps(publish, ensure_ascii=False, indent=2), encoding="utf-8")
+        except OSError:
+            pass
+
+    def _capture_metadata(self, run: dict[str, Any], content_id: str | None) -> str | None:
+        """Store the enriched profile in the Knowledge Store (Evolution step)."""
+        from .metadata import profile_to_buckets
+
+        profile = run.get("metadata_profile") or {}
+        if not profile or not content_id:
+            return None
+        payload = {
+            "title": f"متادیتای کارخانه محتوا: {content_id}",
+            "content": json.dumps(profile, ensure_ascii=False, indent=2),
+            "source_type": "report",
+            "source_ref": f"metadata:{content_id}",
+            "metadata": profile_to_buckets(profile),
+        }
+        try:
+            import requests
+            resp = requests.post(f"{FASTAPI_BASE}/api/v1/knowledge/capture",
+                                 json=payload, timeout=30)
+            resp.raise_for_status()
+            data = resp.json()
+            return data.get("id") if isinstance(data, dict) else None
+        except Exception:  # noqa: BLE001 — capturing is best-effort
+            return None
+
+    def get_metadata(self, run_id: str) -> dict[str, Any] | None:
+        """The resolved metadata profile of a run (MTE v1)."""
+        run = self.runs.get(run_id)
+        if not run:
+            return None
+        return run.get("metadata_profile")
+
     # -- pipeline ---------------------------------------------------------
     def start(self, request: dict[str, Any]) -> dict[str, Any]:
         """Kick off a run. Returns the run dict immediately (status=running)."""
@@ -115,8 +230,10 @@ class PipelineEngine:
             "finished_at": None,
             "duration_ms": None,
             "error": None,
+            "metadata_profile": None,
         }
         self.runs[run_id] = run
+        self._init_metadata(run, request)
         self._persist(run)
 
         if request.get("async_run"):
@@ -179,6 +296,15 @@ class PipelineEngine:
             })
             self._persist(run)
             context.update(self._context_from_output(stage_key, output))
+            # MTE v1: the profile is enriched with the produced script and the
+            # final profile is written back to the Knowledge Store (learn step).
+            if stage_key == "content":
+                self._enrich_metadata(run, output.get("script"))
+            elif stage_key == "publish":
+                metadata_record_id = self._capture_metadata(run, context.get("content_id"))
+                if metadata_record_id:
+                    run["stages"][-1]["output"]["metadata_record_id"] = metadata_record_id
+                    self._persist(run)
 
         if run["status"] == "running":
             failed = any(s["status"] == "failed" for s in run["stages"])

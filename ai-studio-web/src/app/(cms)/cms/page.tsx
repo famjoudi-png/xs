@@ -12,6 +12,7 @@
  */
 
 import React, { useState, useCallback } from 'react';
+import { ContentFactory } from '@/components/cms/ContentFactory';
 import { useCms } from '@/hooks/useCms';
 import { apiClient } from '@/lib/apiClient';
 import {
@@ -559,7 +560,7 @@ function ContentOS({ onSaveToCms }: { onSaveToCms?: (draft: Partial<CmsRecord>) 
 export default function CmsPage() {
   const { schemas, records, loading, error, refresh } = useCms();
 
-  const [activeTab, setActiveTab] = useState<'records'|'schemas'|'content-os'>('records');
+  const [activeTab, setActiveTab] = useState<'records'|'schemas'|'content-os'|'factory'>('records');
   const [activeSchema, setActiveSchema] = useState<CmsSchema|null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [passkey, setPasskey] = useState<string|null>(null);
@@ -606,6 +607,7 @@ export default function CmsPage() {
     { id: 'records' as const, label: 'رکوردها', icon: '📄' },
     { id: 'schemas' as const, label: 'طرح‌واره‌ها', icon: '🗂️' },
     { id: 'content-os' as const, label: 'Content OS', icon: '✨' },
+    { id: 'factory' as const, label: 'کارخانه محتوا', icon: '🎬' },
   ];
 
   return (
@@ -651,15 +653,15 @@ export default function CmsPage() {
           ))}
         </div>
 
-        {loading && <Spinner />}
-        {error && !loading && (
+        {activeTab !== 'factory' && loading && <Spinner />}
+        {activeTab !== 'factory' && error && !loading && (
           <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-4 text-red-400 text-sm">
             ⚠️ {error}
             <button onClick={refresh} className="mr-3 underline hover:no-underline">تلاش مجدد</button>
           </div>
         )}
 
-        {!loading && !error && (
+        {activeTab === 'factory' ? <ContentFactory /> : !loading && !error && (
           <>
             {/* ── Records ── */}
             {activeTab === 'records' && (

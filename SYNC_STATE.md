@@ -30,6 +30,14 @@
 `Scripts\assembly_agent.py`, `Scripts\run_factory.py`, `Scripts\data\molana_ghazals.json`,
 `outputs/**`, `storage/**`, `web/data/factory/**`, `tests\_*.py`, `tests\factory_probe.py`.
 
+> ⚠️ **افزودهٔ Core در ۲۰۲۶-۱۲-۰۵ (قرارداد متادیتا و تگ — MTE v1):**
+> `xos_services/video_factory/metadata.py` + `xos_services/video_factory/METADATA_CONTRACT.md`
+> و سه endpoint تازه در `video_factory/router.py` (`/metadata-schema`، `/metadata/prefill`،
+> `/metadata/validate`) به‌همراه `metadata_profile` در `engine.py`/`schemas.py` **افزودهٔ Core است**
+> و نباید بازنویسی/حذف شود؛ بقیهٔ فایل‌های `video_factory/**` همچنان مالکیت Hermes است.
+> نسخهٔ تولیدشدهٔ فرانت‌اند با دستور زیر همگام می‌شود:
+> `python xos_services/video_factory/metadata.py --export ai-studio-web/src/lib/content/metadataSchema.json`
+
 ## ۳) دستورات همگام‌سازی
 
 ```powershell
