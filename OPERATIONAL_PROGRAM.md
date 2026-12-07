@@ -210,3 +210,23 @@ P0.2 (log cleanup) ┘                                              │
 
 *این برنامه بر اساس شواهد CONFIRMED در `MATURITY_REPORT.md` تدوین شده و هر تسک معیار پذیرش قابل اندازه‌گیری دارد.*
 
+*این برنامه بر اساس شواهد CONFIRMED در `MATURITY_REPORT.md` تدوین شده و هر تسک معیار پذیرش قابل اندازه‌گیری دارد.*
+
+---
+
+## 🧾 لاگ اجرا (Execution Log)
+
+| تاریخ | تسک | نتیجه | شاهد |
+|-------|------|-------|------|
+| ۲۰۲۶-۱۲-۰۷ | **T-001** | ✅ انجام شد | `ai-studio-web/.env.local` ساخته شد + `.env.example` و `!.env.example` در `.gitignore` |
+| ۲۰۲۶-۱۲-۰۷ | **T-002** | ✅ انجام شد (با اصلاح) | ۹ فایل لاگ به `artifacts/` منتقل شد؛ `requirements*.txt` به ریشه برگردانده شد (کانفیگ پایتون است، نه لاگ)؛ `artifacts/` به `.gitignore` اضافه شد |
+| ۲۰۲۶-۱۲-۰۷ | **T-003** | ✅ **۱۸/۱۸ PAS** | `npm test` در `ai-studio-web` — همه سوئیت‌های قطعی سبز |
+| ۲۰۲۶-۱۲-۰۷ | **T-004** | ✅ پوش شد | `fb42efa47..2b8636cc9 main -> main` (۲ کامیت) |
+| ۲۰۲۶-۱۲-۰۷ | **T-011** | ✅ بسته شد (بدون نیاز به حذف) | `api.ts`/`apiBridge.ts` از قبل وجود ندارند؛ هوک‌های `useLeads`/`useProjects` موجودند |
+
+### ⚠️ اصلاح معیار T-011 (دامنهٔ «fetch مستقیم = ۰»)
+اسکن کامل `src/` نشان داد ۶ فراخوانی `fetch` مستقیم باقی مانده که **هر ۶ مشروع** هستند و نباید حذف شوند:
+- `AiAssistantWidget.tsx:70` و `contentPipeline.ts:69,91` → `/api/ai` و `/api/ai/knowledge` = **Route Handler داخلی Next.js** (نه Express)
+- `ContentFactory.tsx:252,265,327` → `/api/v1/video-factory/*` = **FastAPI X OS** از مسیر `next.config.ts` rewrites
+
+**معیار اصلاح‌شده:** «هیچ `fetch` مستقیم به اندپوینت‌های Express (`leads|projects|hubs|cms|erp|knowledge|agents|auth|kpi|os`) در `src/app/**` نمانده» — ✅ صفر. توصیه P2 (اختیاری): متمرکزسازی فراخوانی‌های video-factory در یک ماژول `videoFactoryClient.ts`.
