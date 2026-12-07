@@ -110,3 +110,6 @@ discovery.json
 tmp-*
 *.out
 
+
+# Local log/output artifacts (T-002)
+artifacts/

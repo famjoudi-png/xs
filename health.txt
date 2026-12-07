@@ -1,2 +1,0 @@
-{"status":"ok","system":"Studio X Universal Content OS","uptime":26.8961138,"timestamp":"2026-09-05T03:02:45.851Z"}  
-Enter host password for user 'tFormat':
