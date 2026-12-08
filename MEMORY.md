@@ -70,3 +70,13 @@
   «X Studio | Universal Content OS & Ecosystem» را نشان می‌دهد (همان رندر `:3000`).
 - **نکتهٔ مهم:** `output: 'export'` با Route Handler سازگار نیست ⇒ همیشه باید از `Scripts/build-netlify.mjs` استفاده شود
   (یا `src/app/api` موقتاً کنار گذاشته شود). `out/` و `deploy/` در `.gitignore` هستند و کامیت نمی‌شوند.
+
+## درس‌های اجرای برنامه عملیاتی (۲۰۲۶-۱۲-۰۷)
+
+- **T-001…T-004 اجرا و پوش شد** (`385bc31c1`): `.env.local` + `.env.example` ساخته شد، ۱۸/۱۸ تست قطعی سبز، لاگ‌های ریشه به `artifacts/` منتقل و پوش شد.
+- **اشتباه چک‌لیست روز ۲ گزارش:** `requirements*.txt` کانفیگ پایتون‌اند نه لاگ — به ریشه برگردانده شدند. در هر پاک‌سازی، قبل از جابه‌جایی `*.txt` محتوا بررسی شود.
+- **`artifacts/` در `.gitignore` ثبت شد** — محل نگهداری لاگ/خروجی‌های محلی.
+- **مدل‌های NVIDIA EOL:** `.env.example` به `GEN_MODEL=nvidia/nemotron-3-ultra-550b-a55b` و `GEN_FALLBACKS=` (خالی) اصلاح شد؛ `NVIDIA_API_KEY` خالی ⇒ failover غیرفعال.
+- **معیار «صفر fetch مستقیم» دامنه‌دار شد:** فقط اندپوینت‌های Express. `/api/ai` و `/api/ai/knowledge` (Route Handler داخلی Next.js) و `/api/v1/video-factory/*` (FastAPI از rewrites) مشروع‌اند و نباید حذف شوند.
+- **T-011 بدون نیاز به حذف بسته شد:** `api.ts`/`apiBridge.ts` از قبل وجود ندارند.
+- **Sprint 1 عمدتاً از قبل انجام شده بود:** هوک‌های `useLeads/useProjects/useErp/useHubs/useCms/useAuth` در `ai-studio-web/src/hooks/` موجود و کامل‌اند (T-012…T-016)؛ `useCRM` جدا لازم نیست (CRM همان `useLeads` است).

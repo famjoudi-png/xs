@@ -230,3 +230,11 @@ P0.2 (log cleanup) ┘                                              │
 - `ContentFactory.tsx:252,265,327` → `/api/v1/video-factory/*` = **FastAPI X OS** از مسیر `next.config.ts` rewrites
 
 **معیار اصلاح‌شده:** «هیچ `fetch` مستقیم به اندپوینت‌های Express (`leads|projects|hubs|cms|erp|knowledge|agents|auth|kpi|os`) در `src/app/**` نمانده» — ✅ صفر. توصیه P2 (اختیاری): متمرکزسازی فراخوانی‌های video-factory در یک ماژول `videoFactoryClient.ts`.
+
+| ۲۰۲۶-۱۲-۰۷ | **T-010** | ✅ از قبل کامل | `apiClient.ts` با تزریق توکن Firebase + نرمال‌سازی دو شکل پاسخ + تست `apiClientContract` سبز |
+| ۲۰۲۶-۱۲-۰۷ | **T-012…T-015** | ✅ از قبل موجود | `useLeads`، `useProjects`، `useErp`، `useHubs` (+ `useCms` و `useAuth` برای اسپرینت‌های بعد) — همگی روی `apiClient` |
+| ۲۰۲۶-۱۲-۰۷ | **T-016** | ✅ ادغام در T-012 | `useCRM` جدا لازم نیست — CRM همان `useLeads` است |
+| ۲۰۲۶-۱۲-۰۷ | **T-017** | ✅ تأیید شد | اسکن کامل `src/`: صفر `fetch` مستقیم Express؛ صفحات از هوک‌ها/`apiClient` استفاده می‌کنند |
+| ۲۰۲۶-۱۲-۰۷ | **T-018** | ✅ **Sprint 1 تکمیل** | `npm run build` موفق (تمام روت‌ها) + `npm test` = **۱۸/۱۸ PAS** |
+
+**➡️ قدم بعدی: Sprint 2 — احراز هویت واقعی (T-020…T-025):** بررسی `(auth)/login/page.tsx` (هوک `useAuth` موجود است)، اتصال Firebase Auth واقعی، تست `/api/projects` با توکن، محافظت `/dashboard/*`.
