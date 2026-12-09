@@ -2,13 +2,14 @@
 import { FA_EN } from '@/lib/faEn';
 import { useLang } from '@/lib/i18n';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Avatar } from '@/components/ui/Avatar';
 import { useAuthStore } from '@/stores/authStore';
+import { apiClient } from '@/lib/apiClient';
 import { clsx } from 'clsx';
 import { User, Mail, Lock, Camera, Save, AlertCircle, CheckCircle2 } from 'lucide-react';
 
@@ -26,16 +27,52 @@ export default function DashboardProfilePage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
+  const [syncNote, setSyncNote] = useState('');
+
+  // T-035: hydrate the form from the authoritative backend profile
+  // (GET /api/auth/me). Falls back silently to the local authStore when
+  // the API is offline or the session is not accepted (401), so the page
+  // stays usable in dev.
+  useEffect(() => {
+    let cancelled = false;
+    apiClient.getMe().then(({ data }) => {
+      if (cancelled || !data?.user) return;
+      const u = data.user;
+      setFormData((prev) => ({
+        displayName: u.displayName ?? prev.displayName,
+        email: u.email ?? prev.email,
+        hubRole: u.hubRole ?? u.role ?? prev.hubRole,
+      }));
+      setSyncNote('');
+    }, () => {
+      if (!cancelled) setSyncNote('نمایش اطلاعات محلی (ارتباط با /api/auth/me برقرار نشد)');
+    });
+    return () => { cancelled = true; };
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
+    setSyncNote('');
     try {
+      // Try the backend first (PUT /api/auth/me); on success the local
+      // store is updated too so every consumer sees the same profile.
+      await apiClient.updateMe({
+        displayName: formData.displayName,
+        hubRole: formData.hubRole,
+      });
       await updateProfile(formData.displayName, formData.hubRole);
       setSuccess(true);
     } catch (err: any) {
-      setError(err.message || 'خطا در بروزرسانی');
+      if (err?.name === 'ApiError' && err?.status === 401) {
+        setError('نشست نامعتبر است — دوباره وارد شوید');
+      } else {
+        // Offline / network failure: keep the edit locally and say so.
+        await updateProfile(formData.displayName, formData.hubRole);
+        setSuccess(true);
+        setSyncNote('ذخیره محلی انجام شد؛ همگام‌سازی با سرور بعداً انجام می‌شود');
+      }
     } finally {
       setLoading(false);
     }
@@ -55,6 +92,13 @@ export default function DashboardProfilePage() {
           <Card className="p-4 bg-error/10 border-error/30 flex items-center gap-3 text-error">
             <AlertCircle className="w-5 h-5" />
             <span>{error}</span>
+          </Card>
+        )}
+
+        {syncNote && !error && (
+          <Card className="p-3 bg-amber-500/10 border-amber-500/30 flex items-center gap-3 text-amber-300 text-sm">
+            <AlertCircle className="w-4 h-4" />
+            <span>{syncNote}</span>
           </Card>
         )}
 

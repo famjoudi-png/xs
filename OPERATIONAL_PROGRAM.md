@@ -245,3 +245,15 @@ P0.2 (log cleanup) ┘                                              │
 | ۲۰۲۶-۱۲-۰۷ | **T-025** | ✅ **Sprint 2 تکمیل** | `npm run build` موفق + `npm test` = **۱۸/۱۸ PAS** |
 
 **➡️ قدم بعدی: Sprint 3 — تکمیل CMS (T-030…T-037):** بررسی `src/app/(cms)/page.tsx` و `components/cms/` (هوک `useCms` و `ContentFactory.tsx` موجودند)؛ سپس اتصال `dashboard/profile` و `dashboard/settings`؛ سپس گیت تصمیم **GAP-1**.
+
+| ۲۰۲۶-۱۲-۰۷ | **T-030…T-034** | ✅ از قبل کامل | `(cms)/cms/page.tsx` با ۳ تب: رکوردها (list/create/delete با PasskeyModal)، طرح‌واره‌ها، Content OS؛ هوک `useCms` + `ContentFactory` + `MetadataOptions` |
+| ۲۰۲۶-۱۲-۰۷ | **T-035** | ✅ پیاده‌سازی شد | بک‌اند: `PUT /api/auth/me` (فقط displayName/hubRole، بدون دسترسی به role/password). فرانت: `apiClient.getMe/updateMe` + hydrate فرم از `/auth/me` + ذخیره با fallback محلی و پیام وضعیت |
+| ۲۰۲۶-۱۲-۰۷ | **T-036** | ✅ پیاده‌سازی شد | بک‌اند: `GET/PUT /api/os/settings` روی `settings.preferences` (کلیدهای credential‌شکل reject می‌شوند؛ `defaultPasskey` هرگز expose نمی‌شود). فرانت: `getOsSettings/updateOsSettings` + همگام‌سازی theme/language با fallback محلی |
+| ۲۰۲۶-۱۲-۰۷ | **T-037** | ✅ | `phase16` workspace isolation در سوئیت قطعی سبز است |
+| ۲۰۲۶-۱۲-۰۷ | **اعتبارسنجی Sprint 3** | ✅ **Sprint 3 تکمیل** | Express **۷۰/۷۰** + Next build موفق + **۱۸/۱۸ PAS** |
+
+### ⚠️ یافته معماری جدید — ناسازگاری توکن (تسک باز T-038)
+`requireAuth` در Express فقط **JWT صادرهٔ خودش** (`/api/auth/login`) را می‌پذیرد، اما `apiClient` **Firebase ID Token** می‌فرستد. نتیجه: مسیرهای نوشتنی محافظت‌شده (`PUT /me`, `PUT /os/settings`) در وضعیت فعلی ۴۰۱ می‌گیرند و fallback محلی فعال می‌شود.
+**T-038 (P1، پیش‌نیاز زنجیرهٔ نوشتن end-to-end):** یکسان‌سازی احراز هویت — یا Express، Firebase ID Token را verify کند (firebase-admin)، یا login فرانت‌اند علاوه بر Firebase، توکن Express را هم بگیرد و در `apiClient` تزریق کند. پیشنهاد: گزینهٔ دوم (کم‌ریسک‌تر، بدون وابستگی جدید).
+
+**➡️ قدم بعدی: ⛔ GAP-1 — تصمیم Persistence (T-040/T-041) + T-038.** بدون انتخاب G1 (Firestore/Postgres/JSON) اسپرینت Content OS شروع نمی‌شود.

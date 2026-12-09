@@ -100,6 +100,32 @@ router.get('/me', requireAuth, (req, res) => {
   res.json({ user: req.user, permissions: perms });
 });
 
+// ── Update current user profile (Phase 19 / T-035) ───────────
+// Only self-service fields are editable here; role/username/password
+// changes stay behind /register (SuperAdmin) on purpose.
+router.put('/me', requireAuth, (req, res) => {
+  const { displayName, hubRole } = req.body || {};
+  const user = db.data.users.find(u => u.id === req.user.id || u.username === req.user.username);
+  if (!user) return res.status(404).json({ error: 'کاربر یافت نشد.' });
+
+  if (typeof displayName === 'string' && displayName.trim()) {
+    user.displayName = displayName.trim();
+  }
+  // hubRole is a UI-level label (hub assignment), independent of the
+  // security `role` used for authorization.
+  if (typeof hubRole === 'string') {
+    user.hubRole = hubRole;
+  }
+  user.updatedAt = new Date().toISOString();
+  db.logAudit('AUTH_PROFILE_UPDATED', user.username, 'به‌روزرسانی پروفایل کاربری');
+  db.save();
+
+  res.json({
+    success: true,
+    user: { id: user.id, username: user.username, role: user.role, displayName: user.displayName, hubRole: user.hubRole }
+  });
+});
+
 // ── Token verification ───────────────────────────────────────
 router.post('/verify', (req, res) => {
   const token = extractToken(req) || (req.body || {}).token;

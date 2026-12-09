@@ -210,6 +210,23 @@ export const apiClient = {
   getKpiOverview: () => fetchWithAuth<any>('/kpi/overview'),
   getOsStatus: () => fetchWithAuth<any>('/os/status'),
 
+  // Auth profile (Phase 19 / T-035)
+  getMe: () => fetchWithAuth<{ user: any; permissions: string[] }>('/auth/me'),
+  updateMe: (data: { displayName?: string; hubRole?: string }) =>
+    fetchWithAuth<{ success: boolean; user: any }>('/auth/me', {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
+
+  // Workspace UI preferences (Phase 19 / T-036) — credential-shaped keys
+  // are rejected server-side; settings.defaultPasskey is never exposed.
+  getOsSettings: () => fetchWithAuth<{ success: boolean; preferences: Record<string, unknown> }>('/os/settings'),
+  updateOsSettings: (preferences: Record<string, unknown>) =>
+    fetchWithAuth<{ success: boolean; preferences: Record<string, unknown>; rejected?: string[] }>('/os/settings', {
+      method: 'PUT',
+      body: JSON.stringify(preferences),
+    }),
+
   // Generic escape hatch for any other endpoint
   request: <T>(endpoint: string, options?: RequestInit) => fetchWithAuth<T>(endpoint, options),
 };

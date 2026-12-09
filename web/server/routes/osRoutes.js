@@ -314,6 +314,40 @@ router.get('/export', (req, res) => {
   });
 });
 
+// ── Workspace UI preferences (Phase 19 / T-036) ──────────────
+// Stored under settings.preferences — deliberately SEPARATE from
+// settings.defaultPasskey, which must never be readable or writable
+// through this endpoint (P2-1).
+const { requireAuth } = require('../middleware/authMiddleware');
+
+router.get('/settings', (req, res) => {
+  const preferences = (db.data.settings && db.data.settings.preferences) || {};
+  res.json({ success: true, preferences });
+});
+
+router.put('/settings', requireAuth, (req, res) => {
+  const incoming = req.body || {};
+  if (typeof incoming !== 'object' || Array.isArray(incoming)) {
+    return res.status(400).json({ error: 'بدنهٔ درخواست باید یک آبجکت JSON باشد.' });
+  }
+  if (!db.data.settings) db.data.settings = {};
+  if (!db.data.settings.preferences) db.data.settings.preferences = {};
+
+  const rejected = [];
+  for (const [key, value] of Object.entries(incoming)) {
+    // Never allow credential-shaped keys through the preferences channel.
+    if (/passkey|password|secret|token/i.test(key)) {
+      rejected.push(key);
+      continue;
+    }
+    db.data.settings.preferences[key] = value;
+  }
+  db.logAudit('OS_SETTINGS_UPDATED', req.user.username, `کلیدها: ${Object.keys(incoming).join(', ')}`);
+  db.save();
+
+  res.json({ success: true, preferences: db.data.settings.preferences, rejected });
+});
+
 module.exports = router;
 
 

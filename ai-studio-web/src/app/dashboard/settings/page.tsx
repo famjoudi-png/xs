@@ -10,6 +10,8 @@ import { clsx } from 'clsx';
 import { Bell, Shield, Palette, Globe, Key, Database, Download, Upload, Trash2, Moon, Sun, CheckCircle2 } from 'lucide-react';
 import { useNavigationStore } from '@/stores/navigationStore';
 import { useAuthStore } from '@/stores/authStore';
+import { useEffect, useRef } from 'react';
+import { apiClient } from '@/lib/apiClient';
 
 export default function DashboardSettingsPage() {
   const lang = useLang((s) => s.lang);
@@ -17,6 +19,36 @@ export default function DashboardSettingsPage() {
   const L = (o: { fa?: string; en?: string } | null | undefined) => o?.[lang] ?? o?.fa ?? o?.en ?? '';
   const { themeMode, setThemeMode, isPersian, setLanguagePersian } = useNavigationStore();
   const { user } = useAuthStore();
+
+  // T-036: sync UI preferences with the backend (GET/PUT /api/os/settings).
+  // The local navigationStore stays the source of truth; the backend is a
+  // best-effort mirror so preferences survive across devices. Any failure
+  // (offline, unauthorized) is ignored on purpose — local state still works.
+  const prefsLoaded = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    apiClient.getOsSettings().then(({ data }) => {
+      if (cancelled) return;
+      const prefs = data?.preferences || {};
+      if (prefs.themeMode === 'LIGHT' || prefs.themeMode === 'DARK') {
+        setThemeMode(prefs.themeMode);
+      }
+      if (typeof prefs.isPersian === 'boolean') {
+        setLanguagePersian(prefs.isPersian);
+      }
+      prefsLoaded.current = true;
+    }, () => {
+      // Offline: allow persistence attempts anyway; they will just no-op.
+      prefsLoaded.current = true;
+    });
+    return () => { cancelled = true; };
+  }, [setThemeMode, setLanguagePersian]);
+
+  useEffect(() => {
+    if (!prefsLoaded.current) return;
+    void apiClient.updateOsSettings({ themeMode, isPersian }).catch(() => {});
+  }, [themeMode, isPersian]);
 
   return (
     <DashboardLayout>
