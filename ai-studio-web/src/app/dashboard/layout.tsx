@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { biMeta } from '@/lib/meta';
+import { AuthGuard } from '@/components/auth/AuthGuard';
 
 export const metadata: Metadata = biMeta({
   faT: "داشبورد مدیریت",
@@ -9,5 +10,6 @@ export const metadata: Metadata = biMeta({
 });
 
 export default function MetaLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  // T-024: every /dashboard/* route requires an authenticated Firebase user.
+  return <AuthGuard>{children}</AuthGuard>;
 }

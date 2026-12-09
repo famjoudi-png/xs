@@ -238,3 +238,10 @@ P0.2 (log cleanup) ┘                                              │
 | ۲۰۲۶-۱۲-۰۷ | **T-018** | ✅ **Sprint 1 تکمیل** | `npm run build` موفق (تمام روت‌ها) + `npm test` = **۱۸/۱۸ PAS** |
 
 **➡️ قدم بعدی: Sprint 2 — احراز هویت واقعی (T-020…T-025):** بررسی `(auth)/login/page.tsx` (هوک `useAuth` موجود است)، اتصال Firebase Auth واقعی، تست `/api/projects` با توکن، محافظت `/dashboard/*`.
+
+| ۲۰۲۶-۱۲-۰۷ | **T-020…T-022** | ✅ از قبل کامل | `(auth)/login/page.tsx` با ورود واقعی Google + Email/Password روی Firebase؛ `useAuth` با `onAuthStateChanged`؛ `apiClient` تزریق خودکار `Bearer` |
+| ۲۰۲۶-۱۲-۰۷ | **T-023** | ✅ از قبل پیاده‌شده | خود صفحه login زنجیره را اثبات می‌کند: `apiClient.getProjects()` و ۴۰۱ = نشست نامعتبر |
+| ۲۰۲۶-۱۲-۰۷ | **T-024** | ✅ **پیاده‌سازی شد (کد جدید)** | `src/components/auth/AuthGuard.tsx` + اتصال در `dashboard/layout.tsx`؛ `proxy.ts` فقط کش بود و گارد نداشت. دلیل کلاینت‌محوری: Firebase بدون session cookie ⇒ سرور نمی‌تواند توکن را verify کند. ریدایرکت به `/login?next=…` و حفظ مقصد در ورود گوگل |
+| ۲۰۲۶-۱۲-۰۷ | **T-025** | ✅ **Sprint 2 تکمیل** | `npm run build` موفق + `npm test` = **۱۸/۱۸ PAS** |
+
+**➡️ قدم بعدی: Sprint 3 — تکمیل CMS (T-030…T-037):** بررسی `src/app/(cms)/page.tsx` و `components/cms/` (هوک `useCms` و `ContentFactory.tsx` موجودند)؛ سپس اتصال `dashboard/profile` و `dashboard/settings`؛ سپس گیت تصمیم **GAP-1**.

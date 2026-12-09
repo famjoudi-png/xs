@@ -54,7 +54,9 @@ export default function LoginPage() {
       const googleProvider = new GoogleAuthProvider();
       googleProvider.setCustomParameters({ prompt: 'select_account' });
       const result = await signInWithPopup(authInstance, googleProvider);
-      router.push('/dashboard');
+      // Honor AuthGuard's ?next=/dashboard/... so users land where they intended.
+      const next = new URLSearchParams(window.location.search).get('next');
+      router.push(next && next.startsWith('/') ? next : '/dashboard');
     } catch (err: any) {
       setError(err.message || 'خطا در ورود با گوگل');
     } finally {
