@@ -54,6 +54,10 @@ export default function LoginPage() {
       const googleProvider = new GoogleAuthProvider();
       googleProvider.setCustomParameters({ prompt: 'select_account' });
       const result = await signInWithPopup(authInstance, googleProvider);
+      // T-038: trade the Firebase ID token for an Express JWT (best effort —
+      // if the exchange is unreachable, the Firebase-token fallback remains).
+      const fbToken = await result.user.getIdToken();
+      await apiClient.exchangeFirebaseToken(fbToken).catch(() => null);
       // Honor AuthGuard's ?next=/dashboard/... so users land where they intended.
       const next = new URLSearchParams(window.location.search).get('next');
       router.push(next && next.startsWith('/') ? next : '/dashboard');
@@ -76,7 +80,9 @@ export default function LoginPage() {
       // Real Firebase email/password sign-in → ID token (Phase 18 DoD:
       // PROJECT_DEVELOPMENT_REPORT.md §6 — ورود واقعی).
       const cred = await signInWithEmailAndPassword(authInstance, email, password);
-      await cred.user.getIdToken();
+      const fbToken = await cred.user.getIdToken();
+      // T-038: exchange for an Express JWT so protected writes work end-to-end.
+      await apiClient.exchangeFirebaseToken(fbToken).catch(() => null);
       // Prove the full chain (Firebase → token → protected API) through the
       // unified client. A 401 means the session is invalid; a network failure
       // (Express server offline in dev) does not invalidate the session.

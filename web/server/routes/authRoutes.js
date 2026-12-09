@@ -94,6 +94,61 @@ router.post('/register', requireAuth, requireRole('SuperAdmin'), (req, res) => {
   res.status(201).json({ success: true, user: { id: newUser.id, username: newUser.username, role: newUser.role, displayName: newUser.displayName } });
 });
 
+// ── Firebase → Express token exchange (T-038) ────────────────
+// The Next.js frontend authenticates with Firebase; this endpoint trades a
+// verified Firebase ID token for an Express JWT so requireAuth-protected
+// writes (PUT /me, PUT /os/settings, …) work end-to-end.
+// New Firebase users are created with the least-privilege Viewer role —
+// an admin can promote them later via /register or direct role edit.
+router.post('/firebase', async (req, res) => {
+  const { idToken } = req.body || {};
+  if (!idToken || typeof idToken !== 'string') {
+    return res.status(400).json({ error: 'idToken الزامی است.' });
+  }
+
+  let profile;
+  try {
+    const { verifyFirebaseIdToken } = require('../services/firebaseAuth');
+    profile = await verifyFirebaseIdToken(idToken);
+  } catch (err) {
+    if (err.code === 'FIREBASE_VERIFIER_UNAVAILABLE') {
+      return res.status(503).json({ error: 'سرویس verify در دسترس نیست.', detail: err.message });
+    }
+    return res.status(401).json({ error: 'توکن Firebase نامعتبر یا منقضی است.' });
+  }
+
+  const username = (profile.email || profile.uid).toLowerCase();
+  let user = db.data.users.find(u => u.username === username || u.firebaseUid === profile.uid);
+  if (!user) {
+    user = {
+      id: `usr-fb-${profile.uid.slice(0, 12)}`,
+      username,
+      firebaseUid: profile.uid,
+      displayName: profile.name || username.split('@')[0],
+      email: profile.email,
+      photoURL: profile.picture,
+      role: 'Viewer',
+      authProvider: 'firebase',
+      createdAt: new Date().toISOString()
+    };
+    db.data.users.push(user);
+    db.logAudit('AUTH_FIREBASE_USER_CREATED', username, 'کاربر جدید از مسیر Firebase ساخته شد');
+  } else if (!user.firebaseUid) {
+    user.firebaseUid = profile.uid;
+    user.authProvider = user.authProvider || 'firebase';
+  }
+  db.save();
+
+  const token = issueToken(user);
+  db.logAudit('AUTH_FIREBASE_LOGIN', user.displayName, 'تبادل توکن Firebase → Express');
+  res.json({
+    success: true,
+    token,
+    role: user.role,
+    user: { id: user.id, username: user.username, role: user.role, displayName: user.displayName, hubRole: user.hubRole }
+  });
+});
+
 // ── Current user ─────────────────────────────────────────────
 router.get('/me', requireAuth, (req, res) => {
   const perms = ROLES[req.user.role] || [];

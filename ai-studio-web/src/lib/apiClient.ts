@@ -63,17 +63,50 @@ export interface ApiResult<T> {
   rawSuccess?: boolean; // true when backend returned { success: true }
 }
 
+/** T-038: Express JWT obtained via POST /api/auth/firebase token exchange.
+ *  When present it takes precedence over the Firebase ID token, because the
+ *  Express requireAuth middleware only accepts its own signed JWTs. */
+const EXPRESS_TOKEN_KEY = 'xstudio.expressToken';
+let expressTokenCache: string | null = null;
+
+export function getExpressToken(): string | null {
+  if (expressTokenCache) return expressTokenCache;
+  if (typeof window === 'undefined') return null;
+  try {
+    expressTokenCache = window.localStorage.getItem(EXPRESS_TOKEN_KEY);
+  } catch {
+    expressTokenCache = null;
+  }
+  return expressTokenCache;
+}
+
+export function setExpressToken(token: string | null) {
+  expressTokenCache = token;
+  if (typeof window === 'undefined') return;
+  try {
+    if (token) window.localStorage.setItem(EXPRESS_TOKEN_KEY, token);
+    else window.localStorage.removeItem(EXPRESS_TOKEN_KEY);
+  } catch {
+    // storage unavailable (private mode) — token stays in memory only
+  }
+}
+
 /** Internal: fetch with auth + normalization */
 async function fetchWithAuth<T>(endpoint: string, options: RequestInit = {}): Promise<ApiResult<T>> {
-  // 1) Get Firebase ID token (if user is signed in)
+  // 1) Prefer the Express JWT (T-038); fall back to the Firebase ID token
   let authHeader: string | undefined;
-  const auth = getFirebaseAuth();
-  if (auth?.currentUser) {
-    try {
-      const token = await auth.currentUser.getIdToken();
-      authHeader = `Bearer ${token}`;
-    } catch {
-      // Token refresh failed — proceed without auth (backend will 401 if needed)
+  const expressToken = getExpressToken();
+  if (expressToken) {
+    authHeader = `Bearer ${expressToken}`;
+  } else {
+    const auth = getFirebaseAuth();
+    if (auth?.currentUser) {
+      try {
+        const token = await auth.currentUser.getIdToken();
+        authHeader = `Bearer ${token}`;
+      } catch {
+        // Token refresh failed — proceed without auth (backend will 401 if needed)
+      }
     }
   }
 
@@ -217,6 +250,19 @@ export const apiClient = {
       method: 'PUT',
       body: JSON.stringify(data),
     }),
+
+  // T-038: exchange a Firebase ID token for an Express JWT and cache it.
+  // Call once after every Firebase sign-in; on failure (offline, verifier
+  // unavailable) the caller keeps the Firebase-token fallback behaviour.
+  exchangeFirebaseToken: async (idToken: string) => {
+    const result = await fetchWithAuth<{ success: boolean; token: string; role: string; user: any }>(
+      '/auth/firebase',
+      { method: 'POST', body: JSON.stringify({ idToken }) },
+    );
+    if (result.data?.token) setExpressToken(result.data.token);
+    return result.data;
+  },
+  clearExpressToken: () => setExpressToken(null),
 
   // Workspace UI preferences (Phase 19 / T-036) — credential-shaped keys
   // are rejected server-side; settings.defaultPasskey is never exposed.

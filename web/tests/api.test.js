@@ -316,6 +316,29 @@ async function runTests() {
     const pkg = await request('GET', '/api/os', null, false);
     assert(pkg.status === 200 && pkg.data.dbInit && pkg.data.workflowMatrix && pkg.data.automationMap && pkg.data.ragPipeline && pkg.data.fastapiOrchestrator, 'buildXosPackage embeds Phase 1–4 spec constants (dbInit/workflowMatrix/automationMap/rag/fastapi)');
 
+    // Test 37: OS settings read is public and never leaks credentials (T-036)
+    const settingsRead = await request('GET', '/api/os/settings', null, false);
+    assert(settingsRead.status === 200 && settingsRead.data.success === true && typeof settingsRead.data.preferences === 'object', 'GET /api/os/settings returns a preferences object');
+    assert(!JSON.stringify(settingsRead.data).includes('defaultPasskey'), 'GET /api/os/settings never exposes defaultPasskey');
+
+    // Test 38: settings write requires auth and strips credential-shaped keys (T-036)
+    const settingsAnon = await request('PUT', '/api/os/settings', { themeMode: 'DARK' }, false);
+    assert(settingsAnon.status === 401, 'PUT /api/os/settings without token → 401');
+    const settingsWrite = await request('PUT', '/api/os/settings', { themeMode: 'DARK', isPersian: true, roguePasskey: 'x' });
+    assert(settingsWrite.status === 200 && settingsWrite.data.preferences.themeMode === 'DARK' && settingsWrite.data.preferences.isPersian === true, 'PUT /api/os/settings persists allowed preference keys');
+    assert(Array.isArray(settingsWrite.data.rejected) && settingsWrite.data.rejected.includes('roguePasskey') && settingsWrite.data.preferences.roguePasskey === undefined, 'PUT /api/os/settings rejects credential-shaped keys');
+
+    // Test 39: profile self-update via PUT /api/auth/me (T-035)
+    const meUpdate = await request('PUT', '/api/auth/me', { displayName: 'مدیر آزمون', hubRole: 'X Media' });
+    assert(meUpdate.status === 200 && meUpdate.data.user.displayName === 'مدیر آزمون' && meUpdate.data.user.hubRole === 'X Media', 'PUT /api/auth/me updates displayName + hubRole for the current user');
+    assert(meUpdate.data.user.passwordHash === undefined, 'PUT /api/auth/me never returns passwordHash');
+
+    // Test 40: Firebase exchange input validation + failure modes (T-038)
+    const fbMissing = await request('POST', '/api/auth/firebase', {}, false);
+    assert(fbMissing.status === 400, 'POST /api/auth/firebase without idToken → 400');
+    const fbInvalid = await request('POST', '/api/auth/firebase', { idToken: 'not-a-real-token' }, false);
+    assert(fbInvalid.status === 401 || fbInvalid.status === 503, 'POST /api/auth/firebase with invalid token → 401 (or 503 when verifier unavailable)');
+
   } catch (err) {
     console.error('Test execution failed:', err);
     failed++;

@@ -252,8 +252,11 @@ P0.2 (log cleanup) ┘                                              │
 | ۲۰۲۶-۱۲-۰۷ | **T-037** | ✅ | `phase16` workspace isolation در سوئیت قطعی سبز است |
 | ۲۰۲۶-۱۲-۰۷ | **اعتبارسنجی Sprint 3** | ✅ **Sprint 3 تکمیل** | Express **۷۰/۷۰** + Next build موفق + **۱۸/۱۸ PAS** |
 
-### ⚠️ یافته معماری جدید — ناسازگاری توکن (تسک باز T-038)
-`requireAuth` در Express فقط **JWT صادرهٔ خودش** (`/api/auth/login`) را می‌پذیرد، اما `apiClient` **Firebase ID Token** می‌فرستد. نتیجه: مسیرهای نوشتنی محافظت‌شده (`PUT /me`, `PUT /os/settings`) در وضعیت فعلی ۴۰۱ می‌گیرند و fallback محلی فعال می‌شود.
-**T-038 (P1، پیش‌نیاز زنجیرهٔ نوشتن end-to-end):** یکسان‌سازی احراز هویت — یا Express، Firebase ID Token را verify کند (firebase-admin)، یا login فرانت‌اند علاوه بر Firebase، توکن Express را هم بگیرد و در `apiClient` تزریق کند. پیشنهاد: گزینهٔ دوم (کم‌ریسک‌تر، بدون وابستگی جدید).
+### ✅ T-038 انجام شد — یکسان‌سازی توکن با الگوی Token Exchange (۲۰۲۶-۱۲-۰۷)
+**بک‌اند:** `web/server/services/firebaseAuth.js` (verify با firebase-admin فقط با project id عمومی — بدون service-account secret؛ نبود verifier ⇒ 503 کنترل‌شده) + `POST /api/auth/firebase` که توکن Firebase را به JWT Express تبدیل می‌کند و کاربر جدید را با نقش حداقلی `Viewer` می‌سازد.
+**فرانت‌اند:** `apiClient` توکن Express را در `localStorage` (`xstudio.expressToken`) نگه می‌دارد و **بر Firebase token اولویت می‌دهد**؛ `exchangeFirebaseToken()` بعد از ورود Google و Email در login صدا زده می‌شود (best-effort، با fallback).
+**تست‌ها:** ۹ assertion جدید ⇒ Express **۷۹/۷۹ PAS** (خواندن settings بدون نشت `defaultPasskey`، رد کلید credential‌شکل، PUT /me بدون passwordHash، حالت‌های 400/401/503 تبادل توکن) + Next build و **۱۸/۱۸** سبز.
+**الزام اجرا:** `NEXT_PUBLIC_FIREBASE_PROJECT_ID` (یا `FIREBASE_PROJECT_ID`) در env Express — در `web/.env.example` مستند شد. بدون آن، تبادل 503 می‌دهد و رفتار fallback قبلی حفظ می‌شود.
+**باقی‌مانده (غیرمسدودکننده):** تست E2E با توکن واقعی Firebase نیازمند دسترسی شبکه به گواهی‌های عمومی گوگل است.
 
 **➡️ قدم بعدی: ⛔ GAP-1 — تصمیم Persistence (T-040/T-041) + T-038.** بدون انتخاب G1 (Firestore/Postgres/JSON) اسپرینت Content OS شروع نمی‌شود.
