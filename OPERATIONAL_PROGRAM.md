@@ -280,3 +280,18 @@ P0.2 (log cleanup) ┘                                              │
 | ۲۰۲۶-۱۲-۰۸ | **T-041** | ✅ انجام شد | `PersianRagProvider` — provider جدید `persian-rag` در `registry` ثبت شده، `retrieveXStudioKnowledge` به عنوان backend persist کرده شده (انتخاب **الف** از دو گزینه G3). $10,000 budget allocation: LLM API call count audit for Persian RAG as P2‑2. \n| ۲۰۲۶-۱۲-۰۸ | **AI Ops — Failover** | ✅ `| AI_FALLBACK_PROVIDER=qwen-local` — `nvidia-build → qwen-local` در `.env` فعال شد (MEMORY.md ۲۰۲۶-۱۲-۰۷).
 
 **➡️ ادامه مسیر:** T-041 + GAP-1 + Sprint 4 + G2 / G3 تمام. مجموعه تست‌ها Express ۸۱/۸۱ + Next ۱۸/۱۸ + build تمام. باقی‌مانده: **G2 (استراتژی دیپلوی)**، **Android (T-060+)**، **اجرای live مهاجرت Firestore** (service-account)، **GAP-2**.
+
+---
+
+## ✅ G3 + AI Ops — تکمیل شد (۲۰۲۶-۱۲-۰۸)
+
+| تسک | نتیجه | شاهد |
+|------|-------|------|
+| **G3 — ادغام RAG فارسی «هِژی»** | ✅ انتخاب **الف**: ادغام به‌عنوان provider دوم در `/api/ai` | `src/lib/ai/persianRagProvider.ts` + ثبت `persian-rag` در `providerRegistry.ts` |
+| **رفتار adapter** | ✅ endpoint از `PERSIAN_RAG_ENDPOINT` خوانده می‌شود؛ نبود/قطعی ⇒ `AIProviderError(503)` و failover امن | payload شامل `query/history/messages`؛ پاسخ‌های `answer/javab/content` و OpenAI-compatible نرمال‌سازی می‌شوند |
+| **AI Ops — failover** | ✅ `AI_FALLBACK_PROVIDER=qwen-local` در env فعال است | زنجیرهٔ `nvidia-build → qwen-local` در `providerRegistry.ts` |
+| **تست‌ها** | ✅ **۱۹/۱۹ deterministic** + build سبز | `tests/persianRagProvider.test.ts`: ثبت provider، خطای 503 بدون endpoint، payload و normalize با fetch mock |
+
+**نکتهٔ اجرا:** برای استفادهٔ واقعی از «هِژی» باید `PERSIAN_RAG_ENDPOINT` به سرویس HTTP ایجنت تنظیم شود؛ بدون آن، زنجیره به‌صورت خودکار به `qwen-local` برمی‌گردد و چت از کار نمی‌افتد.
+
+**➡️ قدم بعدی پیشنهادی:** G2 (استراتژی دیپلوی) یا Android (T-060+)؛ اجرای live مهاجرت Firestore همچنان نیازمند service-account است.
