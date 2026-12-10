@@ -15,12 +15,14 @@
 import { AIProvider, AIProviderError, AIRequest, AIResponse, AICapability } from './providerTypes';
 import { QwenLocalProvider } from './qwenLocalProvider';
 import { NvidiaBuildProvider } from './nvidiaProvider';
+import { PersianRagProvider } from './persianRagProvider';
 
 type AIProviderConstructor = new () => AIProvider;
 
 const registry: Record<string, AIProviderConstructor> = {
   'qwen-local': QwenLocalProvider,
   'nvidia-build': NvidiaBuildProvider,
+  'persian-rag': PersianRagProvider,
 };
 
 /**
