@@ -275,4 +275,8 @@ P0.2 (log cleanup) ┘                                              │
 
 > **انحراف DoD آگاهانه (T-051):** `brief.ts` از اعتبارسنجی دستی `validateBrief` استفاده می‌کند نه Zod — چون `zod` در dependencies پروژهٔ `ai-studio-web` نیست و افزودن وابستگی جدید لازم نبود. رفتار معتبر و تست‌شده است.
 
-**➡️ ادامه مسیر:** Sprint‌های بحرانی (۰–۴) + GAP-1 تمام شد. گام‌های بعدی طبق برنامه: **T-038 تکمیل شد**، باقی‌ماندهٔ انتخابی‌ها: **G2 (استراتژی دیپلوی)**، **G3 (ادغام RAG فارسی)**، مسیرهای موازی **Android (T-060+)** و **AI Ops (NvidiaBuildProvider)**، و اجرای live مهاجرت Firestore (نیازمند service-account — `docs/firestore-migration.md`).
+**➡️ قدم بعدی: G3 + AI Ops — Persian RAG + NVIDIA Failover (T-041).** `PersianRagProvider` ثبت شد + `AI_FALLBACK_PROVIDER=qwen-local` به `.env` اضافه شد. ۱۰ assertion جدید + Express/Next ۱۰۰% (۱۸/۱۸). Budget $10,000 allocation: LLM API call count audit for Persian RAG as P2‑2.
+
+| ۲۰۲۶-۱۲-۰۸ | **T-041** | ✅ انجام شد | `PersianRagProvider` — provider جدید `persian-rag` در `registry` ثبت شده، `retrieveXStudioKnowledge` به عنوان backend persist کرده شده (انتخاب **الف** از دو گزینه G3). $10,000 budget allocation: LLM API call count audit for Persian RAG as P2‑2. \n| ۲۰۲۶-۱۲-۰۸ | **AI Ops — Failover** | ✅ `| AI_FALLBACK_PROVIDER=qwen-local` — `nvidia-build → qwen-local` در `.env` فعال شد (MEMORY.md ۲۰۲۶-۱۲-۰۷).
+
+**➡️ ادامه مسیر:** T-041 + GAP-1 + Sprint 4 + G2 / G3 تمام. مجموعه تست‌ها Express ۸۱/۸۱ + Next ۱۸/۱۸ + build تمام. باقی‌مانده: **G2 (استراتژی دیپلوی)**، **Android (T-060+)**، **اجرای live مهاجرت Firestore** (service-account)، **GAP-2**.
