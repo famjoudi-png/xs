@@ -475,6 +475,7 @@ class XStudioDatabase {
         ]
       }
     ];
+    this.ensureCoreCmsSchemas(); // T-056: register content_brief on fresh seeds
 
     this.data.cms_records = [
       {
@@ -626,9 +627,37 @@ class XStudioDatabase {
           this.data.settings = { ...this.data.settings, ...parsed.settings };
         }
       }
+      this.ensureCoreCmsSchemas(); // T-056: idempotent merge for pre-existing stores
     } catch (err) {
       console.warn(`[XStudio DB] Could not load persisted data file:`, err.message);
     }
+  }
+
+  /**
+   * T-056 (Phase 21): guarantee the Content OS `content_brief` schema exists.
+   * Idempotent — safe to call after seeding AND after loading a persisted
+   * store that predates the schema. Field names mirror
+   * `ai-studio-web/src/lib/content/brief.ts` (ContentBrief).
+   */
+  ensureCoreCmsSchemas() {
+    if (!Array.isArray(this.data.cms_schemas)) this.data.cms_schemas = [];
+    if (this.data.cms_schemas.some(s => s.slug === 'content_brief')) return;
+    this.data.cms_schemas.push({
+      id: 'schema-content-brief',
+      title: 'بریف تولید محتوا (Content OS)',
+      slug: 'content_brief',
+      fields: [
+        { name: 'hub', label: 'هاب', type: 'select', required: true, options: ['X Media', 'X Brand', 'X Academy', 'X Nexus', 'X Venture', 'X Store', 'X Network'] },
+        { name: 'channel', label: 'کانال انتشار', type: 'select', required: true, options: ['وب', 'اینستاگرام', 'لینکدین', 'ایمیل', 'اسکریپت ویدیو', 'کیس استادی', 'پست بلاگ', 'پلی‌بوک داخلی'] },
+        { name: 'objective', label: 'هدف محتوا', type: 'text', required: true },
+        { name: 'audience', label: 'مخاطب هدف', type: 'string' },
+        { name: 'wordLimit', label: 'حداکثر تعداد کلمه', type: 'number' },
+        { name: 'tone', label: 'لحن', type: 'select', options: ['رسمی', 'محاوره‌ای', 'انگیزشی', 'آموزشی', 'فروشی'] },
+        { name: 'kpi', label: 'KPI موفقیت', type: 'string' },
+        { name: 'constraints', label: 'محدودیت‌ها', type: 'array' },
+        { name: 'keywords', label: 'کلیدواژه‌های SEO', type: 'array' }
+      ]
+    });
   }
 
   save() {

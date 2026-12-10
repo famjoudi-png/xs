@@ -267,3 +267,12 @@ P0.2 (log cleanup) ┘                                              │
 | ۲۰۲۶-۱۲-۰۷ | **T-041 (live)** | ⏸️ مسدود بر service-account | `.env` فعلی: `FIREBASE_PRIVATE_KEY` فقط ۶۱ کاراکتر (کلید واقعی ~۱۷۰۰) و `FIREBASE_CLIENT_EMAIL` غایب ⇒ اجرای live ممکن نیست. **Runbook کامل:** `docs/firestore-migration.md` (۸ گام + Rollback). backend vitest **۴۴/۴۴** سبز |
 
 **➡️ قدم بعدی: Sprint 4 — Content OS (T-050…T-057).** تصمیم G1 بسته شد؛ مانع اجرای live فقط اعتبارنامهٔ GCP است (اقدام دستی ادمین) و مسیر کدنویسی را متوقف نمی‌کند.
+
+| ۲۰۲۶-۱۲-۰۷ | **T-050…T-055** | ✅ از قبل کامل | `src/lib/content/`: `brief.ts` + `brandGuard.ts` + `contentPipeline.ts` (۹ مرحله: validate → RAG research → prompt → draft → guard → QA → CMS → analytics) + `promptTemplates.ts` + اتصال RAG از `/api/ai/knowledge` |
+| ۲۰۲۶-۱۲-۰۷ | **T-056** | ✅ پیاده‌سازی شد | `web/server/db.js::ensureCoreCmsSchemas()` — ثبت idempotent اسکیمای `content_brief` (هم در seed و هم در storeهای قدیمی) با فیلدهای منطبق بر `ContentBrief` |
+| ۲۰۲۶-۱۲-۰۷ | **T-057** | ✅ | `tests/phase21/contentOS.test.ts` در سوئیت قطعی سبز + ۲ assertion جدید Express برای ثبت اسکیما |
+| ۲۰۲۶-۱۲-۰۷ | **اعتبارسنجی Sprint 4** | ✅ **Sprint 4 تکمیل** | Express **۸۱/۸۱ PAS** + Next **۱۸/۱۸** + build سبز |
+
+> **انحراف DoD آگاهانه (T-051):** `brief.ts` از اعتبارسنجی دستی `validateBrief` استفاده می‌کند نه Zod — چون `zod` در dependencies پروژهٔ `ai-studio-web` نیست و افزودن وابستگی جدید لازم نبود. رفتار معتبر و تست‌شده است.
+
+**➡️ ادامه مسیر:** Sprint‌های بحرانی (۰–۴) + GAP-1 تمام شد. گام‌های بعدی طبق برنامه: **T-038 تکمیل شد**، باقی‌ماندهٔ انتخابی‌ها: **G2 (استراتژی دیپلوی)**، **G3 (ادغام RAG فارسی)**، مسیرهای موازی **Android (T-060+)** و **AI Ops (NvidiaBuildProvider)**، و اجرای live مهاجرت Firestore (نیازمند service-account — `docs/firestore-migration.md`).

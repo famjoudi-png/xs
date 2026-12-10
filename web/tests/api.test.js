@@ -339,6 +339,14 @@ async function runTests() {
     const fbInvalid = await request('POST', '/api/auth/firebase', { idToken: 'not-a-real-token' }, false);
     assert(fbInvalid.status === 401 || fbInvalid.status === 503, 'POST /api/auth/firebase with invalid token → 401 (or 503 when verifier unavailable)');
 
+    // Test 41: Content OS brief schema is registered in the CMS (T-056)
+    const cmsSchemas = await request('GET', '/api/cms/schemas', null, false);
+    const briefSchema = Array.isArray(cmsSchemas.data)
+      ? cmsSchemas.data.find(s => s.slug === 'content_brief')
+      : (cmsSchemas.data.schemas || []).find(s => s.slug === 'content_brief');
+    assert(!!briefSchema, 'GET /api/cms/schemas includes the content_brief schema (T-056)');
+    assert(!!briefSchema && ['hub', 'channel', 'objective'].every(f => briefSchema.fields.some(field => field.name === f && field.required === true)), 'content_brief enforces required hub/channel/objective fields matching ContentBrief');
+
   } catch (err) {
     console.error('Test execution failed:', err);
     failed++;
