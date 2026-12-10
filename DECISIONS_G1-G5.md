@@ -17,11 +17,11 @@
 | **معادلهologists** | • delicate تقاضای Concurrent write<br>• نیاز به Transaction / ACID<br>• موجودی Infrastructure (Firebase فعال؟ Postgres aanwezig؟)<br>• هزینه Migration داده‌های موجود در `store.json` |
 | **تأثیر بر فاز ۱۸–۲۰–۲۱** | تعیین می‌کند فاز ۲۰ چه پیاده‌سازی کند و فاز ۱۸ کدام `NEXT_PUBLIC_API_URL` را verbindet می‌کند |
 | **پیشنهاد (RECOMMENDED)** | کوتاه‌مدت: گزینه الف (JSON) با `DB_FILE_PATH` مجزوم و Locking ساده؛ درازمدت: تصمیم G1 پس از تأیید G4 (دسترسی Firebase) و تست بار (load test) |
-| **تصمیم نهایی** | □ الف □ ب □ ج |
-| **استدلال / دلایل** | |
-| **تاریخ** | |
-| **مسئول (Owner)** | |
-| **زمینه‌های بعدی** | |
+| **تصمیم نهایی** | ☐ الف ☑ **ب (Firestore با `backend/`)** ☐ ج |
+| **استدلال / دلایل** | هم‌راستایی با اکوسیستم Firebase فعلی (Auth واقعی در `ai-studio-web` + Token Exchange در T-038)؛ بک‌اند `backend/` از قبل ۴۴ تست سبز و fallback درون‌حافظه‌ای دارد؛ حذف تناقض «دو منبع حقیقت» |
+| **تاریخ** | ۲۰۲۶-۱۲-۰۷ |
+| **مسئول (Owner)** | Peyman + Cline (xstudio agent) |
+| **زمینه‌های بعدی** | اجرای مهاجرت با `backend/scripts/migrate-json-to-firestore.ts` (حالت `--dry-run` افزوده شد)؛ `defaultPasskey` هرگز به Firestore کپی نمی‌شود؛ نیازمند service-account برای اجرای live (T-041) |
 
 ---
 

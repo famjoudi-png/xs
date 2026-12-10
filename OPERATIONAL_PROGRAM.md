@@ -260,3 +260,10 @@ P0.2 (log cleanup) ┘                                              │
 **باقی‌مانده (غیرمسدودکننده):** تست E2E با توکن واقعی Firebase نیازمند دسترسی شبکه به گواهی‌های عمومی گوگل است.
 
 **➡️ قدم بعدی: ⛔ GAP-1 — تصمیم Persistence (T-040/T-041) + T-038.** بدون انتخاب G1 (Firestore/Postgres/JSON) اسپرینت Content OS شروع نمی‌شود.
+
+| ۲۰۲۶-۱۲-۰۷ | **T-040** | ✅ **G1 = Firestore (گزینهٔ ب)** ثبت شد | `DECISIONS_G1-G5.md` با استدلال، تاریخ و مالک به‌روز شد |
+| ۲۰۲۶-۱۲-۰۷ | **T-041 (ابزار)** | ✅ اسکریپت مهاجرت سخت‌سازی شد | `backend/scripts/migrate-json-to-firestore.ts`: حالت `--dry-run` + `STORE_JSON_PATH` + **حذف کلیدهای credential از settings** (P2-1) |
+| ۲۰۲۶-۱۲-۰۷ | **T-041 (dry-run)** | ✅ **۱۵۳ سند** تأیید شد | ۱۳ کالکشن + `settings/general` (۹ کلید سالم، ۱ کلید credential حذف) — بدون هیچ نوشتنی |
+| ۲۰۲۶-۱۲-۰۷ | **T-041 (live)** | ⏸️ مسدود بر service-account | `.env` فعلی: `FIREBASE_PRIVATE_KEY` فقط ۶۱ کاراکتر (کلید واقعی ~۱۷۰۰) و `FIREBASE_CLIENT_EMAIL` غایب ⇒ اجرای live ممکن نیست. **Runbook کامل:** `docs/firestore-migration.md` (۸ گام + Rollback). backend vitest **۴۴/۴۴** سبز |
+
+**➡️ قدم بعدی: Sprint 4 — Content OS (T-050…T-057).** تصمیم G1 بسته شد؛ مانع اجرای live فقط اعتبارنامهٔ GCP است (اقدام دستی ادمین) و مسیر کدنویسی را متوقف نمی‌کند.
