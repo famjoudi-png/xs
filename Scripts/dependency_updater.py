@@ -3,7 +3,7 @@
 import subprocess, sys, json
 from pathlib import Path
 
-project_root = Path(r"D:\XStudio-AntiGravity")
+project_root = Path(str(Path(__file__).resolve().parents[1]))
 
 results = {}
 

@@ -4,7 +4,7 @@ import os, json, sys
 from datetime import datetime, timedelta
 from pathlib import Path
 
-project_root = Path(r"D:\XStudio-AntiGravity")
+project_root = Path(str(Path(__file__).resolve().parents[1]))
 log_file = project_root / "scripts" / "budget_log.json"
 
 # Load existing log

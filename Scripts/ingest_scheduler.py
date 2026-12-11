@@ -7,12 +7,13 @@ import time
 import threading
 import queue
 
-project_root = r"D:\XStudio-AntiGravity"
-python_exe = r"D:\XStudio-AntiGravity\python_embed\python.exe"
+project_root = str(Path(__file__).resolve().parents[1])
+python_exe = str(Path(__file__).resolve().parents[1] / "python_embed" / "python.exe")
 
 # Write wrapper script to a temp file to avoid encoding issues
 wrapper_code = """import os
 import sys
+from pathlib import Path
 os.chdir(r'{project_root}')
 sys.path.insert(0, r'{project_root}')
 exec(open(r'{project_root}\\ingest.py', encoding='utf-8').read())

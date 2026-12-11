@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Failover monitor for NVIDIA Build -> Ollama chain."""
+from pathlib import Path
 import urllib.request, json, time, sys, os
+PROJECT_ROOT = str(Path(__file__).resolve().parents[1])
 
 # Config
 NVIDIA_BASE = "https://integrate.api.nvidia.com/v1"
@@ -9,7 +11,7 @@ ERROR_THRESHOLD = 0.03  # 3%
 WINDOW_MINUTES = 5
 
 # Simple in-memory state (could persist to file)
-state_file = "D:\\XStudio-AntiGravity\\scripts\\failover_state.json"
+state_file = str(Path(__file__).resolve().parents[1] / "scripts" / "failover_state.json")
 
 def load_state():
     try:

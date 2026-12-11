@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Git sync + secret scan before commit."""
+from pathlib import Path
 import subprocess, sys, json, re, os
+PROJECT_ROOT = str(Path(__file__).resolve().parents[1])
 
 # Secret patterns
 PATTERNS = [
@@ -26,12 +28,12 @@ def scan_file(path):
     return matches
 
 # Get staged files
-result = subprocess.run(["git", "diff", "--cached", "--name-only"], capture_output=True, text=True, cwd="D:\\XStudio-AntiGravity")
+result = subprocess.run(["git", "diff", "--cached", "--name-only"], capture_output=True, text=True, cwd=PROJECT_ROOT)
 staged = result.stdout.strip().split('\n') if result.stdout.strip() else []
 
 all_matches = []
 for f in staged:
-    full = os.path.join("D:\\XStudio-AntiGravity", f)
+    full = os.path.join(PROJECT_ROOT, f)
     if os.path.exists(full) and not any(skip in f for skip in ['.git/', 'node_modules/', '.venv/']):
         all_matches.extend(scan_file(full))
 

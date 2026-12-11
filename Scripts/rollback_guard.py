@@ -3,7 +3,7 @@
 import sys, json, os
 from pathlib import Path
 
-project_root = Path(r"D:\XStudio-AntiGravity")
+project_root = Path(__file__).resolve().parents[1]
 
 # This would typically be triggered by a deploy failure event
 # For now, we'll check if there are recent deployment artifacts and verify rollback capability

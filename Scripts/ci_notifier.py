@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """CI notifier - checks GitHub Actions workflow status."""
+from pathlib import Path
 import urllib.request, json, sys, os
 
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "")
@@ -8,7 +9,8 @@ OWNER = "your-github-username"
 
 # Get repo info from git
 import subprocess
-result = subprocess.run(["git", "config", "--get", "remote.origin.url"], capture_output=True, text=True, cwd="D:\\XStudio-AntiGravity")
+PROJECT_ROOT = str(Path(__file__).resolve().parents[1])
+result = subprocess.run(["git", "config", "--get", "remote.origin.url"], capture_output=True, text=True, cwd=PROJECT_ROOT)
 remote_url = result.stdout.strip()
 if "github.com" in remote_url:
     parts = remote_url.split("github.com")[-1].replace(".git", "").strip("/")
