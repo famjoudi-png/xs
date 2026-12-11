@@ -25,7 +25,14 @@ from langchain_chroma import Chroma
 
 import config
 import guard
-from integrations.humanizer_adapter import humanize
+
+try:
+    from integrations.humanizer_adapter import humanize
+except ImportError:
+    # Optional presentation layer; retrieval/generation must still work when
+    # the optional humanizer integration is not present in this workspace.
+    def humanize(text):
+        return text
 
 MAX_TRY = 2      # سقف تکرار بازیابی
 TOP_K = 8        # چند تکه بگیریم

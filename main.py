@@ -27,6 +27,17 @@ from xos_services.scraper.router import router as scraper_router
 from xos_services.contracts_ids import FASTAPI_ORCHESTRATOR
 
 
+class RagAnswerRequest(BaseModel):
+    """Payload accepted by the Persian RAG HTTP adapter."""
+
+    query: str
+    history: list[dict] | None = None
+    messages: list[dict] | None = None
+    model: str | None = None
+    temperature: float | None = None
+    stream: bool | None = False
+
+
 def create_app() -> FastAPI:
     """Construct the FastAPI app with the shared process-local store."""
     app = FastAPI(
@@ -87,6 +98,47 @@ def create_app() -> FastAPI:
                 "packages": PRODUCT_PACKAGES,
             },
         }
+
+    # ── Persian RAG «هِژی» — HTTP adapter used by Next.js PersianRagProvider ──
+    # Imported lazily so the core X OS app still boots when the optional
+    # LangGraph/Chroma dependencies are not installed.
+    @app.get("/api/v1/rag/health")
+    def rag_health() -> dict:
+        return {
+            "status": "ok",
+            "agent": "persian-rag",
+            "endpoint": "/api/v1/rag/answer",
+            "index_present": Path("chroma_db").exists(),
+        }
+
+    @app.post("/api/v1/rag/answer")
+    def rag_answer(req: RagAnswerRequest) -> dict:
+        query = req.query.strip()
+        if not query:
+            raise HTTPException(status_code=400, detail="query is required")
+        try:
+            from agent import ask
+        except ImportError as exc:
+            raise HTTPException(
+                status_code=503,
+                detail=f"Persian RAG dependencies unavailable: {exc}",
+            )
+        try:
+            answer, path = ask(query, req.history or [])
+            return {
+                "answer": answer,
+                "path": path,
+                "provider": "persian-rag",
+                "model": req.model or "persian-rag-agent",
+            }
+        except SystemExit as exc:
+            # agent.store() uses SystemExit for a missing/empty Chroma index.
+            raise HTTPException(status_code=503, detail=str(exc))
+        except Exception as exc:  # noqa: BLE001
+            raise HTTPException(
+                status_code=502,
+                detail=f"Persian RAG agent failed: {type(exc).__name__}: {exc}",
+            )
 
     return app
 

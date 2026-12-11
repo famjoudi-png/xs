@@ -295,3 +295,17 @@ P0.2 (log cleanup) ┘                                              │
 **نکتهٔ اجرا:** برای استفادهٔ واقعی از «هِژی» باید `PERSIAN_RAG_ENDPOINT` به سرویس HTTP ایجنت تنظیم شود؛ بدون آن، زنجیره به‌صورت خودکار به `qwen-local` برمی‌گردد و چت از کار نمی‌افتد.
 
 **➡️ قدم بعدی پیشنهادی:** G2 (استراتژی دیپلوی) یا Android (T-060+)؛ اجرای live مهاجرت Firestore همچنان نیازمند service-account است.
+
+---
+
+## ✅ فعال‌سازی واقعی «هِژی» — HTTP endpoint + ایندکس (۲۰۲۶-۱۲-۰۸)
+
+| تسک | نتیجه | شاهد |
+|------|-------|------|
+| **FastAPI adapter** | ✅ `GET /api/v1/rag/health` + `POST /api/v1/rag/answer` در `main.py` (canonical :8000) | import تنبل `agent.ask`؛ خطاهای 400/503/502 کنترل‌شده |
+| **رفع وابستگی اختیاری** | ✅ `integrations.humanizer_adapter` در نبودش با identity fallback | `agent.py` دیگر بدون آن integration هم import می‌شود |
+| **ساخت ایندکس** | ✅ `ingest.py` اجرا شد: **۸۴ سند → ۱٬۳۳۷ چانک** در `chroma_db` (gitignored) | bge-m3 لوکال روی CPU |
+| **اتصال Next.js** | ✅ `PERSIAN_RAG_ENDPOINT=http://127.0.0.1:8000/api/v1/rag/answer` در `.env.local` و `.env.example` | provider حالا به FastAPI واقعی وصل است |
+| **اعتبارسنجی** | ✅ Python **۶۸/۶۸** + Next **۱۹/۱۹** + TestClient پاسخ ۲۰۰ با `index_loaded=1,337` | `tests/test_persian_rag_api.py` قرارداد endpoint را mock و live بررسی می‌کند |
+
+**نکتهٔ اجرا:** با `start-all.bat` سرویس `main:app` روی :8000 بالا می‌آید و همین endpoint در دسترس است. برای بازسازی ایندکس: `python_embed\python.exe -c "import sys; sys.path.insert(0,'.'); import ingest; ingest.main()"`.
