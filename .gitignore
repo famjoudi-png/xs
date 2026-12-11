@@ -113,3 +113,7 @@ tmp-*
 
 # Local log/output artifacts (T-002)
 artifacts/
+
+# Runtime state written by Scripts/failover_monitor.py
+Scripts/failover_state.json
+Scripts/budget_log.json
