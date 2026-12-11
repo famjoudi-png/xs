@@ -347,6 +347,29 @@ async function runTests() {
     assert(!!briefSchema, 'GET /api/cms/schemas includes the content_brief schema (T-056)');
     assert(!!briefSchema && ['hub', 'channel', 'objective'].every(f => briefSchema.fields.some(field => field.name === f && field.required === true)), 'content_brief enforces required hub/channel/objective fields matching ContentBrief');
 
+    // Test 42: production readiness + security guards
+    const ready = await request('GET', '/api/health/ready', null, false);
+    assert(ready.status === 200 && ready.data.status === 'ready' && ready.data.checks.database.ok === true, 'GET /api/health/ready validates a readable JSON store');
+    assert(ready.data.checks.rag && typeof ready.data.checks.rag.configured === 'boolean', 'readiness reports Persian RAG configuration without network calls');
+
+    const { validateProductionSecurity, DEFAULT_JWT_SECRET } = require('../server/productionGuards');
+    assert(validateProductionSecurity({ NODE_ENV: 'development' }).skipped === true, 'production security guard is skipped outside production');
+    let rejectedWeakSecret = false;
+    try {
+      validateProductionSecurity({ NODE_ENV: 'production', JWT_SECRET: 'short' });
+    } catch {
+      rejectedWeakSecret = true;
+    }
+    assert(rejectedWeakSecret, 'production boot rejects a short JWT_SECRET');
+    let rejectedDefaultSecret = false;
+    try {
+      validateProductionSecurity({ NODE_ENV: 'production', JWT_SECRET: DEFAULT_JWT_SECRET });
+    } catch {
+      rejectedDefaultSecret = true;
+    }
+    assert(rejectedDefaultSecret, 'production boot rejects the repository default JWT_SECRET');
+    assert(validateProductionSecurity({ NODE_ENV: 'production', JWT_SECRET: 'a'.repeat(40) }).ok === true, 'production boot accepts a strong JWT_SECRET');
+
   } catch (err) {
     console.error('Test execution failed:', err);
     failed++;

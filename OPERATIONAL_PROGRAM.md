@@ -309,3 +309,17 @@ P0.2 (log cleanup) ┘                                              │
 | **اعتبارسنجی** | ✅ Python **۶۸/۶۸** + Next **۱۹/۱۹** + TestClient پاسخ ۲۰۰ با `index_loaded=1,337` | `tests/test_persian_rag_api.py` قرارداد endpoint را mock و live بررسی می‌کند |
 
 **نکتهٔ اجرا:** با `start-all.bat` سرویس `main:app` روی :8000 بالا می‌آید و همین endpoint در دسترس است. برای بازسازی ایندکس: `python_embed\python.exe -c "import sys; sys.path.insert(0,'.'); import ingest; ingest.main()"`.
+
+---
+
+## ✅ Hardening / Production Pack (۲۰۲۶-۱۲-۰۸)
+
+| تسک | نتیجه | شاهد |
+|------|-------|------|
+| **Readiness** | ✅ `GET /api/health/ready` — بررسی parse شدن `store.json` و `users.json` + وضعیت RAG، بدون network call | `web/server/routes/apiRoutes.js`؛ پاسخ ۲۰۰/۵۰۳ واقعی |
+| **Production JWT guard** | ✅ boot در production با secret غایب/پیش‌فرض/کوتاه متوقف می‌شود | `web/server/productionGuards.js` + فراخوانی در `server.js` |
+| **Backup** | ✅ `tools/backup-platform.ps1` — validate JSON + SHA256 manifest + retention ایمن در `artifacts/backups` | اجرای واقعی: `platform-20261211-185147` با ۲ فایل |
+| **Runbook** | ✅ `docs/production-hardening.md` — readiness، backup، زمان‌بندی Windows و چک‌لیست انتشار | آمادهٔ عملیات |
+| **تست‌ها** | ✅ Express **۸۷/۸۷** (۶ assertion جدید برای readiness/guards) | `web/tests/api.test.js` Test 42 |
+
+**قاعدهٔ ماندگار:** liveness فقط بالا بودن process است؛ readiness باید دیتای قابل‌خواندن را هم ثابت کند و در hardening نباید healthcheck به شبکهٔ بیرونی وابسته باشد.

@@ -1,4 +1,5 @@
 const express = require('express');
+const fs = require('fs');
 const router = express.Router();
 const db = require('../db');
 
@@ -9,6 +10,49 @@ router.get('/health', (req, res) => {
     system: "Studio X Universal Content OS",
     uptime: process.uptime(),
     timestamp: new Date().toISOString()
+  });
+});
+
+// Production readiness (no external network calls, deterministic).
+// Liveness (/health) only proves the process is up; readiness also proves the
+// JSON store and optional users file are readable and parseable.
+router.get('/health/ready', (req, res) => {
+  const checks = {
+    database: { ok: false, path: db.storageFile },
+    users: { ok: true, path: db.usersFile, optional: true },
+    rag: {
+      ok: true,
+      configured: Boolean(process.env.PERSIAN_RAG_ENDPOINT),
+      endpoint: process.env.PERSIAN_RAG_ENDPOINT || null
+    }
+  };
+
+  try {
+    const parsed = JSON.parse(fs.readFileSync(db.storageFile, 'utf8'));
+    checks.database.ok = Boolean(parsed && typeof parsed === 'object');
+    checks.database.collections = Object.keys(parsed).length;
+  } catch (err) {
+    checks.database.error = err.message;
+  }
+
+  if (db.usersFile && fs.existsSync(db.usersFile)) {
+    try {
+      const parsedUsers = JSON.parse(fs.readFileSync(db.usersFile, 'utf8'));
+      checks.users.ok = Array.isArray(parsedUsers.users);
+      checks.users.count = parsedUsers.users.length;
+    } catch (err) {
+      checks.users.ok = false;
+      checks.users.error = err.message;
+    }
+  }
+
+  const ready = checks.database.ok && checks.users.ok;
+  res.status(ready ? 200 : 503).json({
+    status: ready ? 'ready' : 'not_ready',
+    system: 'Studio X Universal Content OS',
+    uptime: process.uptime(),
+    timestamp: new Date().toISOString(),
+    checks
   });
 });
 

@@ -11,6 +11,9 @@ const { Server } = require('socket.io');
 const db = require('./db');
 const config = require('./config');
 
+// Fail fast in production when JWT_SECRET is missing/default/short.
+require('./productionGuards').validateProductionSecurity();
+
 const app = express();
 const httpServer = createServer(app);
 const PORT = process.env.PORT || 3000;
